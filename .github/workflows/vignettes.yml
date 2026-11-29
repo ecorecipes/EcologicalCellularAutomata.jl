@@ -22,7 +22,7 @@ jobs:
           path: CellularAutomataInference.jl
       - uses: julia-actions/setup-julia@v2
         with:
-          version: '1.12'
+          version: '1.13'
       - uses: julia-actions/cache@v2
         with:
           cache-compiled: 'true'

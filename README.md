@@ -98,6 +98,7 @@ Requires Julia ≥ 1.12.
 | [31 Vegetated dunes with DECAL](vignettes/31_decal_dunes/31_decal_dunes.md) | sand slabs and plants with growth functions; a nebkha field, the size vegetation imposes on nebkhas whatever the grid, and blowouts under shrub and grass |
 | [32 Fitting Bahia bark scaling of citrus](vignettes/32_citrus_fitting/32_citrus_fitting.md) | fitting a spatial epidemic to a survey of 240 trees: the exact path likelihood, data augmentation over unobserved infection times, posterior predictive checks, and ABC-SMC on summaries, with CellularAutomataInference |
 | [33 Fitting flavescence dorée in a vineyard](vignettes/33_flavescence_doree/33_flavescence_doree.md) | fitting a yearly epidemic with roguing to maps of 6,056 vines by data augmentation over the vines that vanished before the first survey; kernels compared, and posterior predictive checks |
+| [35 Octopus–blue crab coastal spatial mismatch](vignettes/35_octopus_crab_spatial_reef/35_octopus_crab_spatial_reef.md) | a 4 × 6 km coastal–lagoon cellular automaton (`KernelField` at 121.8 m octopus home-range scale) comparing dispersed vs. inlet-bottleneck artificial reefs, `variance_components` over structural vs. hydrographic-shock variance, and multi-inlet Adriatic `survey_or_act` + `HiGHS` budget allocation |
 
 Each vignette is also published as a tutorial in the
 [documentation](https://ecorecipes.github.io/EcologicalCellularAutomata.jl/); the sources are the `.qmd` files in

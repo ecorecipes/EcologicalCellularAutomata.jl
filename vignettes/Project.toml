@@ -1,9 +1,11 @@
 [deps]
 CellularAutomataCore = "a487d8a1-ae30-4227-807a-1df2ba951c8b"
 CellularAutomataInference = "feb69f74-2d26-4d56-879c-d0b72bc1cf1a"
+DecisionAnalysis = "6a9d793e-d09c-4461-8cb4-55c12d181024"
 Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
 DynamicalResilience = "54629d0c-0bd5-4489-a333-4d325b057304"
 EcologicalCellularAutomata = "a067088d-117e-403c-987b-a1f66e020e3c"
+HiGHS = "87dc4568-4c63-4d18-b0c0-bb2238e4078b"
 Plots = "91a5bcdd-55d7-5caf-9e0b-520d859cae80"
 Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
 ResilienceCore = "e31f93f6-99b1-4a70-b0c5-c402beffe4e1"
@@ -13,7 +15,11 @@ StructuredPopulationCore = "33358fd2-7d60-4541-bded-caea801370e0"
 [sources]
 CellularAutomataCore = {path = "../../CellularAutomataCore.jl"}
 CellularAutomataInference = {path = "../../CellularAutomataInference.jl"}
+DecisionAnalysis = {rev = "main", url = "https://github.com/ecorecipes/DecisionAnalysis.jl"}
 DynamicalResilience = {url = "https://github.com/ecorecipes/DynamicalResilience.jl"}
 EcologicalCellularAutomata = {path = ".."}
-ResilienceCore = {url = "https://github.com/ecorecipes/ResilienceCore.jl"}
+ResilienceCore = {rev = "main", url = "https://github.com/ecorecipes/ResilienceCore.jl"}
 StructuredPopulationCore = {url = "https://github.com/ecorecipes/ProjectionModels.jl"}
+
+[compat]
+HiGHS = "1"
