@@ -17,6 +17,7 @@ module EcologicalCellularAutomata
 
 using CellularAutomataCore
 using CellularAutomataCore: CellularAutomataCore as CAC
+using EcologicalInterfaces: EcologicalInterfaces
 using FFTW: FFTW
 using Random: Random
 using TOML: TOML
