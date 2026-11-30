@@ -2,7 +2,7 @@
 
 A model zoo of published ecological cellular automata, from plant diseases and agricultural and forest pests to coastal dunes, each runnable on any compatible `CellularAutomataCore.jl` backend.
 
-Part of the ecorecipes cellular-automata ecosystem: `CellularAutomataCore.jl` → `CategoricalCellularAutomata.jl` (applied category theory) and `CellularAutomataCore.jl` → `EcologicalCellularAutomata.jl` (model zoo).
+Part of the ecorecipes cellular-automata ecosystem: `CellularAutomataCore.jl` → `EcologicalCellularAutomata.jl` (model zoo), alongside `CellularAutomataInference.jl` (fitting).
 
 Each model reimplements a published cellular automaton for a plant disease, a
 vector of plant disease, an agricultural or forest pest, or a landform shaped by

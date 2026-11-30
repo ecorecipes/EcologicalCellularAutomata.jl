@@ -108,8 +108,7 @@ shoreface, a straight beach, the dune ridge and the plateau behind it. A
 piece runs from one elevation to another, and `*` joins two pieces only
 where the first ends at the elevation where the second starts. Joining
 is associative and an empty piece changes nothing, so profiles compose
-like paths between elevations (morphisms in a category whose objects are
-elevations), and a scenario is a composite:
+like paths between elevations, and a scenario is a composite:
 
 ``` julia
 narrow = shoreface_segment(60) * slope_segment(100, 0, 2.5) *
