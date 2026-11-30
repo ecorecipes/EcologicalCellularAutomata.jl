@@ -60,7 +60,8 @@ import EcologicalInterfaces as EI
         p_param = EI.with_parameters(prob, (mort_adult=0.02,))
         @test p_param.p.mort_adult == 0.02
 
-        p_harv = EI.apply_action(p_param, (p=(harvest=true, harvest_start=1, harvest_age=5),))
+        p_harv = EI.apply_action(p_param,
+                                 (p=(harvest=true, harvest_start=1, harvest_age=5),))
         s1 = EI.simulate(p_param; rng=Xoshiro(7))
         s2 = EI.simulate(p_param; rng=Xoshiro(7))
         s_h = EI.simulate(p_harv; rng=Xoshiro(7))
