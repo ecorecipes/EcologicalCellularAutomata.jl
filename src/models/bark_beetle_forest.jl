@@ -19,7 +19,7 @@ end
 # The yearly death probability of a tree that has just reached `age`.
 function _bbf_mortality(age, p)
     return age <= p.sapling_age ? p.mort_sapling :
-           age <= p.old_age ? p.mort_adult : p.mort_old
+        age <= p.old_age ? p.mort_adult : p.mort_old
 end
 
 # The probability that a tree with `n` neighbours spreads: by class of `n`.
@@ -58,8 +58,10 @@ Spreading, strip harvest, infestation and the beetles' spread are
 function build_bark_beetle_forest()
     rule = LocalRule(Offsets((1, 0))) do c, nbrs, ctx
         p = ctx.p
-        gone = (tree=false, age=Int16(0), mass=0.0, beetles=0.0, fate=BBF_STANDING,
-                contaminated=c.contaminated)
+        gone = (
+            tree = false, age = Int16(0), mass = 0.0, beetles = 0.0, fate = BBF_STANDING,
+            contaminated = c.contaminated,
+        )
         (c.tree && c.fate == BBF_STANDING) || return gone
         dry = _bbf_drought(p, ctx.t + 1)
         age = c.age + Int16(1)
@@ -67,86 +69,158 @@ function build_bark_beetle_forest()
         dies = bernoulli(ctx, pd, 1) || (c.contaminated && age > p.contaminated_age)
         dies && return gone
         mass = c.mass + _bbf_growth(c.age, p) * (dry ? p.drought_growth : 1.0)
-        return (tree=true, age, mass, beetles=c.beetles, fate=BBF_STANDING,
-                contaminated=c.contaminated)
+        return (
+            tree = true, age, mass, beetles = c.beetles, fate = BBF_STANDING,
+            contaminated = c.contaminated,
+        )
     end
-    states = [StateVariable(:tree, false; description="a tree stands in the cell"),
-              StateVariable(:age, Int16(0); description="age of the tree (years)"),
-              StateVariable(:mass, 0.0; description="dry wood mass of the tree (kg)"),
-              StateVariable(:beetles, 0.0; description="bark beetles on the tree"),
-              StateVariable(:fate, BBF_STANDING; domain=Int8(0):Int8(2),
-                            description="0 standing, 1 felled, 2 killed by beetles; removed next year"),
-              StateVariable(:contaminated, false;
-                            description="contaminated ground, where trees die past a young age")]
-    parameters = [Parameter(:growth_young, 28.0;
-                            description="mass gained a year until mature_age (kg)"),
-                  Parameter(:growth_old, 14.0;
-                            description="mass gained a year from mature_age to final_age (kg)"),
-                  Parameter(:mature_age, 70; description="age of slower growth (years)"),
-                  Parameter(:final_age, 140; description="age growth stops (years)"),
-                  Parameter(:mort_sapling, 0.05;
-                            description="yearly death probability up to sapling_age"),
-                  Parameter(:mort_adult, 0.01;
-                            description="yearly death probability up to old_age"),
-                  Parameter(:mort_old, 0.2;
-                            description="yearly death probability beyond old_age"),
-                  Parameter(:sapling_age, 3;
-                            description="last age of high sapling mortality"),
-                  Parameter(:old_age, 150; description="last age of low mortality"),
-                  Parameter(:contaminated_age, 3;
-                            description="trees older than this die on contaminated ground"),
-                  Parameter(:neighbour_radius, 10;
-                            description="half-width of the square counting neighbours (m)"),
-                  Parameter(:spread_limits, (0, 3, 9, 50);
-                            description="upper neighbour counts of the spreading classes"),
-                  Parameter(:spread_probabilities, (0.0, 0.5, 1.0, 0.5);
-                            description="chance of spreading in each class; none beyond the last"),
-                  Parameter(:spread_interval, 2; description="years between spreading"),
-                  Parameter(:sapling_radius, 6;
-                            description="half-width of the square a sapling lands in (m)"),
-                  Parameter(:spacing, 2.0;
-                            description="distance within which a sapling's site must be free of trees (m)"),
-                  Parameter(:site_limit, 50;
-                            description="most trees allowed around a sapling's site (negative for no limit)"),
-                  Parameter(:droughts, ();
-                            description="years after which a drought starts"),
-                  Parameter(:drought_length, 10; description="years a drought lasts"),
-                  Parameter(:drought_mortality, 1.2;
-                            description="factor on mortality in a drought"),
-                  Parameter(:drought_growth, 0.5;
-                            description="factor on growth in a drought"),
-                  Parameter(:drought_spread, 0.5;
-                            description="factor on the chance of spreading in a drought"),
-                  Parameter(:harvest, false; description="whether strips are harvested"),
-                  Parameter(:harvest_start, 100;
-                            description="years after which harvest starts"),
-                  Parameter(:harvest_years, 150; description="years harvest lasts"),
-                  Parameter(:harvest_age, 90;
-                            description="trees older than this are felled"),
-                  Parameter(:strips, 10;
-                            description="strips harvested in turn, one a year"),
-                  Parameter(:infestation, -1;
-                            description="year beetles are brought in (negative for never)"),
-                  Parameter(:infest_rows, (100, 120);
-                            description="rows of the area beetles are brought into"),
-                  Parameter(:infest_cols, (100, 120);
-                            description="columns of the area beetles are brought into"),
-                  Parameter(:infest_draws, 100;
-                            description="trees drawn, with replacement, to receive beetles"),
-                  Parameter(:infest_beetles, 20.0;
-                            description="beetles added at each draw"),
-                  Parameter(:beetle_growth, 10.0;
-                            description="factor on an infested tree's beetles at each spread"),
-                  Parameter(:beetle_spreads, 3;
-                            description="spreads of the beetles a year"),
-                  Parameter(:beetle_radius, 10;
-                            description="half-width of the square beetles spread over (m)"),
-                  Parameter(:whole_beetles, true;
-                            description="whether beetles are whole, each tree's share rounded down"),
-                  Parameter(:beetle_kill, 200.0;
-                            description="beetles that kill a tree at the end of the year")]
-    return CAModel(rule; name=:bark_beetle_forest, states, parameters,
-                   description="Königswieser & Jahn (2020) spruce forest with harvest, drought and bark beetles")
+    states = [
+        StateVariable(:tree, false; description = "a tree stands in the cell"),
+        StateVariable(:age, Int16(0); description = "age of the tree (years)"),
+        StateVariable(:mass, 0.0; description = "dry wood mass of the tree (kg)"),
+        StateVariable(:beetles, 0.0; description = "bark beetles on the tree"),
+        StateVariable(
+            :fate, BBF_STANDING; domain = Int8(0):Int8(2),
+            description = "0 standing, 1 felled, 2 killed by beetles; removed next year"
+        ),
+        StateVariable(
+            :contaminated, false;
+            description = "contaminated ground, where trees die past a young age"
+        ),
+    ]
+    parameters = [
+        Parameter(
+            :growth_young, 28.0;
+            description = "mass gained a year until mature_age (kg)"
+        ),
+        Parameter(
+            :growth_old, 14.0;
+            description = "mass gained a year from mature_age to final_age (kg)"
+        ),
+        Parameter(:mature_age, 70; description = "age of slower growth (years)"),
+        Parameter(:final_age, 140; description = "age growth stops (years)"),
+        Parameter(
+            :mort_sapling, 0.05;
+            description = "yearly death probability up to sapling_age"
+        ),
+        Parameter(
+            :mort_adult, 0.01;
+            description = "yearly death probability up to old_age"
+        ),
+        Parameter(
+            :mort_old, 0.2;
+            description = "yearly death probability beyond old_age"
+        ),
+        Parameter(
+            :sapling_age, 3;
+            description = "last age of high sapling mortality"
+        ),
+        Parameter(:old_age, 150; description = "last age of low mortality"),
+        Parameter(
+            :contaminated_age, 3;
+            description = "trees older than this die on contaminated ground"
+        ),
+        Parameter(
+            :neighbour_radius, 10;
+            description = "half-width of the square counting neighbours (m)"
+        ),
+        Parameter(
+            :spread_limits, (0, 3, 9, 50);
+            description = "upper neighbour counts of the spreading classes"
+        ),
+        Parameter(
+            :spread_probabilities, (0.0, 0.5, 1.0, 0.5);
+            description = "chance of spreading in each class; none beyond the last"
+        ),
+        Parameter(:spread_interval, 2; description = "years between spreading"),
+        Parameter(
+            :sapling_radius, 6;
+            description = "half-width of the square a sapling lands in (m)"
+        ),
+        Parameter(
+            :spacing, 2.0;
+            description = "distance within which a sapling's site must be free of trees (m)"
+        ),
+        Parameter(
+            :site_limit, 50;
+            description = "most trees allowed around a sapling's site (negative for no limit)"
+        ),
+        Parameter(
+            :droughts, ();
+            description = "years after which a drought starts"
+        ),
+        Parameter(:drought_length, 10; description = "years a drought lasts"),
+        Parameter(
+            :drought_mortality, 1.2;
+            description = "factor on mortality in a drought"
+        ),
+        Parameter(
+            :drought_growth, 0.5;
+            description = "factor on growth in a drought"
+        ),
+        Parameter(
+            :drought_spread, 0.5;
+            description = "factor on the chance of spreading in a drought"
+        ),
+        Parameter(:harvest, false; description = "whether strips are harvested"),
+        Parameter(
+            :harvest_start, 100;
+            description = "years after which harvest starts"
+        ),
+        Parameter(:harvest_years, 150; description = "years harvest lasts"),
+        Parameter(
+            :harvest_age, 90;
+            description = "trees older than this are felled"
+        ),
+        Parameter(
+            :strips, 10;
+            description = "strips harvested in turn, one a year"
+        ),
+        Parameter(
+            :infestation, -1;
+            description = "year beetles are brought in (negative for never)"
+        ),
+        Parameter(
+            :infest_rows, (100, 120);
+            description = "rows of the area beetles are brought into"
+        ),
+        Parameter(
+            :infest_cols, (100, 120);
+            description = "columns of the area beetles are brought into"
+        ),
+        Parameter(
+            :infest_draws, 100;
+            description = "trees drawn, with replacement, to receive beetles"
+        ),
+        Parameter(
+            :infest_beetles, 20.0;
+            description = "beetles added at each draw"
+        ),
+        Parameter(
+            :beetle_growth, 10.0;
+            description = "factor on an infested tree's beetles at each spread"
+        ),
+        Parameter(
+            :beetle_spreads, 3;
+            description = "spreads of the beetles a year"
+        ),
+        Parameter(
+            :beetle_radius, 10;
+            description = "half-width of the square beetles spread over (m)"
+        ),
+        Parameter(
+            :whole_beetles, true;
+            description = "whether beetles are whole, each tree's share rounded down"
+        ),
+        Parameter(
+            :beetle_kill, 200.0;
+            description = "beetles that kill a tree at the end of the year"
+        ),
+    ]
+    return CAModel(
+        rule; name = :bark_beetle_forest, states, parameters,
+        description = "Königswieser & Jahn (2020) spruce forest with harvest, drought and bark beetles"
+    )
 end
 
 # Summed-area table of `A` into `S` (one larger on each axis).
@@ -320,7 +394,7 @@ function bark_beetle_callback()
         bark_beetle_step!(integ.u, integ.p, year, rng)
         return nothing
     end
-    return DiscreteCallback((u, t, integ) -> true, affect!; save_positions=(false, false))
+    return DiscreteCallback((u, t, integ) -> true, affect!; save_positions = (false, false))
 end
 
 """
@@ -344,25 +418,33 @@ years. Each scenario is off unless given:
 The state at time `t` is the forest at the end of year `t`. Nothing lies
 beyond the forest.
 """
-function problem_bark_beetle_forest(; n::Integer=300, years::Integer=300,
-                                    contamination::Bool=false, harvest::Bool=false,
-                                    droughts=(),
-                                    infestation::Union{Nothing,Integer}=nothing,
-                                    trees::Integer=20, planting_radius::Real=20,
-                                    initial_age::Integer=10, seed::Integer=0, pmap=(;),
-                                    kwargs...)
+function problem_bark_beetle_forest(;
+        n::Integer = 300, years::Integer = 300,
+        contamination::Bool = false, harvest::Bool = false,
+        droughts = (),
+        infestation::Union{Nothing, Integer} = nothing,
+        trees::Integer = 20, planting_radius::Real = 20,
+        initial_age::Integer = 10, seed::Integer = 0, pmap = (;),
+        kwargs...
+    )
     n >= 1 || throw(ArgumentError("n must be positive, got $n"))
     all(d -> d isa Integer, droughts) ||
         throw(ArgumentError("droughts must list years, got $droughts"))
     model = build_bark_beetle_forest()
-    given = merge((; harvest, droughts=Tuple(droughts),
-                   infestation=something(infestation, -1)),
-                  (; (Symbol(k) => v for (k, v) in pairs(pmap))...))
+    given = merge(
+        (;
+            harvest, droughts = Tuple(droughts),
+            infestation = something(infestation, -1),
+        ),
+        (; (Symbol(k) => v for (k, v) in pairs(pmap))...)
+    )
     p = merge(defaults(model), given)
     c = (n + 1) / 2
-    near = [I
+    near = [
+        I
             for I in CartesianIndices((n, n))
-            if (I[1] - c)^2 + (I[2] - c)^2 <= planting_radius^2]
+            if (I[1] - c)^2 + (I[2] - c)^2 <= planting_radius^2
+    ]
     length(near) >= trees ||
         throw(ArgumentError("$trees trees do not fit within $planting_radius m of the centre"))
     rng = Random.Xoshiro(hash((seed, 0, :bark_beetle)))
@@ -371,13 +453,15 @@ function problem_bark_beetle_forest(; n::Integer=300, years::Integer=300,
     mass = zeros(n, n)
     for I in near[Random.randperm(rng, length(near))[1:trees]]
         tree[I], age[I] = true, initial_age
-        mass[I] = sum(a -> _bbf_growth(a, p), 0:(initial_age - 1); init=0.0)
+        mass[I] = sum(a -> _bbf_growth(a, p), 0:(initial_age - 1); init = 0.0)
     end
     contaminated = falses(n, n)
     contamination && (contaminated[90:min(120, n), 120:min(180, n)] .= true)
-    u0 = (; tree=collect(tree), age, mass, contaminated=collect(contaminated))
-    return CAProblem(model, u0, years, given; space=Grid(n, n), seed,
-                     callback=bark_beetle_callback(), kwargs...)
+    u0 = (; tree = collect(tree), age, mass, contaminated = collect(contaminated))
+    return CAProblem(
+        model, u0, years, given; space = Grid(n, n), seed,
+        callback = bark_beetle_callback(), kwargs...
+    )
 end
 
 """
@@ -403,7 +487,7 @@ function bark_beetle_counts(u)
             killed += 1
         end
     end
-    return (; trees, mass=mass / 1000, felled=felled / 1000, killed, infested, beetles)
+    return (; trees, mass = mass / 1000, felled = felled / 1000, killed, infested, beetles)
 end
 
 """
@@ -412,11 +496,13 @@ end
 The source's growth rate of the forest: the mean yearly relative change of
 `mass` (indexed by year from 0) over the years `from` to `to`, in percent.
 """
-function bark_beetle_growth_rate(mass::AbstractVector; from::Integer=50, to::Integer=200)
+function bark_beetle_growth_rate(mass::AbstractVector; from::Integer = 50, to::Integer = 200)
     (1 <= from <= to && to + 1 <= length(mass)) ||
         throw(ArgumentError("the years $from to $to must lie within the series"))
     return 100 * sum(t -> mass[t + 1] / mass[t] - 1, from:to) / (to - from + 1)
 end
 
-_register!(:bark_beetle_forest; build=build_bark_beetle_forest,
-           problem=problem_bark_beetle_forest)
+_register!(
+    :bark_beetle_forest; build = build_bark_beetle_forest,
+    problem = problem_bark_beetle_forest
+)

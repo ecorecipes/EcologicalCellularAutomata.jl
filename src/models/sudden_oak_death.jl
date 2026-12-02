@@ -25,7 +25,7 @@ density per unit distance. The centre cell is integrated exactly; the others
 by the midpoint rule on `samples × samples` points. Spores landing beyond the
 radius are lost, so the probabilities sum to less than one.
 """
-function sod_kernel(scale::Real; radius::Integer, cell::Real=250, samples::Integer=16)
+function sod_kernel(scale::Real; radius::Integer, cell::Real = 250, samples::Integer = 16)
     scale > 0 || throw(ArgumentError("scale must be positive, got $scale"))
     radius >= 1 || throw(ArgumentError("radius must be at least 1, got $radius"))
     g(r) = 1 / (π^2 * scale * r * (1 + (r / scale)^2))   # density per unit area
@@ -94,13 +94,17 @@ it infects one of the `S` susceptible units with probability
 evergreen from February to September. `method = :fft` computes the long-range
 field by fast Fourier transform.
 """
-function build_sudden_oak_death(; short::AbstractMatrix=sod_kernel(20.57; radius=4),
-                                long::AbstractMatrix=sod_kernel(9504; radius=99),
-                                method::Symbol=:fft)
+function build_sudden_oak_death(;
+        short::AbstractMatrix = sod_kernel(20.57; radius = 4),
+        long::AbstractMatrix = sod_kernel(9504; radius = 99),
+        method::Symbol = :fft
+    )
     totals = (sum(short), sum(long))
     emit = c -> c.sporulating ? Float64(c.I) : 0.0
-    fields = (; short=KernelField(EmpiricalKernel(short), emit),
-              long=KernelField(EmpiricalKernel(long), emit; method))
+    fields = (;
+        short = KernelField(EmpiricalKernel(short), emit),
+        long = KernelField(EmpiricalKernel(long), emit; method),
+    )
     rule = LocalRule(Offsets((1, 0))) do c, nbrs, ctx
         p = ctx.p
         c.forest == SOD_NONE && return c
@@ -111,34 +115,58 @@ function build_sudden_oak_death(; short::AbstractMatrix=sod_kernel(20.57; radius
         if S > 0 && wt > 0 && _sod_active(c.forest, week)
             longshare = (1 - p.gamma) * (t >= p.management_week ? p.long_factor : 1.0)
             spores = p.beta * wt *
-                     (p.gamma * totals[1] * field(ctx, :short) +
-                      longshare * totals[2] * field(ctx, :long))
+                (
+                p.gamma * totals[1] * field(ctx, :short) +
+                    longshare * totals[2] * field(ctx, :long)
+            )
             new = _sod_poisson(uniform(ctx, 1), spores * wt * S / p.nmax, Int(S))
             S -= Int8(new)
             I += Int8(new)
         end
-        return (; S, I, forest=c.forest,
-                sporulating=I > 0 && _sod_active(c.forest, _sod_week(t + 1)))
+        return (;
+            S, I, forest = c.forest,
+            sporulating = I > 0 && _sod_active(c.forest, _sod_week(t + 1)),
+        )
     end
-    states = [StateVariable(:S, Int8(0); description="susceptible host units"),
-              StateVariable(:I, Int8(0); description="infected host units"),
-              StateVariable(:forest, SOD_NONE; domain=Int8(0):Int8(2),
-                            description="0 no host, 1 redwood-tanoak, 2 mixed evergreen"),
-              StateVariable(:sporulating, false;
-                            description="whether the cell's infected units release spores this week")]
-    parameters = [Parameter(:beta, 4.4;
-                            description="spore units released per infected unit a week"),
-                  Parameter(:gamma, 0.9947;
-                            description="share of spore units dispersing at short range"),
-                  Parameter(:nmax, 100; description="most host units in a cell"),
-                  Parameter(:weather, [1.0];
-                            description="weekly weather index (moisture times temperature suitability), from week 1"),
-                  Parameter(:long_factor, 1.0;
-                            description="factor on the long-range share from management_week on"),
-                  Parameter(:management_week, typemax(Int);
-                            description="week from which long-range dispersal is reduced")]
-    return CAModel(rule; name=:sudden_oak_death, states, parameters, fields,
-                   description="Meentemeyer et al. (2011) sudden oak death in California")
+    states = [
+        StateVariable(:S, Int8(0); description = "susceptible host units"),
+        StateVariable(:I, Int8(0); description = "infected host units"),
+        StateVariable(
+            :forest, SOD_NONE; domain = Int8(0):Int8(2),
+            description = "0 no host, 1 redwood-tanoak, 2 mixed evergreen"
+        ),
+        StateVariable(
+            :sporulating, false;
+            description = "whether the cell's infected units release spores this week"
+        ),
+    ]
+    parameters = [
+        Parameter(
+            :beta, 4.4;
+            description = "spore units released per infected unit a week"
+        ),
+        Parameter(
+            :gamma, 0.9947;
+            description = "share of spore units dispersing at short range"
+        ),
+        Parameter(:nmax, 100; description = "most host units in a cell"),
+        Parameter(
+            :weather, [1.0];
+            description = "weekly weather index (moisture times temperature suitability), from week 1"
+        ),
+        Parameter(
+            :long_factor, 1.0;
+            description = "factor on the long-range share from management_week on"
+        ),
+        Parameter(
+            :management_week, typemax(Int);
+            description = "week from which long-range dispersal is reduced"
+        ),
+    ]
+    return CAModel(
+        rule; name = :sudden_oak_death, states, parameters, fields,
+        description = "Meentemeyer et al. (2011) sudden oak death in California"
+    )
 end
 
 """
@@ -149,8 +177,10 @@ fitted to Davidson et al. (2005): `-0.066 + 0.056 x - 0.0036 (x - 15)² -
 0.0003 (x - 15)³`, at least 0.
 """
 function sod_temperature_index(x)
-    return max(0.0,
-               -0.066 + 0.056x - 0.0036 * (x - 15)^2 - 0.0003 * (x - 15)^3)
+    return max(
+        0.0,
+        -0.066 + 0.056x - 0.0036 * (x - 15)^2 - 0.0003 * (x - 15)^3
+    )
 end
 
 """
@@ -164,8 +194,10 @@ follow a seasonal cycle about `mean_temperature`, warmest in August, with
 weekly noise; rain falls mostly from November to April, more in wet years
 (each year's wetness is `wetness` times a lognormal factor).
 """
-function sod_weather(rng; years::Integer=19, wetness::Real=1, mean_temperature::Real=13,
-                     temperature_range::Real=4)
+function sod_weather(
+        rng; years::Integer = 19, wetness::Real = 1, mean_temperature::Real = 13,
+        temperature_range::Real = 4
+    )
     W = zeros(52, years)
     for y in 1:years
         wet = wetness * exp(0.5 * randn(rng))
@@ -200,22 +232,24 @@ drawn by [`sod_weather`](@ref) with `wetness`; later years repeat observed years
 the corner of a torus twice its size whose other cells are masked, so spores
 leaving it are lost; the state at time `t` is the end of week `t`.
 """
-function problem_sudden_oak_death(; n::Integer=100, weather::Symbol=:random,
-                                  years::AbstractUnitRange=1990:2030,
-                                  observed::AbstractUnitRange=1990:2008, sites::Integer=3,
-                                  wetness::Real=0.5, management=nothing, seed::Integer=0,
-                                  pmap=(;), kwargs...)
+function problem_sudden_oak_death(;
+        n::Integer = 100, weather::Symbol = :random,
+        years::AbstractUnitRange = 1990:2030,
+        observed::AbstractUnitRange = 1990:2008, sites::Integer = 3,
+        wetness::Real = 0.5, management = nothing, seed::Integer = 0,
+        pmap = (;), kwargs...
+    )
     weather in (:random, :favourable, :unfavourable) ||
         throw(ArgumentError("weather must be :random, :favourable or :unfavourable, got :$weather"))
     first(observed) == first(years) && last(observed) <= last(years) ||
         throw(ArgumentError("the observed years must start the run, got $observed in $years"))
     n >= 10 || throw(ArgumentError("n must be at least 10, got $n"))
     rng = Random.Xoshiro(hash((seed, 0, :sudden_oak_death)))
-    W = sod_weather(rng; years=length(observed), wetness)
-    ranked = sortperm(vec(sum(W; dims=1)))
+    W = sod_weather(rng; years = length(observed), wetness)
+    ranked = sortperm(vec(sum(W; dims = 1)))
     half = length(ranked) ÷ 2
     pool = weather === :random ? collect(1:length(observed)) :
-           weather === :favourable ? ranked[(end - half + 1):end] : ranked[1:half]
+        weather === :favourable ? ranked[(end - half + 1):end] : ranked[1:half]
     future = [rand(rng, pool) for _ in 1:(length(years) - length(observed))]
     series = vec(hcat(W, W[:, future]))
     v = random_cluster_landscape(rng, n, 0.3)
@@ -241,15 +275,21 @@ function problem_sudden_oak_death(; n::Integer=100, weather::Symbol=:random,
     end
     sporulating = [I0[c] > 0 && _sod_active(forest[c], 1) for c in CartesianIndices(I0)]
     mgmt = management === nothing ? (;) :
-           (; management_week=52 * (management[1] - first(years)) + 1,
-            long_factor=Float64(management[2]))
-    given = merge((; weather=series), mgmt,
-                  (; (Symbol(k) => v for (k, v) in pairs(pmap))...))
-    model = build_sudden_oak_death(; long=sod_kernel(9504; radius=n - 1))
+        (;
+            management_week = 52 * (management[1] - first(years)) + 1,
+            long_factor = Float64(management[2]),
+        )
+    given = merge(
+        (; weather = series), mgmt,
+        (; (Symbol(k) => v for (k, v) in pairs(pmap))...)
+    )
+    model = build_sudden_oak_death(; long = sod_kernel(9504; radius = n - 1))
     mask = fill(false, 2n, 2n)
     mask[1:n, 1:n] .= true
-    return CAProblem(model, (; S, I=I0, forest, sporulating), 52 * length(years), given;
-                     space=Torus(2n, 2n), seed, mask, kwargs...)
+    return CAProblem(
+        model, (; S, I = I0, forest, sporulating), 52 * length(years), given;
+        space = Torus(2n, 2n), seed, mask, kwargs...
+    )
 end
 
 """
@@ -258,9 +298,11 @@ end
 The source's infected area, in km²: the cells of the `n × n` landscape with
 any infected unit, at 6.25 ha each.
 """
-function sod_infected_area(u; n::Integer=size(u.I, 1) ÷ 2)
+function sod_infected_area(u; n::Integer = size(u.I, 1) ÷ 2)
     return 0.0625 * count(>(0), view(u.I, 1:n, 1:n))
 end
 
-_register!(:sudden_oak_death; build=build_sudden_oak_death,
-           problem=problem_sudden_oak_death)
+_register!(
+    :sudden_oak_death; build = build_sudden_oak_death,
+    problem = problem_sudden_oak_death
+)

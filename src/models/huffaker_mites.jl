@@ -18,11 +18,15 @@ const VON_NEUMANN_OFFSETS = ((0, -1), (1, 0), (0, 1), (-1, 0))
 The 18 wooden posts of the source's Grid Design 4, as `(row, column)` cells of
 its 30 × 36 grid.
 """
-const HUFFAKER_POSTS = [(y + 1, x + 1)
-                        for (x, y) in
-                            ((4, 7), (4, 16), (4, 25), (7, 4), (7, 13), (7, 22), (16, 7),
-                             (16, 16), (16, 25), (19, 4), (19, 13), (19, 22), (28, 7),
-                             (28, 16), (28, 25), (31, 4), (31, 13), (31, 22))]
+const HUFFAKER_POSTS = [
+    (y + 1, x + 1)
+        for (x, y) in
+        (
+            (4, 7), (4, 16), (4, 25), (7, 4), (7, 13), (7, 22), (16, 7),
+            (16, 16), (16, 25), (19, 4), (19, 13), (19, 22), (28, 7),
+            (28, 16), (28, 25), (31, 4), (31, 13), (31, 22),
+        )
+]
 
 """
     build_huffaker_mites() -> CAModel
@@ -39,27 +43,51 @@ eating), `gain` (energy gained by eating) and `prey_energy`.
 """
 function build_huffaker_mites()
     rule = LocalRule((cell, nbrs, ctx) -> cell, VonNeumann(1))
-    return CAModel(rule; name=:huffaker_mites,
-                   states=[StateVariable(:mite, MITE_EMPTY; domain=Int8(0):Int8(2),
-                                         description="0 empty, 1 prey, 2 predator"),
-                           StateVariable(:fertility, Int16(0);
-                                         description="steps since the mite last bred"),
-                           StateVariable(:energy, Int16(0);
-                                         description="the mite's life points"),
-                           StateVariable(:post, false; description="a wooden post")],
-                   parameters=[Parameter(:F_prey, 1;
-                                         description="prey fertility threshold"),
-                               Parameter(:F_predator, 10;
-                                         description="predator fertility threshold"),
-                               Parameter(:L_predator, 1;
-                                         description="initial energy of a predator"),
-                               Parameter(:loss, 1;
-                                         description="energy a predator loses moving without eating"),
-                               Parameter(:gain, 1;
-                                         description="energy a predator gains by eating"),
-                               Parameter(:prey_energy, 10;
-                                         description="energy of a prey (never changes)")],
-                   description="Zsoldos & Stepler (2024) predator and prey mites on oranges")
+    return CAModel(
+        rule; name = :huffaker_mites,
+        states = [
+            StateVariable(
+                :mite, MITE_EMPTY; domain = Int8(0):Int8(2),
+                description = "0 empty, 1 prey, 2 predator"
+            ),
+            StateVariable(
+                :fertility, Int16(0);
+                description = "steps since the mite last bred"
+            ),
+            StateVariable(
+                :energy, Int16(0);
+                description = "the mite's life points"
+            ),
+            StateVariable(:post, false; description = "a wooden post"),
+        ],
+        parameters = [
+            Parameter(
+                :F_prey, 1;
+                description = "prey fertility threshold"
+            ),
+            Parameter(
+                :F_predator, 10;
+                description = "predator fertility threshold"
+            ),
+            Parameter(
+                :L_predator, 1;
+                description = "initial energy of a predator"
+            ),
+            Parameter(
+                :loss, 1;
+                description = "energy a predator loses moving without eating"
+            ),
+            Parameter(
+                :gain, 1;
+                description = "energy a predator gains by eating"
+            ),
+            Parameter(
+                :prey_energy, 10;
+                description = "energy of a prey (never changes)"
+            ),
+        ],
+        description = "Zsoldos & Stepler (2024) predator and prey mites on oranges"
+    )
 end
 
 """
@@ -81,7 +109,7 @@ empty post is among a prey's possible moves, wherever it stands; with
 to a random empty post instead of a neighbour, with the jump counted as one
 more possible move; with `posts = :none` posts are ignored.
 """
-function huffaker_step!(u, p, rng; posts::Symbol=:code)
+function huffaker_step!(u, p, rng; posts::Symbol = :code)
     posts in (:code, :text, :none) ||
         throw(ArgumentError("posts must be :code, :text or :none, got :$posts"))
     mite, fert, energy, post = u.mite, u.fertility, u.energy, u.post
@@ -135,8 +163,10 @@ function huffaker_step!(u, p, rng; posts::Symbol=:code)
             if length(cand) + njump > 0
                 c = rand(rng, 1:(length(cand) + njump))
                 target = c <= length(cand) ? cand[c] :
-                         rand(rng,
-                              [J for J in postcells if J != I && mite[J] == MITE_EMPTY])
+                    rand(
+                        rng,
+                        [J for J in postcells if J != I && mite[J] == MITE_EMPTY]
+                    )
                 kind == MITE_PREDATOR && (energy[I] -= Int16(p.loss))
                 moved = true
             end
@@ -175,7 +205,7 @@ A callback that runs [`huffaker_step!`](@ref) on the state after every step,
 with the problem's parameters and a random number generator seeded from the
 problem's seed and the time.
 """
-function huffaker_step_callback(; posts::Symbol=:code)
+function huffaker_step_callback(; posts::Symbol = :code)
     posts in (:code, :text, :none) ||
         throw(ArgumentError("posts must be :code, :text or :none, got :$posts"))
     affect! = function (integ)
@@ -183,7 +213,7 @@ function huffaker_step_callback(; posts::Symbol=:code)
         huffaker_step!(integ.u, integ.p, rng; posts)
         return nothing
     end
-    return DiscreteCallback((u, t, integ) -> true, affect!; save_positions=(false, false))
+    return DiscreteCallback((u, t, integ) -> true, affect!; save_positions = (false, false))
 end
 
 """
@@ -203,15 +233,17 @@ steps:
 
 The step callback, with the post rule `posts`, is stored with the problem.
 """
-function problem_huffaker_mites(; experiment::Integer=2, prey::Integer=120,
-                                predators::Integer=27, posts::Symbol=:code, tspan=500,
-                                seed::Integer=0, pmap=(;), kwargs...)
+function problem_huffaker_mites(;
+        experiment::Integer = 2, prey::Integer = 120,
+        predators::Integer = 27, posts::Symbol = :code, tspan = 500,
+        seed::Integer = 0, pmap = (;), kwargs...
+    )
     experiment in 1:4 ||
         throw(ArgumentError("experiment must be 1, 2, 3 or 4, got $experiment"))
     dims = experiment == 1 ? (20, 24) : (30, 36)
     prey + predators <= prod(dims) ||
         throw(ArgumentError("$(prey + predators) mites do not fit on $(dims[1]) × $(dims[2]) cells"))
-    base = experiment == 4 ? (F_prey=2, F_predator=20, L_predator=2, loss=2) : (;)
+    base = experiment == 4 ? (F_prey = 2, F_predator = 20, L_predator = 2, loss = 2) : (;)
     given = (; (Symbol(k) => v for (k, v) in pairs(pmap))...)
     p = merge(defaults(build_huffaker_mites()), base, given)
     rng = Random.Xoshiro(seed)
@@ -224,10 +256,12 @@ function problem_huffaker_mites(; experiment::Integer=2, prey::Integer=120,
     energy[cells[(prey + 1):(prey + predators)]] .= p.L_predator
     post = fill(false, dims)
     experiment >= 3 && foreach(c -> post[c...] = true, HUFFAKER_POSTS)
-    return CAProblem(build_huffaker_mites(), (; mite, energy, post), tspan,
-                     merge(base, given);
-                     space=Grid(dims...), seed, callback=huffaker_step_callback(; posts),
-                     kwargs...)
+    return CAProblem(
+        build_huffaker_mites(), (; mite, energy, post), tspan,
+        merge(base, given);
+        space = Grid(dims...), seed, callback = huffaker_step_callback(; posts),
+        kwargs...
+    )
 end
 
 """
@@ -236,8 +270,10 @@ end
 The numbers of prey and of predators in each saved state of a solution.
 """
 function huffaker_counts(sol)
-    return ([count(==(MITE_PREY), u.mite) for u in sol.u],
-            [count(==(MITE_PREDATOR), u.mite) for u in sol.u])
+    return (
+        [count(==(MITE_PREY), u.mite) for u in sol.u],
+        [count(==(MITE_PREDATOR), u.mite) for u in sol.u],
+    )
 end
 
 """
@@ -248,12 +284,14 @@ The number of peaks of the series `x` after a centred moving average over
 maximum above the lowest point since the previous peak, each followed by a
 fall of the same size.
 """
-function count_peaks(x::AbstractVector; window::Integer=10, prominence::Real=0.2)
+function count_peaks(x::AbstractVector; window::Integer = 10, prominence::Real = 0.2)
     n = length(x)
     n == 0 && return 0
     h = window ÷ 2
-    s = [sum(x[max(1, i - h):min(n, i + h)]) / length(max(1, i - h):min(n, i + h))
-         for i in 1:n]
+    s = [
+        sum(x[max(1, i - h):min(n, i + h)]) / length(max(1, i - h):min(n, i + h))
+            for i in 1:n
+    ]
     thr = prominence * maximum(s)
     thr > 0 || return 0
     peaks = 0
@@ -289,8 +327,10 @@ the prey ([`count_peaks`](@ref), with `kwargs`): `:both_extinct_immediately`,
 `:predator_extinct_immediately`, `:predator_extinct` (after oscillating) or
 `:no_extinction`. The source classified its runs by eye.
 """
-function huffaker_outcome(prey::AbstractVector, predators::AbstractVector;
-                          peaks::Integer=3, kwargs...)
+function huffaker_outcome(
+        prey::AbstractVector, predators::AbstractVector;
+        peaks::Integer = 3, kwargs...
+    )
     oscillated = count_peaks(prey; kwargs...) >= peaks
     prey_out, pred_out = last(prey) == 0, last(predators) == 0
     if prey_out && pred_out
@@ -303,4 +343,4 @@ function huffaker_outcome(prey::AbstractVector, predators::AbstractVector;
     return :no_extinction
 end
 
-_register!(:huffaker_mites; build=build_huffaker_mites, problem=problem_huffaker_mites)
+_register!(:huffaker_mites; build = build_huffaker_mites, problem = problem_huffaker_mites)

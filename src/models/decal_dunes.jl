@@ -19,7 +19,7 @@ normalised by the type's physiological range `[lower, upper]`, to which ρ is
 held. [`decal_growth`](@ref) evaluates it.
 """
 struct DecalGrowth
-    vertices::NTuple{5,NTuple{2,Float64}}
+    vertices::NTuple{5, NTuple{2, Float64}}
     lower::Float64
     upper::Float64
     function DecalGrowth(vertices; lower::Real, upper::Real)
@@ -41,7 +41,7 @@ phase diagram over peak growth rates.
 function DecalGrowth(g::DecalGrowth; peak::Real)
     v = collect(g.vertices)
     v[3] = (v[3][1], Float64(peak))
-    return DecalGrowth(v; lower=g.lower, upper=g.upper)
+    return DecalGrowth(v; lower = g.lower, upper = g.upper)
 end
 
 """
@@ -60,8 +60,12 @@ function decal_growth(g::DecalGrowth, b::Real)
         v[5][2]
     else
         k = findlast(x -> x[1] <= b, v)
-        (x0, y0), (x1, y1) = v[k], v[k + 1]
-        x1 == x0 ? y1 : y0 + (y1 - y0) * (b - x0) / (x1 - x0)
+        if k === nothing
+            NaN
+        else
+            (x0, y0), (x1, y1) = v[k], v[k + 1]
+            x1 == x0 ? y1 : y0 + (y1 - y0) * (b - x0) / (x1 - x0)
+        end
     end
     return (g.upper - g.lower) * y
 end
@@ -77,12 +81,24 @@ burial-tolerant shrub such as mesquite (range [-1, 3], no change without
 sedimentation, peak 0.25 at 0.5 m). The figure's axes were calibrated in
 pixels and each vertex read to about 0.02.
 """
-const DECAL_GRASS = DecalGrowth(((-1.39, -1.0), (0.09, 0.0), (0.6, 0.48), (2.0, 0.0),
-                                 (2.21, -1.0)); lower=0, upper=1)
-const DECAL_SHRUB = DecalGrowth(((-1.29, -0.5), (-0.64, 0.0), (0.0, 0.04), (0.21, 0.0),
-                                 (2.82, -0.5)); lower=-0.5, upper=1.5)
-const DECAL_MESQUITE = DecalGrowth(((-0.5, -0.25), (0.0, 0.0), (0.5, 0.25), (2.76, 0.0),
-                                    (3.5, -0.08)); lower=-1, upper=3)
+const DECAL_GRASS = DecalGrowth(
+    (
+        (-1.39, -1.0), (0.09, 0.0), (0.6, 0.48), (2.0, 0.0),
+        (2.21, -1.0),
+    ); lower = 0, upper = 1
+)
+const DECAL_SHRUB = DecalGrowth(
+    (
+        (-1.29, -0.5), (-0.64, 0.0), (0.0, 0.04), (0.21, 0.0),
+        (2.82, -0.5),
+    ); lower = -0.5, upper = 1.5
+)
+const DECAL_MESQUITE = DecalGrowth(
+    (
+        (-0.5, -0.25), (0.0, 0.0), (0.5, 0.25), (2.76, 0.0),
+        (3.5, -0.08),
+    ); lower = -1, upper = 3
+)
 @doc (@doc DECAL_GRASS) DECAL_SHRUB
 @doc (@doc DECAL_GRASS) DECAL_MESQUITE
 
@@ -100,40 +116,70 @@ one iteration ([`decal_step!`](@ref)) per step.
 """
 function build_decal_dunes()
     rule = LocalRule((c, nbrs, ctx) -> c, VonNeumann(1))
-    states = [StateVariable(:sand, Int32(0); description="slabs above the erosion base"),
-              StateVariable(:grass, 0.0; description="effectiveness of the pioneer grass"),
-              StateVariable(:shrub, 0.0;
-                            description="effectiveness of the stabilizing shrub"),
-              StateVariable(:mesquite, 0.0;
-                            description="effectiveness of the burial-tolerant shrub"),
-              StateVariable(:balance, Int32(0);
-                            description="slabs gained (lost if negative) this year")]
-    parameters = [Parameter(:cell, 1.0; description="cell width (m)"),
-                  Parameter(:slab, 0.1; description="slab height (m)"),
-                  Parameter(:pe, 1.0; description="erosion probability on bare sand"),
-                  Parameter(:pd_sand, 0.6; description="deposition probability on sand"),
-                  Parameter(:pd_bare, 0.4;
-                            description="deposition probability on a cell with no sand"),
-                  Parameter(:shadow, 15.0; description="shadow angle (degrees)"),
-                  Parameter(:repose_bare, 30.0;
-                            description="angle of repose, bare (degrees)"),
-                  Parameter(:repose_veg, 40.0;
-                            description="angle of repose where ρ >= rho_repose (degrees)"),
-                  Parameter(:rho_repose, 0.3;
-                            description="effectiveness that steepens the angle of repose"),
-                  Parameter(:iterations, 80; description="iterations per year"),
-                  Parameter(:types, (:grass, :shrub);
-                            description="the plant types that grow"),
-                  Parameter(:grass_growth, DECAL_GRASS;
-                            description="growth function of the grass"),
-                  Parameter(:shrub_growth, DECAL_SHRUB;
-                            description="growth function of the shrub"),
-                  Parameter(:mesquite_growth, DECAL_MESQUITE;
-                            description="growth function of the mesquite"),
-                  Parameter(:open, false;
-                            description="slabs leave at the downwind edge instead of wrapping")]
-    return CAModel(rule; name=:decal_dunes, states, parameters,
-                   description="DECAL (Baas & Nield 2007; Nield & Baas 2008)")
+    states = [
+        StateVariable(:sand, Int32(0); description = "slabs above the erosion base"),
+        StateVariable(:grass, 0.0; description = "effectiveness of the pioneer grass"),
+        StateVariable(
+            :shrub, 0.0;
+            description = "effectiveness of the stabilizing shrub"
+        ),
+        StateVariable(
+            :mesquite, 0.0;
+            description = "effectiveness of the burial-tolerant shrub"
+        ),
+        StateVariable(
+            :balance, Int32(0);
+            description = "slabs gained (lost if negative) this year"
+        ),
+    ]
+    parameters = [
+        Parameter(:cell, 1.0; description = "cell width (m)"),
+        Parameter(:slab, 0.1; description = "slab height (m)"),
+        Parameter(:pe, 1.0; description = "erosion probability on bare sand"),
+        Parameter(:pd_sand, 0.6; description = "deposition probability on sand"),
+        Parameter(
+            :pd_bare, 0.4;
+            description = "deposition probability on a cell with no sand"
+        ),
+        Parameter(:shadow, 15.0; description = "shadow angle (degrees)"),
+        Parameter(
+            :repose_bare, 30.0;
+            description = "angle of repose, bare (degrees)"
+        ),
+        Parameter(
+            :repose_veg, 40.0;
+            description = "angle of repose where ρ >= rho_repose (degrees)"
+        ),
+        Parameter(
+            :rho_repose, 0.3;
+            description = "effectiveness that steepens the angle of repose"
+        ),
+        Parameter(:iterations, 80; description = "iterations per year"),
+        Parameter(
+            :types, (:grass, :shrub);
+            description = "the plant types that grow"
+        ),
+        Parameter(
+            :grass_growth, DECAL_GRASS;
+            description = "growth function of the grass"
+        ),
+        Parameter(
+            :shrub_growth, DECAL_SHRUB;
+            description = "growth function of the shrub"
+        ),
+        Parameter(
+            :mesquite_growth, DECAL_MESQUITE;
+            description = "growth function of the mesquite"
+        ),
+        Parameter(
+            :open, false;
+            description = "slabs leave at the downwind edge instead of wrapping"
+        ),
+    ]
+    return CAModel(
+        rule; name = :decal_dunes, states, parameters,
+        description = "DECAL (Baas & Nield 2007; Nield & Baas 2008)"
+    )
 end
 
 _decal_rho(u, r, x) = clamp(u.grass[r, x] + u.shrub[r, x] + u.mesquite[r, x], 0.0, 1.0)
@@ -146,7 +192,7 @@ row (wrapping around a periodic grid) stands more than `k tan(shadow)` above it,
 in slabs of `p.slab` m on cells `p.cell` m wide. `top`, an upper bound on the
 heights, limits how far upwind to look.
 """
-function decal_shadow(sand, r, x, p, top=maximum(sand))
+function decal_shadow(sand, r, x, p, top = maximum(sand))
     n = size(sand, 2)
     s = tand(p.shadow) * p.cell / p.slab
     h = sand[r, x]
@@ -230,7 +276,7 @@ the number of cells the slab travelled (0 if none was eroded, `-1` if it left
 an open grid). `top` holds an upper bound on the heights, raised by
 depositions (avalanches never raise a cell above the one it came from).
 """
-function decal_poll!(u, p, rng, r, x, top=Ref(maximum(u.sand)))
+function decal_poll!(u, p, rng, r, x, top = Ref(maximum(u.sand)))
     sand = u.sand
     m, n = size(sand)
     sand[r, x] > 0 || return 0
@@ -238,9 +284,13 @@ function decal_poll!(u, p, rng, r, x, top=Ref(maximum(u.sand)))
     rand(rng) < p.pe - _decal_rho(u, r, x) || return 0
     sand[r, x] -= 1
     u.balance[r, x] -= 1
-    decal_avalanche!(u, p, rng,
-                     ((r, x), (_decal_wrap(r - 1, m), x), (_decal_wrap(r + 1, m), x),
-                      (r, _decal_wrap(x - 1, n)), (r, _decal_wrap(x + 1, n))))
+    decal_avalanche!(
+        u, p, rng,
+        (
+            (r, x), (_decal_wrap(r - 1, m), x), (_decal_wrap(r + 1, m), x),
+            (r, _decal_wrap(x - 1, n)), (r, _decal_wrap(x + 1, n)),
+        )
+    )
     y = x
     k = 0
     while true
@@ -290,8 +340,10 @@ function decal_step!(u, p, t::Integer, rng)
             g = getproperty(p, Symbol(type, :_growth))
             ρ = getproperty(u, type)
             for I in CartesianIndices(ρ)
-                ρ[I] = clamp(ρ[I] + decal_growth(g, u.balance[I] * p.slab), g.lower,
-                             g.upper)
+                ρ[I] = clamp(
+                    ρ[I] + decal_growth(g, u.balance[I] * p.slab), g.lower,
+                    g.upper
+                )
             end
         end
         fill!(u.balance, 0)
@@ -313,7 +365,7 @@ function decal_callback()
         decal_step!(integ.u, integ.p, t, Random.Xoshiro(hash((integ.prob.seed, t, :decal))))
         return nothing
     end
-    return DiscreteCallback((u, t, integ) -> true, affect!; save_positions=(false, false))
+    return DiscreteCallback((u, t, integ) -> true, affect!; save_positions = (false, false))
 end
 
 """
@@ -337,11 +389,13 @@ The setups of [Nield2008](@cite) and [Baas2007](@cite):
 
 `pmap` overrides parameters; `years` sets the time span.
 """
-function problem_decal_dunes(; scenario::Symbol=:nebkha, cell=nothing, size::Real=100.0,
-                             years::Integer=40, flux::Real=5.0, shrub_max::Real=0.9,
-                             grass_max::Real=0.1, depth::Real=2.0, seed::Integer=0,
-                             pmap=(;),
-                             kwargs...)
+function problem_decal_dunes(;
+        scenario::Symbol = :nebkha, cell = nothing, size::Real = 100.0,
+        years::Integer = 40, flux::Real = 5.0, shrub_max::Real = 0.9,
+        grass_max::Real = 0.1, depth::Real = 2.0, seed::Integer = 0,
+        pmap = (;),
+        kwargs...
+    )
     scenario in (:nebkha, :parabolic, :bare) ||
         throw(ArgumentError("scenario must be :nebkha, :parabolic or :bare, got :$scenario"))
     rng = Random.Xoshiro(hash((seed, 0, :decal)))
@@ -352,16 +406,16 @@ function problem_decal_dunes(; scenario::Symbol=:nebkha, cell=nothing, size::Rea
         pd = get(given, :pd_sand, 0.6)
         n = round(Int, size / c)
         iterations = max(1, round(Int, flux * pd / (slab * c)))
-        p = merge((; cell=c, slab, iterations, types=(:mesquite,)), given)
+        p = merge((; cell = c, slab, iterations, types = (:mesquite,)), given)
         sand = fill(Int32(round(0.3 / slab)), n, n)
         grass = zeros(n, n)
         shrub = zeros(n, n)
-        u0 = (; sand, grass, shrub, mesquite=zeros(n, n))
+        u0 = (; sand, grass, shrub, mesquite = zeros(n, n))
     elseif scenario === :parabolic
         c = cell === nothing ? 1.0 : Float64(cell)
         slab = get(given, :slab, 0.1)
         m, n = round(Int, 100 / c), round(Int, 300 / c)
-        p = merge((; cell=c, slab, iterations=80, types=(:grass, :shrub), open=true), given)
+        p = merge((; cell = c, slab, iterations = 80, types = (:grass, :shrub), open = true), given)
         sand = fill(Int32(round(depth / slab)), m, n)
         shrub = [shrub_max * rand(rng) for _ in 1:m, _ in 1:n]
         grass = [grass_max * rand(rng) for _ in 1:m, _ in 1:n]
@@ -372,11 +426,11 @@ function problem_decal_dunes(; scenario::Symbol=:nebkha, cell=nothing, size::Rea
             shrub[r0:(r0 + w - 1), x0:(x0 + w - 1)] .= 0
             grass[r0:(r0 + w - 1), x0:(x0 + w - 1)] .= 0
         end
-        u0 = (; sand, grass, shrub, mesquite=zeros(m, n))
+        u0 = (; sand, grass, shrub, mesquite = zeros(m, n))
     else
         c = cell === nothing ? 1.0 : Float64(cell)
         n = round(Int, size / c)
-        p = merge((; cell=c, slab=0.1 * c, iterations=typemax(Int32), types=()), given)
+        p = merge((; cell = c, slab = 0.1 * c, iterations = typemax(Int32), types = ()), given)
         sand = zeros(Int32, n, n)
         for _ in 1:7
             r0, x0 = rand(rng, 1:n), rand(rng, 1:n)
@@ -385,11 +439,13 @@ function problem_decal_dunes(; scenario::Symbol=:nebkha, cell=nothing, size::Rea
                 d <= 6 && (sand[mod1(r0 + dr, n), mod1(x0 + dx, n)] += Int32(round(6 - d)))
             end
         end
-        u0 = (; sand, grass=zeros(n, n), shrub=zeros(n, n), mesquite=zeros(n, n))
+        u0 = (; sand, grass = zeros(n, n), shrub = zeros(n, n), mesquite = zeros(n, n))
     end
     model = build_decal_dunes()
-    return CAProblem(model, u0, years * p.iterations, p; space=Grid(Base.size(u0.sand)...),
-                     seed, callback=decal_callback(), kwargs...)
+    return CAProblem(
+        model, u0, years * p.iterations, p; space = Grid(Base.size(u0.sand)...),
+        seed, callback = decal_callback(), kwargs...
+    )
 end
 
 """
@@ -403,7 +459,7 @@ a nebkha field. Returns their `count`, the `median_length` and `median_width`
 (m; the highest cell of each), the `lengths` of all of them, and the
 `relief` of the surface (m).
 """
-function decal_mounds(u, p; above::Real=0.0)
+function decal_mounds(u, p; above::Real = 0.0)
     sand = u.sand
     m, n = size(sand)
     mask = sand .* p.slab .> above
@@ -434,8 +490,10 @@ function decal_mounds(u, p; above::Real=0.0)
     end
     med(v) = isempty(v) ? 0.0 : sort(v)[(length(v) + 1) ÷ 2]
     z = sand .* p.slab
-    return (count=length(lengths), median_length=med(lengths), median_width=med(widths),
-            median_height=med(heights), lengths=lengths, relief=maximum(z) - minimum(z))
+    return (
+        count = length(lengths), median_length = med(lengths), median_width = med(widths),
+        median_height = med(heights), lengths = lengths, relief = maximum(z) - minimum(z),
+    )
 end
 
-_register!(:decal_dunes; build=build_decal_dunes, problem=problem_decal_dunes)
+_register!(:decal_dunes; build = build_decal_dunes, problem = problem_decal_dunes)

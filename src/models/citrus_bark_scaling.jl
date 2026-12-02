@@ -51,17 +51,29 @@ function build_citrus_bark_scaling()
         end
         return (CITRUS_S => 0.0, CITRUS_E => 0.0, CITRUS_I => 1.0)
     end
-    parameters = [Parameter(:α, 2.51; description="dispersal scale of the kernel (m)"),
-                  Parameter(:β, 4.42; description="rate of infection (m² per month)"),
-                  Parameter(:ρ, 0.170;
-                            description="rate at which infected trees show symptoms (per month)"),
-                  Parameter(:δ, 22.7;
-                            description="months from planting to epidemiological maturity")]
-    return CAModel(rule; name=:citrus_bark_scaling,
-                   states=[StateVariable(:tree, CITRUS_S; domain=Int8(0):Int8(2),
-                                         description="0 susceptible, 1 infected, 2 symptomatic")],
-                   parameters, covariates=(:distance,),
-                   description="Cunniffe et al. (2014) Bahia bark scaling of citrus")
+    parameters = [
+        Parameter(:α, 2.51; description = "dispersal scale of the kernel (m)"),
+        Parameter(:β, 4.42; description = "rate of infection (m² per month)"),
+        Parameter(
+            :ρ, 0.17;
+            description = "rate at which infected trees show symptoms (per month)"
+        ),
+        Parameter(
+            :δ, 22.7;
+            description = "months from planting to epidemiological maturity"
+        ),
+    ]
+    return CAModel(
+        rule; name = :citrus_bark_scaling,
+        states = [
+            StateVariable(
+                :tree, CITRUS_S; domain = Int8(0):Int8(2),
+                description = "0 susceptible, 1 infected, 2 symptomatic"
+            ),
+        ],
+        parameters, covariates = (:distance,),
+        description = "Cunniffe et al. (2014) Bahia bark scaling of citrus"
+    )
 end
 
 """
@@ -74,14 +86,14 @@ The positions, in metres, of the trees in the grove of [Laranjeira2006](@cite):
 `sources = :figure` gives the 30 trees (6 rows of 5) drawn in Figure 2a of
 [Cunniffe2014](@cite); `:text` the 25 (5 rows of 5) of its text.
 """
-function citrus_layout(; sources::Symbol=:figure)
+function citrus_layout(; sources::Symbol = :figure)
     sources in (:figure, :text) ||
         throw(ArgumentError("sources must be :figure or :text, got :$sources"))
     grove = [Float64[2(c - 1), 2(r - 1)] for r in 1:16 for c in 1:15]
     ys = sources === :figure ? (-5.0, -9.0, -13.0, -17.0, -21.0, -25.0) :
-         (-5.0, -9.0, -13.0, -17.0, -21.0)
+        (-5.0, -9.0, -13.0, -17.0, -21.0)
     src = [Float64[x, y] for y in ys for x in (2.0, 8.0, 14.0, 20.0, 26.0)]
-    return (grove=permutedims(reduce(hcat, grove)), sources=permutedims(reduce(hcat, src)))
+    return (grove = permutedims(reduce(hcat, grove)), sources = permutedims(reduce(hcat, src)))
 end
 
 """
@@ -97,21 +109,31 @@ with their `dates` and the numbers `newly_symptomatic`.
 function citrus_survey()
     dir = joinpath(MODELS_DIR, "citrus_bark_scaling", "data")
     trees = [split(l, ',') for l in Iterators.drop(eachline(joinpath(dir, "trees.csv")), 1)]
-    insp = [split(l, ',')
-            for l in Iterators.drop(eachline(joinpath(dir, "inspections.csv")), 1)]
-    first = Union{Missing,Int}[isempty(t[3]) ? missing : parse(Int, t[3]) for t in trees]
-    return (rows=[parse(Int, t[1]) for t in trees], cols=[parse(Int, t[2]) for t in trees],
-            first_symptomatic=first, inspections=[parse(Int, r[2]) for r in insp],
-            dates=[String(r[1]) for r in insp],
-            newly_symptomatic=[parse(Int, r[3]) for r in insp])
+    insp = [
+        split(l, ',')
+            for l in Iterators.drop(eachline(joinpath(dir, "inspections.csv")), 1)
+    ]
+    first = Union{Missing, Int}[isempty(t[3]) ? missing : parse(Int, t[3]) for t in trees]
+    return (
+        rows = [parse(Int, t[1]) for t in trees], cols = [parse(Int, t[2]) for t in trees],
+        first_symptomatic = first, inspections = [parse(Int, r[2]) for r in insp],
+        dates = [String(r[1]) for r in insp],
+        newly_symptomatic = [parse(Int, r[3]) for r in insp],
+    )
 end
 
 function _citrus_graph(positions)
     n = size(positions, 1)
     neighbours = [[j for j in 1:n if j != i] for i in 1:n]
-    distance = [[hypot(positions[i, 1] - positions[j, 1],
-                       positions[i, 2] - positions[j, 2])
-                 for j in neighbours[i]] for i in 1:n]
+    distance = [
+        [
+            hypot(
+                positions[i, 1] - positions[j, 1],
+                positions[i, 2] - positions[j, 2]
+            )
+                for j in neighbours[i]
+        ] for i in 1:n
+    ]
     return GraphSpace(neighbours), distance
 end
 
@@ -122,14 +144,18 @@ The grove of [Laranjeira2006](@cite) from planting (month 0): 240 susceptible
 young trees and the symptomatic adult trees of [`citrus_layout`](@ref), the
 first 240 vertices being the grove, for `tspan` months (82, the last survey).
 """
-function problem_citrus_bark_scaling(; sources::Symbol=:figure, tspan=CITRUS_MONTHS,
-                                     seed::Integer=0, pmap=(;))
+function problem_citrus_bark_scaling(;
+        sources::Symbol = :figure, tspan = CITRUS_MONTHS,
+        seed::Integer = 0, pmap = (;)
+    )
     layout = citrus_layout(; sources)
     positions = vcat(layout.grove, layout.sources)
     space, distance = _citrus_graph(positions)
     u0 = [fill(CITRUS_S, size(layout.grove, 1)); fill(CITRUS_I, size(layout.sources, 1))]
-    return CAProblem(build_citrus_bark_scaling(), (tree=u0,), tspan, pmap; space, seed,
-                     covariates=(; distance))
+    return CAProblem(
+        build_citrus_bark_scaling(), (tree = u0,), tspan, pmap; space, seed,
+        covariates = (; distance)
+    )
 end
 
 """
@@ -166,12 +192,14 @@ The data for fitting the citrus model to the survey of [Laranjeira2006](@cite).
 A tree first seen with symptoms at an inspection became symptomatic after the
 previous inspection (or after planting, for the first) and by that one.
 """
-function citrus_fit(; sources::Symbol=:figure)
+function citrus_fit(; sources::Symbol = :figure)
     layout = citrus_layout(; sources)
     all = vcat(layout.grove, layout.sources)
     n = size(layout.grove, 1)
-    D = [hypot(all[i, 1] - all[j, 1], all[i, 2] - all[j, 2])
-         for i in 1:n, j in 1:size(all, 1)]
+    D = [
+        hypot(all[i, 1] - all[j, 1], all[i, 2] - all[j, 2])
+            for i in 1:n, j in 1:size(all, 1)
+    ]
     s = citrus_survey()
     insp = s.inspections
     lower = Int[]
@@ -182,6 +210,8 @@ function citrus_fit(; sources::Symbol=:figure)
             push!(upper, CITRUS_NEVER)
         else
             k = findfirst(==(m), insp)
+            k === nothing &&
+                throw(ArgumentError("inspection month $m not found in survey inspections"))
             push!(lower, k == 1 ? 0 : insp[k - 1])
             push!(upper, m)
         end
@@ -211,7 +241,7 @@ with symptoms became symptomatic at the inspection where it was seen and was
 infected `lag` months earlier, but not before month `δ`; trees never seen with
 symptoms stay susceptible.
 """
-function citrus_latent(fit::CitrusFit; δ::Real=22.7, lag::Integer=4)
+function citrus_latent(fit::CitrusFit; δ::Real = 22.7, lag::Integer = 4)
     tmin = floor(Int, δ) + 1
     sym = copy(fit.upper)
     inf = [u == CITRUS_NEVER ? CITRUS_NEVER : max(u - lag, tmin) for u in sym]
@@ -302,7 +332,7 @@ function citrus_path(z::CitrusLatent, prob)
         u = copy(u0)
         for i in 1:n
             u[i] = t >= z.symptomatic[i] ? CITRUS_I :
-                   t >= z.infected[i] ? CITRUS_E : CITRUS_S
+                t >= z.infected[i] ? CITRUS_E : CITRUS_S
         end
         return u
     end
@@ -356,12 +386,18 @@ end
 function _citrus_cache(z, θ, fit)
     n = length(z.infected)
     K = [exp(-fit.distances[i, j] / θ.α) for i in 1:n, j in 1:n]
-    src = [sum(s -> exp(-fit.distances[i, n + s] / θ.α), 1:(fit.sources); init=0.0)
-           for i in 1:n]
-    lam = [z.infected[i] == CITRUS_NEVER ? 0.0 :
-           _citrus_hazard(z, i, z.infected[i] - 1, K, src) for i in 1:n]
-    return (K=K, src=src, A=_citrus_cumulative(θ.δ, fit.months),
-            c=θ.β / (2π * θ.α^2), lam=lam)
+    src = [
+        sum(s -> exp(-fit.distances[i, n + s] / θ.α), 1:(fit.sources); init = 0.0)
+            for i in 1:n
+    ]
+    lam = [
+        z.infected[i] == CITRUS_NEVER ? 0.0 :
+            _citrus_hazard(z, i, z.infected[i] - 1, K, src) for i in 1:n
+    ]
+    return (
+        K = K, src = src, A = _citrus_cumulative(θ.δ, fit.months),
+        c = θ.β / (2π * θ.α^2), lam = lam,
+    )
 end
 
 # The change in citrus_loglik when tree k's history becomes (tE′, tI′): its own terms, and its
@@ -382,7 +418,7 @@ function _citrus_move_delta(z, k, tE′, tI′, cache, θ, T)
             if din != 0
                 a = _citrus_maturity(mi, θ.δ)
                 Δ += log(-expm1(-c * (lam[i] + din * K[i, k]) * a)) -
-                     log(-expm1(-c * lam[i] * a))
+                    log(-expm1(-c * lam[i] * a))
             end
         end
     end
@@ -429,9 +465,11 @@ function _citrus_own(z, k, tEk, tIk, K, src, A, c, θ, T)
     λ = _citrus_hazard(z, k, m, K, src)
     total += log(-expm1(-c * λ * _citrus_maturity(m, θ.δ)))
     total += tIk == CITRUS_NEVER ? (T - tEk) * -θ.ρ :
-             (tIk - 1 - tEk) * -θ.ρ + log(-expm1(-θ.ρ))
+        (tIk - 1 - tEk) * -θ.ρ + log(-expm1(-θ.ρ))
     return total, λ
 end
 
-_register!(:citrus_bark_scaling; build=build_citrus_bark_scaling,
-           problem=problem_citrus_bark_scaling)
+_register!(
+    :citrus_bark_scaling; build = build_citrus_bark_scaling,
+    problem = problem_citrus_bark_scaling
+)

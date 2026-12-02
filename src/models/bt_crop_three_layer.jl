@@ -4,12 +4,14 @@
 # al. (2002). The pairs are a domino tiling: the Margolus partition into 2 x 2 blocks, each block split into
 # two horizontal or two vertical pairs at random, so the whole cycle is one block rule.
 
-const _BTC_NONE = (s=Int8(0), age=Int8(0), hunger=Int16(0), genome=UInt32(0))
+const _BTC_NONE = (s = Int8(0), age = Int8(0), hunger = Int16(0), genome = UInt32(0))
 
-@inline _btc_pest(c) = (s=c.pest, age=c.pest_age, hunger=c.pest_hunger,
-                        genome=c.pest_genome)
+@inline _btc_pest(c) = (
+    s = c.pest, age = c.pest_age, hunger = c.pest_hunger,
+    genome = c.pest_genome,
+)
 @inline function _btc_enemy(c)
-    return (s=Int8(c.enemy), age=c.enemy_age, hunger=c.enemy_hunger, genome=c.enemy_genome)
+    return (s = Int8(c.enemy), age = c.enemy_age, hunger = c.enemy_hunger, genome = c.enemy_genome)
 end
 
 # Maturity age and birth interval of a pest (species 1 = B, 2 = C).
@@ -18,8 +20,10 @@ end
 
 # A child: the parent's genome with one more deleterious mutation at a random age (bit) drawn from u.
 @inline function _btc_child(x, u)
-    return (s=x.s, age=Int8(0), hunger=Int16(0),
-            genome=x.genome | (UInt32(1) << min(floor(Int, 32u), 31)))
+    return (
+        s = x.s, age = Int8(0), hunger = Int16(0),
+        genome = x.genome | (UInt32(1) << min(floor(Int, 32u), 31)),
+    )
 end
 
 # One pair of cells on one layer: an individual next to an empty cell breeds into it if this is a birth
@@ -45,8 +49,8 @@ end
     return (a, b, c, d)
 end
 
-@inline _btc_fed(x, h) = (; x..., hunger=Int16(max(x.hunger - h, 0)))
-@inline _btc_hungry(x, U) = (; x..., hunger=Int16(x.hunger + U))
+@inline _btc_fed(x, h) = (; x..., hunger = Int16(max(x.hunger - h, 0)))
+@inline _btc_hungry(x, U) = (; x..., hunger = Int16(x.hunger + U))
 
 # Ageing and the survival check: death at the maximum age, when the inherited diseases expressed up to the
 # individual's age reach the threshold T, or when its hunger exceeds hmax.
@@ -55,7 +59,7 @@ end
     age = x.age + 1
     expressed = age >= 32 ? x.genome : x.genome & ((UInt32(1) << age) - UInt32(1))
     (age >= max_age || count_ones(expressed) >= T || x.hunger > hmax) && return _BTC_NONE
-    return (; x..., age=Int8(age))
+    return (; x..., age = Int8(age))
 end
 
 # Predation, feeding, survival and plant regrowth in one cell after the moves.
@@ -75,7 +79,7 @@ end
     end
     if pest.s != 0
         P, d, h, U = pest.s == 1 ? (p.P_BA, p.d_B, p.h_BA, p.U_B) :
-                     (p.P_CA, p.d_C, p.h_CA, p.U_C)
+            (p.P_CA, p.d_C, p.h_CA, p.U_C)
         if plant >= d && u_feed < P
             plant -= d
             pest = _btc_fed(pest, h)
@@ -95,9 +99,11 @@ end
 end
 
 @inline function _btc_write(c, plant, pest, enemy)
-    return (; c..., plant, pest=pest.s, pest_age=pest.age, pest_hunger=pest.hunger,
-            pest_genome=pest.genome, enemy=enemy.s != 0, enemy_age=enemy.age,
-            enemy_hunger=enemy.hunger, enemy_genome=enemy.genome)
+    return (;
+        c..., plant, pest = pest.s, pest_age = pest.age, pest_hunger = pest.hunger,
+        pest_genome = pest.genome, enemy = enemy.s != 0, enemy_age = enemy.age,
+        enemy_hunger = enemy.hunger, enemy_genome = enemy.genome,
+    )
 end
 
 """
@@ -133,65 +139,105 @@ function build_bt_crop_three_layer()
     rule = BlockRule() do blk, ctx
         p = ctx.p
         before = map(_btc_pest, blk)
-        pests = _btc_pairs(before, map(x -> _btc_life_pest(p, x.s), before),
-                           uniform(ctx, 1) < 0.5, ntuple(i -> uniform(ctx, 10i + 1), 4))
+        pests = _btc_pairs(
+            before, map(x -> _btc_life_pest(p, x.s), before),
+            uniform(ctx, 1) < 0.5, ntuple(i -> uniform(ctx, 10i + 1), 4)
+        )
         Rr_D = (p.R_D, p.r_D)
-        enemies = _btc_pairs(map(_btc_enemy, blk), (Rr_D, Rr_D, Rr_D, Rr_D),
-                             uniform(ctx, 2) < 0.5, ntuple(i -> uniform(ctx, 10i + 2), 4))
-        return ntuple(i -> _btc_update(blk[i], pests[i], enemies[i], p,
-                                       uniform(ctx, 10i + 3), uniform(ctx, 10i + 4)), 4)
+        enemies = _btc_pairs(
+            map(_btc_enemy, blk), (Rr_D, Rr_D, Rr_D, Rr_D),
+            uniform(ctx, 2) < 0.5, ntuple(i -> uniform(ctx, 10i + 2), 4)
+        )
+        return ntuple(
+            i -> _btc_update(
+                blk[i], pests[i], enemies[i], p,
+                uniform(ctx, 10i + 3), uniform(ctx, 10i + 4)
+            ), 4
+        )
     end
-    states = [StateVariable(:plant, 1.0;
-                            description="quantity of the plant A, in units of its maximum"),
-              StateVariable(:pest, Int8(0);
-                            description="0 empty, 1 target pest B, 2 secondary pest C"),
-              StateVariable(:pest_age, Int8(0); description="age of the pest"),
-              StateVariable(:pest_hunger, Int16(0); description="hunger of the pest"),
-              StateVariable(:pest_genome, UInt32(0);
-                            description="Penna genome of the pest"),
-              StateVariable(:enemy, false; description="a natural enemy D"),
-              StateVariable(:enemy_age, Int8(0); description="age of the enemy"),
-              StateVariable(:enemy_hunger, Int16(0); description="hunger of the enemy"),
-              StateVariable(:enemy_genome, UInt32(0);
-                            description="Penna genome of the enemy")]
-    parameters = [Parameter(:P_BA, 0.6;
-                            description="probability that B feeds on the plant"),
-                  Parameter(:P_CA, 0.5;
-                            description="probability that C feeds on the plant"),
-                  Parameter(:P_DB, 0.6; description="probability that D eats B"),
-                  Parameter(:P_DC, 0.6; description="probability that D eats C"),
-                  Parameter(:d_B, 0.2; description="plant eaten by B in one meal"),
-                  Parameter(:d_C, 0.05; description="plant eaten by C in one meal"),
-                  Parameter(:regrowth, 0.1; description="plant regrowth in a cycle"),
-                  Parameter(:h_BA, 3; description="fall in B's hunger after a meal"),
-                  Parameter(:h_CA, 3; description="fall in C's hunger after a meal"),
-                  Parameter(:h_DB, 3; description="fall in D's hunger after eating B"),
-                  Parameter(:h_DC, 3; description="fall in D's hunger after eating C"),
-                  Parameter(:U_B, 1;
-                            description="rise in B's hunger in a cycle without food"),
-                  Parameter(:U_C, 1;
-                            description="rise in C's hunger in a cycle without food"),
-                  Parameter(:U_D, 1;
-                            description="rise in D's hunger in a cycle without food"),
-                  Parameter(:hmax_B, 2; description="hunger B endures"),
-                  Parameter(:hmax_C, 2; description="hunger C endures"),
-                  Parameter(:hmax_D, 3; description="hunger D endures"),
-                  Parameter(:R_B, 3; description="maturity age of B"),
-                  Parameter(:R_C, 3; description="maturity age of C"),
-                  Parameter(:R_D, 4; description="maturity age of D"),
-                  Parameter(:r_B, 1; description="cycles between births of B"),
-                  Parameter(:r_C, 1; description="cycles between births of C"),
-                  Parameter(:r_D, 4; description="cycles between births of D"),
-                  Parameter(:T_B, 3;
-                            description="inherited diseases B survives (Penna threshold)"),
-                  Parameter(:T_C, 3;
-                            description="inherited diseases C survives (Penna threshold)"),
-                  Parameter(:T_D, 7;
-                            description="inherited diseases D survives (Penna threshold)"),
-                  Parameter(:max_age, 32;
-                            description="maximum age (at most 32, the genome's length)")]
-    return CAModel(rule; name=:bt_crop_three_layer, states, parameters,
-                   description="Yang et al. (2009) Bt crop, target and secondary pests and their enemy on three layers")
+    states = [
+        StateVariable(
+            :plant, 1.0;
+            description = "quantity of the plant A, in units of its maximum"
+        ),
+        StateVariable(
+            :pest, Int8(0);
+            description = "0 empty, 1 target pest B, 2 secondary pest C"
+        ),
+        StateVariable(:pest_age, Int8(0); description = "age of the pest"),
+        StateVariable(:pest_hunger, Int16(0); description = "hunger of the pest"),
+        StateVariable(
+            :pest_genome, UInt32(0);
+            description = "Penna genome of the pest"
+        ),
+        StateVariable(:enemy, false; description = "a natural enemy D"),
+        StateVariable(:enemy_age, Int8(0); description = "age of the enemy"),
+        StateVariable(:enemy_hunger, Int16(0); description = "hunger of the enemy"),
+        StateVariable(
+            :enemy_genome, UInt32(0);
+            description = "Penna genome of the enemy"
+        ),
+    ]
+    parameters = [
+        Parameter(
+            :P_BA, 0.6;
+            description = "probability that B feeds on the plant"
+        ),
+        Parameter(
+            :P_CA, 0.5;
+            description = "probability that C feeds on the plant"
+        ),
+        Parameter(:P_DB, 0.6; description = "probability that D eats B"),
+        Parameter(:P_DC, 0.6; description = "probability that D eats C"),
+        Parameter(:d_B, 0.2; description = "plant eaten by B in one meal"),
+        Parameter(:d_C, 0.05; description = "plant eaten by C in one meal"),
+        Parameter(:regrowth, 0.1; description = "plant regrowth in a cycle"),
+        Parameter(:h_BA, 3; description = "fall in B's hunger after a meal"),
+        Parameter(:h_CA, 3; description = "fall in C's hunger after a meal"),
+        Parameter(:h_DB, 3; description = "fall in D's hunger after eating B"),
+        Parameter(:h_DC, 3; description = "fall in D's hunger after eating C"),
+        Parameter(
+            :U_B, 1;
+            description = "rise in B's hunger in a cycle without food"
+        ),
+        Parameter(
+            :U_C, 1;
+            description = "rise in C's hunger in a cycle without food"
+        ),
+        Parameter(
+            :U_D, 1;
+            description = "rise in D's hunger in a cycle without food"
+        ),
+        Parameter(:hmax_B, 2; description = "hunger B endures"),
+        Parameter(:hmax_C, 2; description = "hunger C endures"),
+        Parameter(:hmax_D, 3; description = "hunger D endures"),
+        Parameter(:R_B, 3; description = "maturity age of B"),
+        Parameter(:R_C, 3; description = "maturity age of C"),
+        Parameter(:R_D, 4; description = "maturity age of D"),
+        Parameter(:r_B, 1; description = "cycles between births of B"),
+        Parameter(:r_C, 1; description = "cycles between births of C"),
+        Parameter(:r_D, 4; description = "cycles between births of D"),
+        Parameter(
+            :T_B, 3;
+            description = "inherited diseases B survives (Penna threshold)"
+        ),
+        Parameter(
+            :T_C, 3;
+            description = "inherited diseases C survives (Penna threshold)"
+        ),
+        Parameter(
+            :T_D, 7;
+            description = "inherited diseases D survives (Penna threshold)"
+        ),
+        Parameter(
+            :max_age, 32;
+            description = "maximum age (at most 32, the genome's length)"
+        ),
+    ]
+    return CAModel(
+        rule; name = :bt_crop_three_layer, states, parameters,
+        description = "Yang et al. (2009) Bt crop, target and secondary pests and their enemy on three layers"
+    )
 end
 
 """
@@ -206,9 +252,11 @@ with clean genomes, no hunger and ages drawn uniformly below their maturity
 age (and the maximum age). Drawn from `seed`; parameters through `pmap`. Solve with
 `solve(prob, Margolus())`.
 """
-function problem_bt_crop_three_layer(; n::Integer=100, occupancy::Real=0.5,
-                                     cycles::Integer=1000, seed::Integer=0, pmap=(;),
-                                     kwargs...)
+function problem_bt_crop_three_layer(;
+        n::Integer = 100, occupancy::Real = 0.5,
+        cycles::Integer = 1000, seed::Integer = 0, pmap = (;),
+        kwargs...
+    )
     (n >= 2 && iseven(n)) || throw(ArgumentError("n must be even and at least 2, got $n"))
     0 <= occupancy <= 1 ||
         throw(ArgumentError("occupancy must lie in [0, 1], got $occupancy"))
@@ -218,17 +266,21 @@ function problem_bt_crop_three_layer(; n::Integer=100, occupancy::Real=0.5,
     p.max_age <= 32 || throw(ArgumentError("max_age must be at most 32, got $(p.max_age)"))
     rng = Random.Xoshiro(hash((seed, 0, :bt_crop_three_layer)))
     enemy = [rand(rng) < occupancy for _ in 1:n, _ in 1:n]
-    pest = [rand(rng) < occupancy ? Int8(rand(rng) < 0.5 ? 1 : 2) : Int8(0)
+    pest = [
+        rand(rng) < occupancy ? Int8(rand(rng) < 0.5 ? 1 : 2) : Int8(0)
             for _ in 1:n,
-                _ in 1:n]
+            _ in 1:n
+    ]
     young(R) = Int8(rand(rng, 0:(min(R, p.max_age) - 1)))
     pest_age = [s == 0 ? Int8(0) : young(s == 1 ? p.R_B : p.R_C) for s in pest]
     enemy_age = [e ? young(p.R_D) : Int8(0) for e in enemy]
-    u0 = (; plant=ones(n, n), pest, pest_age, pest_hunger=zeros(Int16, n, n),
-          pest_genome=zeros(UInt32, n, n), enemy, enemy_age,
-          enemy_hunger=zeros(Int16, n, n),
-          enemy_genome=zeros(UInt32, n, n))
-    return CAProblem(model, u0, cycles, given; space=Torus(n, n), seed, kwargs...)
+    u0 = (;
+        plant = ones(n, n), pest, pest_age, pest_hunger = zeros(Int16, n, n),
+        pest_genome = zeros(UInt32, n, n), enemy, enemy_age,
+        enemy_hunger = zeros(Int16, n, n),
+        enemy_genome = zeros(UInt32, n, n),
+    )
+    return CAProblem(model, u0, cycles, given; space = Torus(n, n), seed, kwargs...)
 end
 
 """
@@ -239,9 +291,13 @@ The source's outputs for the state `u`: the mean quantity of the plant
 secondary pests (`C`) and enemies (`D`).
 """
 function bt_crop_summary(u)
-    return (; plant=sum(u.plant) / length(u.plant), B=count(==(1), u.pest),
-            C=count(==(2), u.pest), D=count(u.enemy))
+    return (;
+        plant = sum(u.plant) / length(u.plant), B = count(==(1), u.pest),
+        C = count(==(2), u.pest), D = count(u.enemy),
+    )
 end
 
-_register!(:bt_crop_three_layer; build=build_bt_crop_three_layer,
-           problem=problem_bt_crop_three_layer)
+_register!(
+    :bt_crop_three_layer; build = build_bt_crop_three_layer,
+    problem = problem_bt_crop_three_layer
+)

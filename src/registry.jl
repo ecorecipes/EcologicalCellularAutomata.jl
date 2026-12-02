@@ -5,12 +5,16 @@
 
 const MODELS_DIR = normpath(joinpath(@__DIR__, "..", "models"))
 
-const CATEGORIES = ("plant disease", "agricultural pest", "forest pest",
-                    "bio-geomorphology")
+const CATEGORIES = (
+    "plant disease", "agricultural pest", "forest pest",
+    "bio-geomorphology",
+)
 const FIDELITIES = (:reproduction, :adaptation, :inspired)
-const REQUIRED_FIELDS = ("id", "title", "category", "organism", "host", "citation", "doi",
-                         "bibkey", "ca_role", "fidelity", "validation_in_source",
-                         "reproduces", "deviations", "schemes", "source_code")
+const REQUIRED_FIELDS = (
+    "id", "title", "category", "organism", "host", "citation", "doi",
+    "bibkey", "ca_role", "fidelity", "validation_in_source",
+    "reproduces", "deviations", "schemes", "source_code",
+)
 
 """
     ModelInfo
@@ -76,10 +80,12 @@ function _read_metadata(path::AbstractString, id::Symbol)
             _metadata_error(id, "the field $k must be a list of strings")
     end
     startswith(d["doi"], "10.") || _metadata_error(id, "the doi must start with 10.")
-    return ModelInfo(id, d["title"], d["category"], d["organism"], d["host"], d["citation"],
-                     d["doi"], d["bibkey"], d["ca_role"], fidelity,
-                     d["validation_in_source"], d["reproduces"], String.(d["deviations"]),
-                     String.(d["schemes"]), d["source_code"], get(d, "notes", ""))
+    return ModelInfo(
+        id, d["title"], d["category"], d["organism"], d["host"], d["citation"],
+        d["doi"], d["bibkey"], d["ca_role"], fidelity,
+        d["validation_in_source"], d["reproduces"], String.(d["deviations"]),
+        String.(d["schemes"]), d["source_code"], get(d, "notes", "")
+    )
 end
 
 struct _Entry
@@ -88,7 +94,7 @@ struct _Entry
     problem::Function
 end
 
-const REGISTRY = Dict{Symbol,_Entry}()
+const REGISTRY = Dict{Symbol, _Entry}()
 
 # Called at the top level of each model file, so the registry is filled during precompilation.
 function _register!(id::Symbol; build::Function, problem::Function)
@@ -113,7 +119,7 @@ The ids of the models in the zoo, sorted, optionally only those of one
 `"bio-geomorphology"`) or one
 `fidelity` (`:reproduction`, `:adaptation`, `:inspired`).
 """
-function list_models(; category=nothing, fidelity=nothing)
+function list_models(; category = nothing, fidelity = nothing)
     ids = Symbol[]
     for (id, e) in REGISTRY
         category === nothing || e.info.category == category || continue

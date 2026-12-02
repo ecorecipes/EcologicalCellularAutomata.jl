@@ -31,7 +31,7 @@ The primary part of `R` reads the covariate `pathozone`, the sum of
 rate is counted once if any neighbour is infectious, the literal reading of
 the source's rule, instead of once per infectious neighbour.
 """
-function build_rhizoctonia_contact(; secondary::Symbol=:per_neighbour)
+function build_rhizoctonia_contact(; secondary::Symbol = :per_neighbour)
     secondary in (:per_neighbour, :any) ||
         throw(ArgumentError("secondary must be :per_neighbour or :any, got :$secondary"))
     per_neighbour = secondary === :per_neighbour
@@ -44,39 +44,61 @@ function build_rhizoctonia_contact(; secondary::Symbol=:per_neighbour)
             k = count(==(RHIZOCTONIA_I), nbrs)
             k = per_neighbour ? k : min(k, 1)
             rate = Cp * exp(-p.d_p * t) * covariate(ctx, :pathozone) +
-                   k * Cs * exp(-p.σ_s * p.x_d^2) * exp(-p.d_s * t)
+                k * Cs * exp(-p.σ_s * p.x_d^2) * exp(-p.d_s * t)
             return bernoulli(ctx, -expm1(-rate * p.dt), 1) ? RHIZOCTONIA_L : RHIZOCTONIA_S
         elseif cell == RHIZOCTONIA_L
             return bernoulli(ctx, -expm1(-p.dt / p.latent_period), 2) ? RHIZOCTONIA_I :
-                   RHIZOCTONIA_L
+                RHIZOCTONIA_L
         else
             return cell
         end
     end
-    parameters = [Parameter(:a_p, 1.09; description="amplitude of primary infection"),
-                  Parameter(:σ_p, 0.277;
-                            description="spatial decay of primary infection (1/mm)"),
-                  Parameter(:η_p, 0.49;
-                            description="critical-exponential correction (1/mm)"),
-                  Parameter(:d_p, 0.55;
-                            description="temporal decay of primary infection (1/d)"),
-                  Parameter(:τ_p, 4.898;
-                            description="time offset of primary infection (d)"),
-                  Parameter(:a_s, 14.9; description="amplitude of secondary infection"),
-                  Parameter(:σ_s, 0.00099;
-                            description="spatial decay of secondary infection (1/mm²)"),
-                  Parameter(:d_s, 0.36;
-                            description="temporal decay of secondary infection (1/d)"),
-                  Parameter(:τ_s, 3.73;
-                            description="time offset of secondary infection (d)"),
-                  Parameter(:latent_period, 3.89; description="mean latent period 1/g (d)"),
-                  Parameter(:x_d, 20.0; description="distance between plants (mm)"),
-                  Parameter(:dt, 0.1; description="length of a step (d)")]
-    return CAModel(rule; name=:rhizoctonia_contact,
-                   states=[StateVariable(:plant, RHIZOCTONIA_S; domain=Int8(0):Int8(2),
-                                         description="0 susceptible, 1 latent, 2 infectious")],
-                   parameters, covariates=(:pathozone,),
-                   description="Kleczkowski et al. (1997) Rhizoctonia solani primary and secondary infection, secondary $secondary")
+    parameters = [
+        Parameter(:a_p, 1.09; description = "amplitude of primary infection"),
+        Parameter(
+            :σ_p, 0.277;
+            description = "spatial decay of primary infection (1/mm)"
+        ),
+        Parameter(
+            :η_p, 0.49;
+            description = "critical-exponential correction (1/mm)"
+        ),
+        Parameter(
+            :d_p, 0.55;
+            description = "temporal decay of primary infection (1/d)"
+        ),
+        Parameter(
+            :τ_p, 4.898;
+            description = "time offset of primary infection (d)"
+        ),
+        Parameter(:a_s, 14.9; description = "amplitude of secondary infection"),
+        Parameter(
+            :σ_s, 0.00099;
+            description = "spatial decay of secondary infection (1/mm²)"
+        ),
+        Parameter(
+            :d_s, 0.36;
+            description = "temporal decay of secondary infection (1/d)"
+        ),
+        Parameter(
+            :τ_s, 3.73;
+            description = "time offset of secondary infection (d)"
+        ),
+        Parameter(:latent_period, 3.89; description = "mean latent period 1/g (d)"),
+        Parameter(:x_d, 20.0; description = "distance between plants (mm)"),
+        Parameter(:dt, 0.1; description = "length of a step (d)"),
+    ]
+    return CAModel(
+        rule; name = :rhizoctonia_contact,
+        states = [
+            StateVariable(
+                :plant, RHIZOCTONIA_S; domain = Int8(0):Int8(2),
+                description = "0 susceptible, 1 latent, 2 infectious"
+            ),
+        ],
+        parameters, covariates = (:pathozone,),
+        description = "Kleczkowski et al. (1997) Rhizoctonia solani primary and secondary infection, secondary $secondary"
+    )
 end
 
 """
@@ -85,8 +107,10 @@ end
 `units` inoculum positions, in mm, drawn uniformly at random from the
 `rows * spacing` by `cols * spacing` rectangle that holds the plants.
 """
-function rhizoctonia_inoculum(rng; units::Integer=10, rows::Integer=5, cols::Integer=10,
-                              spacing::Real=20.0)
+function rhizoctonia_inoculum(
+        rng; units::Integer = 10, rows::Integer = 5, cols::Integer = 10,
+        spacing::Real = 20.0
+    )
     return [(rows * spacing * rand(rng), cols * spacing * rand(rng)) for _ in 1:units]
 end
 
@@ -99,8 +123,10 @@ The covariate `pathozone` of the Rhizoctonia model: at each plant, the sum of
 `x` from it. Plant `(i, j)` stands at `((i - 1/2) spacing, (j - 1/2) spacing)`,
 so the plants' squares tile the rectangle and every unit lies in one square.
 """
-function rhizoctonia_pathozone(positions; rows::Integer=5, cols::Integer=10,
-                               spacing::Real=20.0, σ_p::Real=0.277, η_p::Real=0.49)
+function rhizoctonia_pathozone(
+        positions; rows::Integer = 5, cols::Integer = 10,
+        spacing::Real = 20.0, σ_p::Real = 0.277, η_p::Real = 0.49
+    )
     z = zeros(rows, cols)
     for (x, y) in positions
         (0 <= x <= rows * spacing && 0 <= y <= cols * spacing) ||
@@ -121,16 +147,22 @@ The setup of [Kleczkowski1997](@cite): a 5 × 10 lattice of susceptible plants
 20 mm apart, and 10 inoculum units at uniformly random positions drawn from
 `seed`, from day `τ_p` for 152 steps of 0.1 d (to day 20.1).
 """
-function problem_rhizoctonia_contact(; units::Integer=10, rows::Integer=5,
-                                     cols::Integer=10, secondary::Symbol=:per_neighbour,
-                                     tspan=152, seed::Integer=0, pmap=(;))
+function problem_rhizoctonia_contact(;
+        units::Integer = 10, rows::Integer = 5,
+        cols::Integer = 10, secondary::Symbol = :per_neighbour,
+        tspan = 152, seed::Integer = 0, pmap = (;)
+    )
     model = build_rhizoctonia_contact(; secondary)
     p = merge(defaults(model), (; (Symbol(k) => v for (k, v) in pairs(pmap))...))
-    positions = rhizoctonia_inoculum(Random.Xoshiro(seed); units, rows, cols,
-                                     spacing=p.x_d)
-    pathozone = rhizoctonia_pathozone(positions; rows, cols, spacing=p.x_d, p.σ_p, p.η_p)
-    return CAProblem(model, (;), tspan, pmap; space=Grid(rows, cols), seed,
-                     covariates=(; pathozone))
+    positions = rhizoctonia_inoculum(
+        Random.Xoshiro(seed); units, rows, cols,
+        spacing = p.x_d
+    )
+    pathozone = rhizoctonia_pathozone(positions; rows, cols, spacing = p.x_d, p.σ_p, p.η_p)
+    return CAProblem(
+        model, (;), tspan, pmap; space = Grid(rows, cols), seed,
+        covariates = (; pathozone)
+    )
 end
 
 """
@@ -139,7 +171,7 @@ end
 The days since planting of the saved states of a solution of the Rhizoctonia
 model, whose steps are `dt` days long from day `τ_p`.
 """
-rhizoctonia_days(sol; τ_p::Real=4.898, dt::Real=0.1) = τ_p .+ dt .* sol.t
+rhizoctonia_days(sol; τ_p::Real = 4.898, dt::Real = 0.1) = τ_p .+ dt .* sol.t
 
 """
     rhizoctonia_infected(u) -> Int
@@ -150,5 +182,7 @@ infectious plants both show damping-off.
 """
 rhizoctonia_infected(u) = count(!=(RHIZOCTONIA_S), u)
 
-_register!(:rhizoctonia_contact; build=build_rhizoctonia_contact,
-           problem=problem_rhizoctonia_contact)
+_register!(
+    :rhizoctonia_contact; build = build_rhizoctonia_contact,
+    problem = problem_rhizoctonia_contact
+)

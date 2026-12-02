@@ -58,57 +58,101 @@ function build_rootworm_rotation()
         p = ctx.p
         u = uniform(ctx, 1)
         crop = c.crop > 1 ? (u < p.pC ? c.crop + Int8(1) : Int8(0)) :
-               c.crop == 1 ? (u < p.pF ? Int8(2) : Int8(0)) :
-               (u < p.pE ? Int8(1) : Int8(0))
+            c.crop == 1 ? (u < p.pF ? Int8(2) : Int8(0)) :
+            (u < p.pE ? Int8(1) : Int8(0))
         p.policy > 0 && crop > p.policy + 2 && (crop = Int8(0))
-        return (; crop, pop=c.pop)
+        return (; crop, pop = c.pop)
     end
-    states = [StateVariable(:crop, Int8(0);
-                            description="years in maize: 0 another crop, 1 first-year maize, 2+ continuous maize"),
-              StateVariable(:pop, 0.0; description="rootworm adults per plant")]
-    parameters = [Parameter(:a, 0.4; description="share of fields in maize"),
-                  Parameter(:b, 0.5;
-                            description="share of maize fields in continuous maize"),
-                  Parameter(:Q, 1.0;
-                            description="farmers' decisions to rotate first-year or continuous maize (pF / pC)"),
-                  Parameter(:policy, 0;
-                            description="mandatory rotation after policy + 2 years of maize (0 for none)"),
-                  Parameter(:pE, 0.0;
-                            description="probability another crop turns to maize"),
-                  Parameter(:pF, 0.0;
-                            description="probability first-year maize stays maize"),
-                  Parameter(:pC, 0.0;
-                            description="probability continuous maize stays maize"),
-                  Parameter(:fieldsize, 15.0; description="area of a field (ha)"),
-                  Parameter(:range, 2000.0; description="dispersal range of adults (m)"),
-                  Parameter(:threshold, 1.0;
-                            description="economic threshold (adults per plant)"),
-                  Parameter(:initial, 0.8;
-                            description="mean initial density in continuous maize (share of the threshold)"),
-                  Parameter(:initial_sd, 0.3;
-                            description="standard deviation of the initial density (share of its mean)"),
-                  Parameter(:grA, 4.0; description="growth rate at low density"),
-                  Parameter(:grB, 1.0; description="growth rate at high density"),
-                  Parameter(:grA_density, 10.0;
-                            description="density below which growth is grA (adults per plant)"),
-                  Parameter(:grB_density, 40.0;
-                            description="density above which growth is grB (adults per plant)"),
-                  Parameter(:growth_sd, 0.3;
-                            description="standard deviation of the growth rate (share of its mean)"),
-                  Parameter(:year_effect, 0.3;
-                            description="half-width of the year's uniform factor on growth (share of the mean)"),
-                  Parameter(:emigration_min, 0.2;
-                            description="share emigrating at low density"),
-                  Parameter(:emigration_max, 0.6;
-                            description="share emigrating at high density"),
-                  Parameter(:emigration_min_density, 0.6;
-                            description="density below which emigration is emigration_min (adults per plant)"),
-                  Parameter(:emigration_max_density, 10.0;
-                            description="density above which emigration is emigration_max (adults per plant)"),
-                  Parameter(:emigration_sd, 0.3;
-                            description="standard deviation of the emigrating share (share of its mean)")]
-    return CAModel(rule; name=:rootworm_rotation, states, parameters,
-                   description="Szalai et al. (2014) western corn rootworm and crop rotation")
+    states = [
+        StateVariable(
+            :crop, Int8(0);
+            description = "years in maize: 0 another crop, 1 first-year maize, 2+ continuous maize"
+        ),
+        StateVariable(:pop, 0.0; description = "rootworm adults per plant"),
+    ]
+    parameters = [
+        Parameter(:a, 0.4; description = "share of fields in maize"),
+        Parameter(
+            :b, 0.5;
+            description = "share of maize fields in continuous maize"
+        ),
+        Parameter(
+            :Q, 1.0;
+            description = "farmers' decisions to rotate first-year or continuous maize (pF / pC)"
+        ),
+        Parameter(
+            :policy, 0;
+            description = "mandatory rotation after policy + 2 years of maize (0 for none)"
+        ),
+        Parameter(
+            :pE, 0.0;
+            description = "probability another crop turns to maize"
+        ),
+        Parameter(
+            :pF, 0.0;
+            description = "probability first-year maize stays maize"
+        ),
+        Parameter(
+            :pC, 0.0;
+            description = "probability continuous maize stays maize"
+        ),
+        Parameter(:fieldsize, 15.0; description = "area of a field (ha)"),
+        Parameter(:range, 2000.0; description = "dispersal range of adults (m)"),
+        Parameter(
+            :threshold, 1.0;
+            description = "economic threshold (adults per plant)"
+        ),
+        Parameter(
+            :initial, 0.8;
+            description = "mean initial density in continuous maize (share of the threshold)"
+        ),
+        Parameter(
+            :initial_sd, 0.3;
+            description = "standard deviation of the initial density (share of its mean)"
+        ),
+        Parameter(:grA, 4.0; description = "growth rate at low density"),
+        Parameter(:grB, 1.0; description = "growth rate at high density"),
+        Parameter(
+            :grA_density, 10.0;
+            description = "density below which growth is grA (adults per plant)"
+        ),
+        Parameter(
+            :grB_density, 40.0;
+            description = "density above which growth is grB (adults per plant)"
+        ),
+        Parameter(
+            :growth_sd, 0.3;
+            description = "standard deviation of the growth rate (share of its mean)"
+        ),
+        Parameter(
+            :year_effect, 0.3;
+            description = "half-width of the year's uniform factor on growth (share of the mean)"
+        ),
+        Parameter(
+            :emigration_min, 0.2;
+            description = "share emigrating at low density"
+        ),
+        Parameter(
+            :emigration_max, 0.6;
+            description = "share emigrating at high density"
+        ),
+        Parameter(
+            :emigration_min_density, 0.6;
+            description = "density below which emigration is emigration_min (adults per plant)"
+        ),
+        Parameter(
+            :emigration_max_density, 10.0;
+            description = "density above which emigration is emigration_max (adults per plant)"
+        ),
+        Parameter(
+            :emigration_sd, 0.3;
+            description = "standard deviation of the emigrating share (share of its mean)"
+        ),
+    ]
+    return CAModel(
+        rule; name = :rootworm_rotation, states, parameters,
+        description = "Szalai et al. (2014) western corn rootworm and crop rotation"
+    )
 end
 
 """
@@ -152,13 +196,13 @@ leaves, and lands in the maize fields within [`rootworm_rings`](@ref) fields
 (Chebyshev distance on the torus), in proportion to `k - d + 1` at distance
 `d`. As in the source's script, densities below zero are set to zero.
 """
-function rootworm_step!(u, p, rng; grow::Bool=true)
+function rootworm_step!(u, p, rng; grow::Bool = true)
     crop, pop = u.crop, u.pop
     if grow
         year = p.year_effect == 0 ? 1.0 : 1 - p.year_effect + 2p.year_effect * rand(rng)
         slope = (p.grB - p.grA) / (p.grB_density - p.grA_density)
         for I in eachindex(pop)
-            crop[I] > 1 || (pop[I]=0.0; continue)
+            crop[I] > 1 || (pop[I] = 0.0; continue)
             x = pop[I]
             x == 0 && continue
             rate = min(p.grA, max(p.grB, slope * (x - p.grA_density) + p.grA))
@@ -169,15 +213,19 @@ function rootworm_step!(u, p, rng; grow::Bool=true)
     maize = Float64.(crop .> 0)
     weight = _rootworm_ring_sum(maize, k)
     slope = (p.emigration_max - p.emigration_min) /
-            (p.emigration_max_density - p.emigration_min_density)
+        (p.emigration_max_density - p.emigration_min_density)
     out = zeros(size(pop))
     share = zeros(size(pop))
     for I in CartesianIndices(pop)
         (crop[I] > 1 && weight[I] > 0) || continue
-        e = min(p.emigration_max,
-                max(p.emigration_min,
-                    slope * (pop[I] - p.emigration_min_density) +
-                    p.emigration_min)) * pop[I]
+        e = min(
+            p.emigration_max,
+            max(
+                p.emigration_min,
+                slope * (pop[I] - p.emigration_min_density) +
+                    p.emigration_min
+            )
+        ) * pop[I]
         e = clamp(e * (1 + p.emigration_sd * randn(rng)), 0.0, pop[I])
         out[I] = e
         share[I] = e / weight[I]
@@ -201,7 +249,7 @@ function rootworm_callback()
         rootworm_step!(integ.u, integ.p, rng)
         return nothing
     end
-    return DiscreteCallback((u, t, integ) -> true, affect!; save_positions=(false, false))
+    return DiscreteCallback((u, t, integ) -> true, affect!; save_positions = (false, false))
 end
 
 """
@@ -218,9 +266,11 @@ dispersal; the run lasts `years` years in all. The other parameters default to
 the source's most likely values (its Table 1). Throws an `ArgumentError` for a
 combination the crop dynamics cannot sustain.
 """
-function problem_rootworm_rotation(; n::Integer=100, a::Real=0.4, rotated::Real=0.5,
-                                   Q::Real=1, policy::Integer=0, years::Integer=10,
-                                   seed::Integer=0, pmap=(;), kwargs...)
+function problem_rootworm_rotation(;
+        n::Integer = 100, a::Real = 0.4, rotated::Real = 0.5,
+        Q::Real = 1, policy::Integer = 0, years::Integer = 10,
+        seed::Integer = 0, pmap = (;), kwargs...
+    )
     0 < a < 1 || throw(ArgumentError("a must lie in (0, 1), got $a"))
     0 < rotated < 1 || throw(ArgumentError("rotated must lie in (0, 1), got $rotated"))
     years >= 1 || throw(ArgumentError("years must be at least 1, got $years"))
@@ -229,24 +279,32 @@ function problem_rootworm_rotation(; n::Integer=100, a::Real=0.4, rotated::Real=
     probs === nothing &&
         throw(ArgumentError("a = $a, rotated = $rotated, Q = $Q and policy $policy give crop probabilities outside [0, 1]"))
     model = build_rootworm_rotation()
-    given = merge((; a=Float64(a), b=Float64(b), Q=Float64(Q), policy), probs,
-                  (; (Symbol(k) => v for (k, v) in pairs(pmap))...))
+    given = merge(
+        (; a = Float64(a), b = Float64(b), Q = Float64(Q), policy), probs,
+        (; (Symbol(k) => v for (k, v) in pairs(pmap))...)
+    )
     p = merge(defaults(model), given)
     rng = Random.Xoshiro(hash((seed, 0, :rootworm_rotation)))
     pE, pF, pC = probs.pE, probs.pF, probs.pC
-    shares = [1 - a, a * (1 - b), a * (1 - b) * pF, a * (1 - b) * pF * pC,
-              a * (1 - b) * pF * pC^2, a * (1 - b) * pF * pC^3][1:(policy + 2)]
+    shares = [
+        1 - a, a * (1 - b), a * (1 - b) * pF, a * (1 - b) * pF * pC,
+        a * (1 - b) * pF * pC^2, a * (1 - b) * pF * pC^3,
+    ][1:(policy + 2)]
     push!(shares, 1 - sum(shares))
     cum = cumsum(shares)
-    crop = [Int8(min(searchsortedfirst(cum, rand(rng)), length(cum)) - 1)
-            for _ in 1:n, _ in 1:n]
+    crop = [
+        Int8(min(searchsortedfirst(cum, rand(rng)), length(cum)) - 1)
+            for _ in 1:n, _ in 1:n
+    ]
     m = p.initial * p.threshold
     pop = [c > 1 ? max(m + p.initial_sd * m * randn(rng), 0.0) : 0.0 for c in crop]
     u0 = (; crop, pop)
-    rootworm_step!(u0, p, rng; grow=false)
-    return CAProblem(model, u0, years - 1, given; space=Grid(n, n; boundary=Periodic()),
-                     seed,
-                     callback=rootworm_callback(), kwargs...)
+    rootworm_step!(u0, p, rng; grow = false)
+    return CAProblem(
+        model, u0, years - 1, given; space = Grid(n, n; boundary = Periodic()),
+        seed,
+        callback = rootworm_callback(), kwargs...
+    )
 end
 
 """
@@ -257,11 +315,13 @@ continuous maize (`continuous`) whose rootworm density exceeds `threshold`
 (adults per plant) in the state `u`, the source's yearly measure (`NaN` where
 there are no such fields).
 """
-function rootworm_risk(u; threshold::Real=1)
+function rootworm_risk(u; threshold::Real = 1)
     over = u.pop .> threshold
-    share(mask) = (k=count(mask); k == 0 ? NaN : count(over .& mask) / k)
-    return (; all=share(u.crop .> 0), first_year=share(u.crop .== 1),
-            continuous=share(u.crop .> 1))
+    share(mask) = (k = count(mask); k == 0 ? NaN : count(over .& mask) / k)
+    return (;
+        all = share(u.crop .> 0), first_year = share(u.crop .== 1),
+        continuous = share(u.crop .> 1),
+    )
 end
 
 """
@@ -271,10 +331,12 @@ The source's output: the mean over the years after the first (the saved
 states at times 1 onwards) of the share of maize fields above `threshold`
 ([`rootworm_risk`](@ref)).
 """
-function rootworm_output(sol; threshold::Real=1)
+function rootworm_output(sol; threshold::Real = 1)
     length(sol.u) > 1 || throw(ArgumentError("the solution needs more than the first year"))
     return sum(rootworm_risk(u; threshold).all for u in sol.u[2:end]) / (length(sol.u) - 1)
 end
 
-_register!(:rootworm_rotation; build=build_rootworm_rotation,
-           problem=problem_rootworm_rotation)
+_register!(
+    :rootworm_rotation; build = build_rootworm_rotation,
+    problem = problem_rootworm_rotation
+)

@@ -20,17 +20,25 @@ function build_ipydisp_dispersal()
         c.status == 2 && return c
         reached = false
         for n in nbrs
-            n.status >= 1 && (reached=true; break)
+            n.status >= 1 && (reached = true; break)
         end
         reached || return c
-        return (; status=c.suitable ? Int8(2) : Int8(1), suitable=c.suitable)
+        return (; status = c.suitable ? Int8(2) : Int8(1), suitable = c.suitable)
     end
-    states = [StateVariable(:status, Int8(0);
-                            description="0 unexposed, 1 exposed, 2 colonised"),
-              StateVariable(:suitable, false;
-                            description="the cell meets every environmental constraint")]
-    return CAModel(rule; name=:ipydisp_dispersal, states,
-                   description="Agboka et al. (2024) iPyDisp dispersal of biological control agents")
+    states = [
+        StateVariable(
+            :status, Int8(0);
+            description = "0 unexposed, 1 exposed, 2 colonised"
+        ),
+        StateVariable(
+            :suitable, false;
+            description = "the cell meets every environmental constraint"
+        ),
+    ]
+    return CAModel(
+        rule; name = :ipydisp_dispersal, states,
+        description = "Agboka et al. (2024) iPyDisp dispersal of biological control agents"
+    )
 end
 
 """
@@ -58,8 +66,10 @@ there; iPyDisp keeps the cells meeting the region's polygon and places them at
 the centroid of their part inside it. Returns the kept cells' coordinates and
 their row and column in the grid.
 """
-function ipydisp_grid(; west::Real, east::Real, south::Real, north::Real,
-                      cellsize::Real=1, inside=(lat, lon) -> true)
+function ipydisp_grid(;
+        west::Real, east::Real, south::Real, north::Real,
+        cellsize::Real = 1, inside = (lat, lon) -> true
+    )
     west < east && south < north ||
         throw(ArgumentError("the box must have west < east and south < north"))
     cellsize > 0 || throw(ArgumentError("cellsize must be positive, got $cellsize"))
@@ -94,10 +104,14 @@ function ipydisp_neighbours(lat::AbstractVector, lon::AbstractVector, travel::Re
     length(lat) == length(lon) ||
         throw(ArgumentError("lat and lon must have the same length"))
     n = length(lat)
-    return [[k
-             for k in 1:n
-             if k != i && ipydisp_distance(lat[i], lon[i], lat[k], lon[k]) < travel]
-            for i in 1:n]
+    return [
+        [
+            k
+                for k in 1:n
+                if k != i && ipydisp_distance(lat[i], lon[i], lat[k], lon[k]) < travel
+        ]
+            for i in 1:n
+    ]
 end
 
 """
@@ -129,23 +143,27 @@ averaged over each cell's Moore neighbourhood), that cells must exceed 0.3 to
 be colonised; travel of 15 km joins each cell of about 9.3 km to its eight
 neighbours. Returns the `grid`, the `constraints` and the `neighbours`.
 """
-function ipydisp_example(; cellsize::Real=10, travel::Real=15, seed::Integer=0)
+function ipydisp_example(; cellsize::Real = 10, travel::Real = 15, seed::Integer = 0)
     inside(lat, lon) = (lon - 35)^2 + lat^2 <= 1
-    g = ipydisp_grid(; west=34, east=36, south=-1, north=1, cellsize, inside)
+    g = ipydisp_grid(; west = 34, east = 36, south = -1, north = 1, cellsize, inside)
     rng = Random.Xoshiro(seed)
     m = maximum(g.row)
     n = maximum(g.col)
     L = random_cluster_landscape(rng, max(m, n), 0.4)
-    S = [begin
-             is = max(1, i - 1):min(size(L, 1), i + 1)
-             js = max(1, j - 1):min(size(L, 2), j + 1)
-             sum(L[is, js]) / (length(is) * length(js))
-         end
-         for i in 1:m, j in 1:n]
+    S = [
+        begin
+            is = max(1, i - 1):min(size(L, 1), i + 1)
+            js = max(1, j - 1):min(size(L, 2), j + 1)
+            sum(L[is, js]) / (length(is) * length(js))
+        end
+            for i in 1:m, j in 1:n
+    ]
     S = (S .- minimum(S)) ./ (maximum(S) - minimum(S))
     values = [S[g.row[k], g.col[k]] for k in eachindex(g.lat)]
-    return (; grid=g, constraints=[(values, 0.3, 1.0)],
-            neighbours=ipydisp_neighbours(g.lat, g.lon, travel))
+    return (;
+        grid = g, constraints = [(values, 0.3, 1.0)],
+        neighbours = ipydisp_neighbours(g.lat, g.lon, travel),
+    )
 end
 
 """
@@ -159,9 +177,11 @@ the setting is [`ipydisp_example`](@ref) drawn from `seed`; without `start`,
 the run starts from the cell nearest the grid's mean position. The model is
 deterministic.
 """
-function problem_ipydisp_dispersal(; grid=nothing, neighbours=nothing, constraints=nothing,
-                                   start=nothing, steps::Integer=24, seed::Integer=0,
-                                   kwargs...)
+function problem_ipydisp_dispersal(;
+        grid = nothing, neighbours = nothing, constraints = nothing,
+        start = nothing, steps::Integer = 24, seed::Integer = 0,
+        kwargs...
+    )
     if grid === nothing
         ex = ipydisp_example(; seed)
         grid, neighbours = ex.grid, ex.neighbours
@@ -173,17 +193,25 @@ function problem_ipydisp_dispersal(; grid=nothing, neighbours=nothing, constrain
     length(neighbours) == n ||
         throw(ArgumentError("the neighbourhood has $(length(neighbours)) cells, the grid $n"))
     suitable = constraints === nothing || isempty(constraints) ? fill(true, n) :
-               ipydisp_suitable(constraints, n)
+        ipydisp_suitable(constraints, n)
     if start === nothing
         clat, clon = sum(grid.lat) / n, sum(grid.lon) / n
-        start = [argmin([ipydisp_distance(grid.lat[k], grid.lon[k], clat, clon)
-                         for k in 1:n])]
+        start = [
+            argmin(
+                [
+                    ipydisp_distance(grid.lat[k], grid.lon[k], clat, clon)
+                        for k in 1:n
+                ]
+            ),
+        ]
     end
     all(k -> 1 <= k <= n, start) || throw(ArgumentError("start cells must lie in 1:$n"))
     status = zeros(Int8, n)
     status[start] .= 2
-    return CAProblem(build_ipydisp_dispersal(), (; status, suitable), steps, (;);
-                     space=GraphSpace(neighbours), seed, kwargs...)
+    return CAProblem(
+        build_ipydisp_dispersal(), (; status, suitable), steps, (;);
+        space = GraphSpace(neighbours), seed, kwargs...
+    )
 end
 
 """
@@ -192,9 +220,13 @@ end
 The numbers of `unexposed`, `exposed` and `colonised` cells in a state.
 """
 function ipydisp_counts(u)
-    return (; unexposed=count(==(0), u.status), exposed=count(==(1), u.status),
-            colonised=count(==(2), u.status))
+    return (;
+        unexposed = count(==(0), u.status), exposed = count(==(1), u.status),
+        colonised = count(==(2), u.status),
+    )
 end
 
-_register!(:ipydisp_dispersal; build=build_ipydisp_dispersal,
-           problem=problem_ipydisp_dispersal)
+_register!(
+    :ipydisp_dispersal; build = build_ipydisp_dispersal,
+    problem = problem_ipydisp_dispersal
+)

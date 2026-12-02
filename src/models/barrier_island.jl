@@ -14,11 +14,11 @@
 # ---------------------------------------------------------------------------------------------------
 # Filters, as in scipy.ndimage and scipy.signal (the reflect mode mirrors about the edge, d c b a | a b c d)
 
-_meeb_reflect(j, n) = (k=mod(j - 1, 2n); k < n ? k + 1 : 2n - k)
+_meeb_reflect(j, n) = (k = mod(j - 1, 2n); k < n ? k + 1 : 2n - k)
 
 # A Gaussian filter of standard deviation σ cells, truncated at 4σ, along both axes; `mode` is
 # `:reflect` or `:constant` (zero outside).
-function _meeb_gaussian(A::AbstractMatrix, σ::Real; mode::Symbol=:reflect)
+function _meeb_gaussian(A::AbstractMatrix, σ::Real; mode::Symbol = :reflect)
     r = floor(Int, 4σ + 0.5)
     w = [exp(-0.5 * (k / σ)^2) for k in (-r):r]
     w ./= sum(w)
@@ -143,7 +143,7 @@ end
 # of `threshold` m behind it before the ground rises above it, moved to the most seaward peak higher
 # than (1 - crest_pct) times its elevation. Returns the index (or `nothing` without peaks above MHW)
 # and whether a peak with that drop was found; without one, the highest point.
-function _meeb_find_crest(p, MHW; threshold=0.6, crest_pct=0.1)
+function _meeb_find_crest(p, MHW; threshold = 0.6, crest_pct = 0.1)
     pks = filter(i -> p[i] > MHW, _meeb_local_maxima(p))
     isempty(pks) && return nothing, false
     for i in pks
@@ -198,8 +198,8 @@ function barrier_crest(topo::AbstractMatrix, MHW::Real)
             mini = max(0, line[r] - 25)
             maxi = min(W - 1, line[r] + 25)
             loc, found = maxi > mini ?
-                         _meeb_find_crest(view(crop, r, (mini + 1):maxi), MHW) :
-                         (nothing, false)
+                _meeb_find_crest(view(crop, r, (mini + 1):maxi), MHW) :
+                (nothing, false)
             found || (not_gap[r] = false)
             crest[r] = loc === nothing ? crest[r == 1 ? m : r - 1] : mini + loc - 1
         else
@@ -290,9 +290,11 @@ function _meeb_avalanche!(u, p, rng, MHW)
     T = topo[:, cols] ./ p.h
     vg = view(u.veg, :, cols)
     m, n = size(T)
-    lim(I, diag) = floor((diag ? sqrt(2) : 1.0) *
-                         tand(vg[I] >= p.repose_threshold ? p.repose_veg : p.repose_bare) /
-                         p.h)
+    lim(I, diag) = floor(
+        (diag ? sqrt(2) : 1.0) *
+            tand(vg[I] >= p.repose_threshold ? p.repose_veg : p.repose_bare) /
+            p.h
+    )
     moves = zeros(m, n)
     for _ in 1:100_000
         fill!(moves, 0)
@@ -332,11 +334,13 @@ end
 # ---------------------------------------------------------------------------------------------------
 # High-water events
 
-const _MEEB_PSTORM = [0.333, 0.333, 0.167, 0.310, 0.381, 0.310, 0.310, 0.310, 0.286, 0,
-                      0.119,
-                      0.024, 0.048, 0.048, 0.048, 0.071, 0.333, 0.286, 0.214, 0.190, 0.190,
-                      0.262,
-                      0.214, 0.262, 0.238]
+const _MEEB_PSTORM = [
+    0.333, 0.333, 0.167, 0.31, 0.381, 0.31, 0.31, 0.31, 0.286, 0,
+    0.119,
+    0.024, 0.048, 0.048, 0.048, 0.071, 0.333, 0.286, 0.214, 0.19, 0.19,
+    0.262,
+    0.214, 0.262, 0.238,
+]
 
 """
     barrier_storms() -> Matrix{Float64}
@@ -371,7 +375,7 @@ millimetre and covers to 1/250.
 """
 function barrier_florence_site()
     path = joinpath(MODELS_DIR, "barrier_island", "data", "florence_site.bin")
-    open(path) do io
+    return open(path) do io
         String(read(io, 8)) == "MEEBSITE" || throw(ArgumentError("not a MEEB site: $path"))
         m, n = Int(ltoh(read(io, Int32))), Int(ltoh(read(io, Int32)))
         layer(T) = ltoh.(read!(io, Matrix{T}(undef, m, n)))
@@ -380,7 +384,7 @@ function barrier_florence_site()
         spec1 = layer(UInt8) ./ 250
         spec2 = layer(UInt8) ./ 250
         overwash = layer(UInt8) .!= 0
-        return (; before, after, spec1, spec2, overwash, MHW=0.39, Rhigh=3.32, duration=83)
+        return (; before, after, spec1, spec2, overwash, MHW = 0.39, Rhigh = 3.32, duration = 83)
     end
 end
 
@@ -411,10 +415,14 @@ end
 function _meeb_twl(e, slopes)
     Hs, SL, Tp = e[1], e[3], e[4]
     L0 = 9.8 * Tp^2 / 2π
-    return [SL +
-            1.1 * (0.35β * sqrt(Hs * L0) +
-                   sqrt((0.75β * sqrt(Hs * L0))^2 + (0.06 * sqrt(Hs * L0))^2) / 2)
-            for β in slopes]
+    return [
+        SL +
+            1.1 * (
+            0.35β * sqrt(Hs * L0) +
+                sqrt((0.75β * sqrt(Hs * L0))^2 + (0.06 * sqrt(Hs * L0))^2) / 2
+        )
+            for β in slopes
+    ]
 end
 
 # A centred gradient with one-sided differences at the ends (numpy's), on 1 m cells.
@@ -458,7 +466,7 @@ function _meeb_beach!(E, crest, xs, MHW, Rhigh, p)
         E[y, x0:xD] .-= _meeb_gradient(flux) .* Q
     end
     Δ = E .- pre
-    return Δ, vec(sum(Δ; dims=2)), wet
+    return Δ, vec(sum(Δ; dims = 2)), wet
 end
 
 # Share discharge Q0 among the three landward neighbours by slope (Eq. 6-7, Barrier3D); S are the
@@ -513,7 +521,7 @@ function _meeb_overwash(E, crest, MHW, Rhigh, s1, s2, p)
     qmin = p.overwash_min_discharge / p.overwash_substeps
     qbbmin = p.overwash_min_bay_discharge / p.overwash_substeps
     slow(Q, a, b) = a > 0 ? Q * (1 - p.flow_reduction1 * a) :
-                    Q * (1 - p.flow_reduction2 * b)
+        Q * (1 - p.flow_reduction2 * b)
     # A negative stream power carries no sand (NaN, then zero, in MEEB's compiled code).
     sed(Q, S) = Q > qmin && Q * (S + p.Cs) >= 0 ? p.Kow * (Q * (S + p.Cs))^p.mm : 0.0
     for d in minimum(crest):(n - 1)
@@ -545,7 +553,7 @@ function _meeb_overwash(E, crest, MHW, Rhigh, s1, s2, p)
                 Qs0 = In[i, d] * p.Cbb
                 t = Q1 + Q2 + Q3
                 Qs1, Qs2, Qs3 = t != 0 ? (Qs0 * Q1 / t, Qs0 * Q2 / t, Qs0 * Q3 / t) :
-                                (0.0, 0.0, 0.0)
+                    (0.0, 0.0, 0.0)
                 Qs1, Qs2, Qs3 = (isnan(q) || q < qbbmin ? 0.0 : q for q in (Qs1, Qs2, Qs3))
             end
             i > 1 && (In[i - 1, d + 1] += Qs1)
@@ -578,7 +586,7 @@ function _meeb_event!(u, p, MHW, Rhigh, dur, xs)
         for r in 1:m
             ΔL[r, crest[r]] = 0.0
         end
-        ow .+= vec(sum(ΔL; dims=2))
+        ow .+= vec(sum(ΔL; dims = 2))
         flooded .|= wetL
         ΔS, dV, wetS = _meeb_beach!(copy(E), crest, xs, MHW, Rhigh, p)
         ΔS ./= sub
@@ -607,16 +615,18 @@ or above `MHW`). Plants are left as they are. Returns the elevation `change`,
 the overwash volume landward of the crest and the beach-dune volume change of
 each row (`overwash`, `beach`, m³) and the cells the water reached (`flooded`).
 """
-function barrier_event!(u, p, Rhigh, duration::Real; MHW::Real=p.MHW, shoreline=nothing,
-                        rng=Random.Xoshiro(0))
+function barrier_event!(
+        u, p, Rhigh, duration::Real; MHW::Real = p.MHW, shoreline = nothing,
+        rng = Random.Xoshiro(0)
+    )
     m = size(u.topo, 1)
     xs = shoreline === nothing ?
-         Float64[_meeb_ocean_shoreline(u.topo, r, MHW) for r in 1:m] : Float64.(shoreline)
+        Float64[_meeb_ocean_shoreline(u.topo, r, MHW) for r in 1:m] : Float64.(shoreline)
     R = Rhigh isa Real ? fill(Float64(Rhigh), m) : Float64.(Rhigh)
     pre = copy(u.topo)
     _, ow, bd, flooded = _meeb_event!(u, p, MHW, R, duration, xs)
     _meeb_avalanche!(u, p, rng, MHW)
-    return (; change=u.topo .- pre, overwash=ow, beach=bd, flooded)
+    return (; change = u.topo .- pre, overwash = ow, beach = bd, flooded)
 end
 
 # ---------------------------------------------------------------------------------------------------
@@ -631,10 +641,12 @@ Nienhuis and Lorenzo-Trueba (2019) (Eq. 15-18 of [Reeves2025](@cite)): the depth
 (m³/m/yr) and the settling velocity `ws` (m/s, Ferguson and Church), with the
 breaking depth `2 Hs / 0.78`, as in MEEB's code.
 """
-function barrier_shoreface(; Hs::Real=0.98, T::Real=6.6, D50::Real=2e-4, R::Real=1.65,
-                           es::Real=0.01, cs::Real=0.01)
+function barrier_shoreface(;
+        Hs::Real = 0.98, T::Real = 6.6, D50::Real = 2.0e-4, R::Real = 1.65,
+        es::Real = 0.01, cs::Real = 0.01
+    )
     g = 9.81
-    ws = R * g * D50^2 / (18e-6 + sqrt(0.75 * R * g * D50^3))
+    ws = R * g * D50^2 / (18.0e-6 + sqrt(0.75 * R * g * D50^3))
     z0 = 2Hs / 0.78
     D = 0.018 * Hs * T * sqrt(g / (R * D50))
     S_eq = 3ws / 4 / sqrt(D * g) * (5 + 3T^2 * g / 4 / π^2 / D)
@@ -661,8 +673,10 @@ diffusivity at each wave angle convolved with the distribution of wave energy,
 a fraction `a` of waves from the left and `h` at high angles (beyond 45°), as
 in MEEB's code.
 """
-function barrier_diffusivity(; a::Real=0.6, h::Real=0.39, Hs::Real=0.98, T::Real=6.6,
-                             D::Real=barrier_shoreface().D)
+function barrier_diffusivity(;
+        a::Real = 0.6, h::Real = 0.39, Hs::Real = 0.98, T::Real = 6.6,
+        D::Real = barrier_shoreface().D
+    )
     nb = 181
     start, stop = -π / 2, π / 2
     step = (stop - start) / (nb - 1)
@@ -670,11 +684,15 @@ function barrier_diffusivity(; a::Real=0.6, h::Real=0.39, Hs::Real=0.98, T::Real
     xb = deg2rad.([-90.0, -45.0, 0.0, 45.0, 90.0])
     f = [0.0, a * h, a * (1 - h), (1 - a) * (1 - h), (1 - a) * h] .* 4 ./ π
     shifted = nextfloat.(xb)
-    pdf = [t < xb[1] || t > xb[end] ? 0.0 : f[min(count(<=(t), shifted) + 1, 5)] * step
-           for t in θ]
+    pdf = [
+        t < xb[1] || t > xb[end] ? 0.0 : f[min(count(<=(t), shifted) + 1, 5)] * step
+            for t in θ
+    ]
     k = _meeb_transport_k()
-    diff = [-(k / D * Hs^2.4 * T^0.2) * 365 * 24 * 3600 * cos(t)^0.2 *
-            (1.2 * sin(t)^2 - cos(t)^2) for t in θ]
+    diff = [
+        -(k / D * Hs^2.4 * T^0.2) * 365 * 24 * 3600 * cos(t)^0.2 *
+            (1.2 * sin(t)^2 - cos(t)^2) for t in θ
+    ]
     full = zeros(2nb - 1)
     for i in 1:nb, j in 1:nb
         full[i + j - 1] += pdf[i] * diff[j]
@@ -732,9 +750,13 @@ function _meeb_alongshore!(xs, diffusivity, p, dt)
     nxt = [y[2:end]; y[1]]
     prv = [y[end]; y[1:(end - 1)]]
     angle = 180 .* atan.(nxt .- y, p.section) ./ π
-    r = [max(0.0,
-             diffusivity[clamp(round(Int, 90 - a), 1, 180) + 1] * dt / 2 / p.section^2)
-         for a in angle]
+    r = [
+        max(
+            0.0,
+            diffusivity[clamp(round(Int, 90 - a), 1, 180) + 1] * dt / 2 / p.section^2
+        )
+            for a in angle
+    ]
     r[1] = r[end] = 0.0
     rhs = y .+ r .* (nxt .- 2 .* y .+ prv)
     new = _meeb_tridiagonal(-r[2:end], 1 .+ 2 .* r, -r[1:(end - 1)], rhs)
@@ -794,14 +816,16 @@ end
 # left free.
 function _meeb_vegetation!(u, p, rng, MHW)
     s1, s2 = copy(u.spec1), copy(u.spec2)
-    near(A, I) = any(J -> checkbounds(Bool, A, J) && A[J] > 0,
-                     (I + CartesianIndex(di, dj) for di in -1:1, dj in -1:1))
+    near(A, I) = any(
+        J -> checkbounds(Bool, A, J) && A[J] > 0,
+        (I + CartesianIndex(di, dj) for di in -1:1, dj in -1:1)
+    )
     for I in CartesianIndices(u.topo)
         z = u.topo[I]
         g1 = clamp(s1[I] + _meeb_growth(u.balance[I], p.vertices1, p.peak1), 0.0, 1.0) -
-             s1[I]
+            s1[I]
         g2 = clamp(s2[I] + _meeb_growth(u.balance[I], p.vertices2, p.peak2), 0.0, 1.0) -
-             s2[I]
+            s2[I]
         dry = z > MHW
         settles = 0 <= z - MHW < 20
         lat1 = dry && near(s1, I) && rand(rng) < p.p_lateral1
@@ -815,7 +839,7 @@ function _meeb_vegetation!(u, p, rng, MHW)
         u.spec2[I] = z <= p.elev_min2 + MHW ? 0.0 : s2[I] + a2 + min(g2, 0.0)
     end
     u.veg .= clamp.(clamp.(u.spec1, 0.0, 1.0) .+ clamp.(u.spec2, 0.0, 1.0), 0.0, p.maxveg)
-    u.veg_eff .= _meeb_gaussian(u.veg, p.veg_sigma; mode=:constant)
+    u.veg_eff .= _meeb_gaussian(u.veg, p.veg_sigma; mode = :constant)
     return u
 end
 
@@ -843,120 +867,216 @@ function build_barrier_island()
     rule = LocalRule(Offsets((1, 0))) do c, nbrs, ctx
         return c
     end
-    states = [StateVariable(:topo, 0.0; description="elevation (m)"),
-              StateVariable(:spec1, 0.0; description="cover of the burial-tolerant type"),
-              StateVariable(:spec2, 0.0; description="cover of the burial-intolerant type"),
-              StateVariable(:veg, 0.0; description="combined plant cover"),
-              StateVariable(:veg_eff, 0.0;
-                            description="combined cover smoothed by a Gaussian, as the wind sees it"),
-              StateVariable(:balance, 0.0;
-                            description="elevation gained over the balance period (m)"),
-              StateVariable(:change, 0.0;
-                            description="absolute elevation change over the balance period (m)"),
-              StateVariable(:shoreline, 0.0;
-                            description="cross-shore position of the row's ocean shoreline (columns)"),
-              StateVariable(:toe, 0.0;
-                            description="cross-shore position of the row's shoreface toe (columns)"),
-              StateVariable(:inundated, 0;
-                            description="high-water events that flooded the cell")]
+    states = [
+        StateVariable(:topo, 0.0; description = "elevation (m)"),
+        StateVariable(:spec1, 0.0; description = "cover of the burial-tolerant type"),
+        StateVariable(:spec2, 0.0; description = "cover of the burial-intolerant type"),
+        StateVariable(:veg, 0.0; description = "combined plant cover"),
+        StateVariable(
+            :veg_eff, 0.0;
+            description = "combined cover smoothed by a Gaussian, as the wind sees it"
+        ),
+        StateVariable(
+            :balance, 0.0;
+            description = "elevation gained over the balance period (m)"
+        ),
+        StateVariable(
+            :change, 0.0;
+            description = "absolute elevation change over the balance period (m)"
+        ),
+        StateVariable(
+            :shoreline, 0.0;
+            description = "cross-shore position of the row's ocean shoreline (columns)"
+        ),
+        StateVariable(
+            :toe, 0.0;
+            description = "cross-shore position of the row's shoreface toe (columns)"
+        ),
+        StateVariable(
+            :inundated, 0;
+            description = "high-water events that flooded the cell"
+        ),
+    ]
     sf = barrier_shoreface()
-    parameters = [Parameter(:MHW, 0.39; description="initial mean high water (m)"),
-                  Parameter(:RSLR, 0.0; description="relative sea-level rise (m/yr)"),
-                  Parameter(:h, 0.02; description="aeolian slab height (m)"),
-                  Parameter(:L, 5; description="mean saltation length (cells)"),
-                  Parameter(:L_dev, 2;
-                            description="half-range of the uniform saltation length (cells)"),
-                  Parameter(:groundwater_depth, 0.4;
-                            description="fraction of the smoothed height above MHW at the water table"),
-                  Parameter(:wind_rose, (0.81, 0.04, 0.06, 0.09);
-                            description="probabilities of wind towards the land, alongshore down, the sea, alongshore up"),
-                  Parameter(:pe0, 0.10; description="erosion probability without plants"),
-                  Parameter(:pd0, 0.22;
-                            description="deposition probability without plants"),
-                  Parameter(:pd1, 0.54; description="deposition probability at full cover"),
-                  Parameter(:rho_entrain, 0.10;
-                            description="cover at which entrainment stops (ρq0)"),
-                  Parameter(:rho_saltation, 0.35;
-                            description="cover that traps slabs part-way through a hop (ρv)"),
-                  Parameter(:shadow, 12.0; description="shadow angle (degrees)"),
-                  Parameter(:repose_bare, 20.0; description="angle of repose of bare sand"),
-                  Parameter(:repose_veg, 30.0;
-                            description="angle of repose of vegetated sand"),
-                  Parameter(:repose_threshold, 0.3;
-                            description="cover from which the vegetated angle applies"),
-                  Parameter(:D_bb, 1.5;
-                            description="equilibrium depth of the back-barrier bay (m)"),
-                  Parameter(:beta_eq, 0.022; description="equilibrium beach slope"),
-                  Parameter(:Te, 1.48;
-                            description="erosive timescale coefficient seaward of the crest"),
-                  Parameter(:beach_substeps, 25;
-                            description="substeps of the beach equation in each overwash substep"),
-                  Parameter(:Rin, 249.0;
-                            description="infiltration and drag of overwash flow (m³/h)"),
-                  Parameter(:max_upslope, 1.5; description="steepest slope water flows up"),
-                  Parameter(:Kow, 0.0001684;
-                            description="overwash sediment transport coefficient"),
-                  Parameter(:Cs, 0.0283; description="overwash flow momentum constant"),
-                  Parameter(:mm, 1.04;
-                            description="exponent of the overwash sediment flux"),
-                  Parameter(:nn, 0.5; description="flow routing exponent"),
-                  Parameter(:Cbb, 0.7;
-                            description="fraction of the sand passed on in the back-barrier bay"),
-                  Parameter(:flux_limit, 1.0;
-                            description="largest overwash elevation change an hour (m)"),
-                  Parameter(:overwash_min_discharge, 1.0;
-                            description="least discharge that carries sand (m³/h)"),
-                  Parameter(:overwash_min_bay_discharge, 1.0;
-                            description="least sand flux passed on in the bay (m³/h)"),
-                  Parameter(:overwash_substeps, 25;
-                            description="substeps of each storm hour"),
-                  Parameter(:toe_height, 1.67;
-                            description="mean dune toe height above MHW (m), for beach slopes"),
-                  Parameter(:pstorm, copy(_MEEB_PSTORM);
-                            description="probability of an event in each fortnight of the year"),
-                  Parameter(:storms, Matrix{Float64}(undef, 0, 4);
-                            description="synthetic events (Hs, duration, SL, Tp), drawn at random"),
-                  Parameter(:storm_series, Matrix{Float64}(undef, 0, 4);
-                            description="hindcast events (week, Rhigh, Rlow, duration), used in place of the synthetic ones if not empty"),
-                  Parameter(:start_week, 0;
-                            description="week of the hindcast series at which the run starts"),
-                  Parameter(:D_sf, sf.D; description="shoreface depth (m)"),
-                  Parameter(:S_sf_eq, sf.S_eq; description="equilibrium shoreface slope"),
-                  Parameter(:k_sf, sf.k; description="shoreface flux rate (m³/m/yr)"),
-                  Parameter(:section, 25;
-                            description="alongshore length of the shoreline sections (rows)"),
-                  Parameter(:diffusivity, barrier_diffusivity();
-                            description="shoreline diffusivity by wave angle (m²/yr)"),
-                  Parameter(:vertices1, (-1.5, -0.05, 0.5, 1.5, 2.2);
-                            description="burial rates (m/yr) shaping burial-tolerant growth"),
-                  Parameter(:peak1, 0.2; description="peak yearly growth, burial-tolerant"),
-                  Parameter(:vertices2, (-1.6, -0.7, 0.0, 0.2, 2.1);
-                            description="burial rates (m/yr) shaping burial-intolerant growth"),
-                  Parameter(:peak2, 0.05;
-                            description="peak yearly growth, burial-intolerant"),
-                  Parameter(:p_lateral1, 0.2;
-                            description="yearly probability of lateral expansion, burial-tolerant"),
-                  Parameter(:p_lateral2, 0.2;
-                            description="yearly probability of lateral expansion, burial-intolerant"),
-                  Parameter(:p_pioneer1, 0.05;
-                            description="yearly probability of establishment, burial-tolerant"),
-                  Parameter(:p_pioneer2, 0.05;
-                            description="yearly probability of establishment, burial-intolerant"),
-                  Parameter(:elev_min1, 0.25;
-                            description="least elevation above MHW, burial-tolerant (m)"),
-                  Parameter(:elev_min2, 0.25;
-                            description="least elevation above MHW, burial-intolerant (m)"),
-                  Parameter(:maxveg, 1.0; description="largest combined cover"),
-                  Parameter(:flow_reduction1, 0.02;
-                            description="overwash flow reduction at full cover, burial-tolerant"),
-                  Parameter(:flow_reduction2, 0.05;
-                            description="overwash flow reduction at full cover, burial-intolerant"),
-                  Parameter(:veg_sigma, 3.0;
-                            description="standard deviation of the smoothing of cover (m)"),
-                  Parameter(:balance_period, :year;
-                            description="period whose burial the plants respond to: :year (the paper) or :week (MEEB's code)")]
-    return CAModel(rule; name=:barrier_island, states, parameters,
-                   description="Reeves et al. (2025) MEEB barrier island evolution")
+    parameters = [
+        Parameter(:MHW, 0.39; description = "initial mean high water (m)"),
+        Parameter(:RSLR, 0.0; description = "relative sea-level rise (m/yr)"),
+        Parameter(:h, 0.02; description = "aeolian slab height (m)"),
+        Parameter(:L, 5; description = "mean saltation length (cells)"),
+        Parameter(
+            :L_dev, 2;
+            description = "half-range of the uniform saltation length (cells)"
+        ),
+        Parameter(
+            :groundwater_depth, 0.4;
+            description = "fraction of the smoothed height above MHW at the water table"
+        ),
+        Parameter(
+            :wind_rose, (0.81, 0.04, 0.06, 0.09);
+            description = "probabilities of wind towards the land, alongshore down, the sea, alongshore up"
+        ),
+        Parameter(:pe0, 0.1; description = "erosion probability without plants"),
+        Parameter(
+            :pd0, 0.22;
+            description = "deposition probability without plants"
+        ),
+        Parameter(:pd1, 0.54; description = "deposition probability at full cover"),
+        Parameter(
+            :rho_entrain, 0.1;
+            description = "cover at which entrainment stops (ρq0)"
+        ),
+        Parameter(
+            :rho_saltation, 0.35;
+            description = "cover that traps slabs part-way through a hop (ρv)"
+        ),
+        Parameter(:shadow, 12.0; description = "shadow angle (degrees)"),
+        Parameter(:repose_bare, 20.0; description = "angle of repose of bare sand"),
+        Parameter(
+            :repose_veg, 30.0;
+            description = "angle of repose of vegetated sand"
+        ),
+        Parameter(
+            :repose_threshold, 0.3;
+            description = "cover from which the vegetated angle applies"
+        ),
+        Parameter(
+            :D_bb, 1.5;
+            description = "equilibrium depth of the back-barrier bay (m)"
+        ),
+        Parameter(:beta_eq, 0.022; description = "equilibrium beach slope"),
+        Parameter(
+            :Te, 1.48;
+            description = "erosive timescale coefficient seaward of the crest"
+        ),
+        Parameter(
+            :beach_substeps, 25;
+            description = "substeps of the beach equation in each overwash substep"
+        ),
+        Parameter(
+            :Rin, 249.0;
+            description = "infiltration and drag of overwash flow (m³/h)"
+        ),
+        Parameter(:max_upslope, 1.5; description = "steepest slope water flows up"),
+        Parameter(
+            :Kow, 0.0001684;
+            description = "overwash sediment transport coefficient"
+        ),
+        Parameter(:Cs, 0.0283; description = "overwash flow momentum constant"),
+        Parameter(
+            :mm, 1.04;
+            description = "exponent of the overwash sediment flux"
+        ),
+        Parameter(:nn, 0.5; description = "flow routing exponent"),
+        Parameter(
+            :Cbb, 0.7;
+            description = "fraction of the sand passed on in the back-barrier bay"
+        ),
+        Parameter(
+            :flux_limit, 1.0;
+            description = "largest overwash elevation change an hour (m)"
+        ),
+        Parameter(
+            :overwash_min_discharge, 1.0;
+            description = "least discharge that carries sand (m³/h)"
+        ),
+        Parameter(
+            :overwash_min_bay_discharge, 1.0;
+            description = "least sand flux passed on in the bay (m³/h)"
+        ),
+        Parameter(
+            :overwash_substeps, 25;
+            description = "substeps of each storm hour"
+        ),
+        Parameter(
+            :toe_height, 1.67;
+            description = "mean dune toe height above MHW (m), for beach slopes"
+        ),
+        Parameter(
+            :pstorm, copy(_MEEB_PSTORM);
+            description = "probability of an event in each fortnight of the year"
+        ),
+        Parameter(
+            :storms, Matrix{Float64}(undef, 0, 4);
+            description = "synthetic events (Hs, duration, SL, Tp), drawn at random"
+        ),
+        Parameter(
+            :storm_series, Matrix{Float64}(undef, 0, 4);
+            description = "hindcast events (week, Rhigh, Rlow, duration), used in place of the synthetic ones if not empty"
+        ),
+        Parameter(
+            :start_week, 0;
+            description = "week of the hindcast series at which the run starts"
+        ),
+        Parameter(:D_sf, sf.D; description = "shoreface depth (m)"),
+        Parameter(:S_sf_eq, sf.S_eq; description = "equilibrium shoreface slope"),
+        Parameter(:k_sf, sf.k; description = "shoreface flux rate (m³/m/yr)"),
+        Parameter(
+            :section, 25;
+            description = "alongshore length of the shoreline sections (rows)"
+        ),
+        Parameter(
+            :diffusivity, barrier_diffusivity();
+            description = "shoreline diffusivity by wave angle (m²/yr)"
+        ),
+        Parameter(
+            :vertices1, (-1.5, -0.05, 0.5, 1.5, 2.2);
+            description = "burial rates (m/yr) shaping burial-tolerant growth"
+        ),
+        Parameter(:peak1, 0.2; description = "peak yearly growth, burial-tolerant"),
+        Parameter(
+            :vertices2, (-1.6, -0.7, 0.0, 0.2, 2.1);
+            description = "burial rates (m/yr) shaping burial-intolerant growth"
+        ),
+        Parameter(
+            :peak2, 0.05;
+            description = "peak yearly growth, burial-intolerant"
+        ),
+        Parameter(
+            :p_lateral1, 0.2;
+            description = "yearly probability of lateral expansion, burial-tolerant"
+        ),
+        Parameter(
+            :p_lateral2, 0.2;
+            description = "yearly probability of lateral expansion, burial-intolerant"
+        ),
+        Parameter(
+            :p_pioneer1, 0.05;
+            description = "yearly probability of establishment, burial-tolerant"
+        ),
+        Parameter(
+            :p_pioneer2, 0.05;
+            description = "yearly probability of establishment, burial-intolerant"
+        ),
+        Parameter(
+            :elev_min1, 0.25;
+            description = "least elevation above MHW, burial-tolerant (m)"
+        ),
+        Parameter(
+            :elev_min2, 0.25;
+            description = "least elevation above MHW, burial-intolerant (m)"
+        ),
+        Parameter(:maxveg, 1.0; description = "largest combined cover"),
+        Parameter(
+            :flow_reduction1, 0.02;
+            description = "overwash flow reduction at full cover, burial-tolerant"
+        ),
+        Parameter(
+            :flow_reduction2, 0.05;
+            description = "overwash flow reduction at full cover, burial-intolerant"
+        ),
+        Parameter(
+            :veg_sigma, 3.0;
+            description = "standard deviation of the smoothing of cover (m)"
+        ),
+        Parameter(
+            :balance_period, :year;
+            description = "period whose burial the plants respond to: :year (the paper) or :week (MEEB's code)"
+        ),
+    ]
+    return CAModel(
+        rule; name = :barrier_island, states, parameters,
+        description = "Reeves et al. (2025) MEEB barrier island evolution"
+    )
 end
 
 """
@@ -1059,7 +1179,7 @@ function barrier_step!(u, p, t::Integer, rng, storm_rng)
         u.balance .= 0
         u.change .= 0
     end
-    return (; wind=dir, event, twl)
+    return (; wind = dir, event, twl)
 end
 
 """
@@ -1077,7 +1197,7 @@ function barrier_callback()
         barrier_step!(integ.u, integ.p, t, rng, storm_rng)
         return nothing
     end
-    return DiscreteCallback((u, t, integ) -> true, affect!; save_positions=(false, false))
+    return DiscreteCallback((u, t, integ) -> true, affect!; save_positions = (false, false))
 end
 
 """
@@ -1095,10 +1215,12 @@ line from the toe to the interior; none if `dune` is 0), a level interior
 `interior` m wide at `interior_height` m, a back-barrier slope down to `D_bb` m
 below MHW over 30 m, and a level bay `bay` m wide.
 """
-function barrier_profile(; MHW::Real=0.39, offshore::Integer=60, beach::Integer=76,
-                         dune::Real=4.0, dune_width::Integer=30, interior::Integer=200,
-                         interior_height::Real=1.2, bay::Integer=60, D_bb::Real=1.5,
-                         S_sf::Real=barrier_shoreface().S_eq)
+function barrier_profile(;
+        MHW::Real = 0.39, offshore::Integer = 60, beach::Integer = 76,
+        dune::Real = 4.0, dune_width::Integer = 30, interior::Integer = 200,
+        interior_height::Real = 1.2, bay::Integer = 60, D_bb::Real = 1.5,
+        S_sf::Real = barrier_shoreface().S_eq
+    )
     dune >= 0 || throw(ArgumentError("dune must be nonnegative, got $dune"))
     toe = MHW + 1.67
     z = [MHW - k * S_sf for k in offshore:-1:1]
@@ -1133,10 +1255,12 @@ events are drawn from MEEB's synthetic events for North Core Banks
 or above MHW and the shoreface toe `D_sf / S_sf_eq` m seaward of it. `pmap`
 overrides parameters.
 """
-function problem_barrier_island(; scenario::Symbol=:dune, alongshore::Integer=100,
-                                years::Integer=10, storms::Symbol=:stochastic,
-                                start_week::Integer=0, seed::Integer=0, pmap=(;),
-                                kwargs...)
+function problem_barrier_island(;
+        scenario::Symbol = :dune, alongshore::Integer = 100,
+        years::Integer = 10, storms::Symbol = :stochastic,
+        start_week::Integer = 0, seed::Integer = 0, pmap = (;),
+        kwargs...
+    )
     scenario in (:dune, :gap, :low) ||
         throw(ArgumentError("scenario must be :dune, :gap or :low, got :$scenario"))
     storms in (:stochastic, :hindcast) ||
@@ -1145,18 +1269,28 @@ function problem_barrier_island(; scenario::Symbol=:dune, alongshore::Integer=10
     model = build_barrier_island()
     defaults = Dict(pr.name => pr.default for pr in model.parameters)
     none = Matrix{Float64}(undef, 0, 4)
-    given = merge((; storms=storms === :stochastic ? barrier_storms() : none,
-                   storm_series=storms === :hindcast ? barrier_storm_series() : none,
-                   start_week),
-                  (; (Symbol(k) => v for (k, v) in pairs(pmap))...))
+    given = merge(
+        (;
+            storms = storms === :stochastic ? barrier_storms() : none,
+            storm_series = storms === :hindcast ? barrier_storm_series() : none,
+            start_week,
+        ),
+        (; (Symbol(k) => v for (k, v) in pairs(pmap))...)
+    )
     par(k) = haskey(given, k) ? given[k] : defaults[k]
     MHW = par(:MHW)
     rng = Random.Xoshiro(hash((seed, 0, :barrier)))
     gap = scenario === :gap ? ((alongshore * 2 ÷ 5 + 1):(alongshore * 3 ÷ 5)) : (1:0)
     dune(r) = scenario === :low ? 2.0 : r in gap ? 0.0 : 4.0
-    topo = permutedims(reduce(hcat,
-                              [barrier_profile(; MHW, dune=dune(r))
-                               for r in 1:alongshore]))
+    topo = permutedims(
+        reduce(
+            hcat,
+            [
+                barrier_profile(; MHW, dune = dune(r))
+                    for r in 1:alongshore
+            ]
+        )
+    )
     m, n = size(topo)
     spec1 = zeros(m, n)
     spec2 = zeros(m, n)
@@ -1171,7 +1305,7 @@ function problem_barrier_island(; scenario::Symbol=:dune, alongshore::Integer=10
         end
     end
     veg = clamp.(spec1 .+ spec2, 0.0, par(:maxveg))
-    veg_eff = _meeb_gaussian(veg, par(:veg_sigma); mode=:constant)
+    veg_eff = _meeb_gaussian(veg, par(:veg_sigma); mode = :constant)
     section = par(:section)
     raw = [Float64(_meeb_ocean_shoreline(topo, r, MHW)) for r in 1:m]
     xs = similar(raw)
@@ -1180,10 +1314,14 @@ function problem_barrier_island(; scenario::Symbol=:dune, alongshore::Integer=10
         xs[rr] .= sum(raw[rr]) / length(rr)
     end
     xt = xs .- floor(Int, par(:D_sf) / par(:S_sf_eq))
-    return CAProblem(model,
-                     (; topo, spec1, spec2, veg, veg_eff, shoreline=repeat(xs, 1, n),
-                      toe=repeat(xt, 1, n)), 50years, given; space=Grid(m, n), seed,
-                     callback=barrier_callback(), kwargs...)
+    return CAProblem(
+        model,
+        (;
+            topo, spec1, spec2, veg, veg_eff, shoreline = repeat(xs, 1, n),
+            toe = repeat(xt, 1, n),
+        ), 50years, given; space = Grid(m, n), seed,
+        callback = barrier_callback(), kwargs...
+    )
 end
 
 """
@@ -1200,11 +1338,13 @@ function barrier_measures(u, MHW::Real)
     m = size(u.topo, 1)
     crest, ok = barrier_crest(u.topo, MHW)
     dry = u.topo .> MHW
-    return (; crest=sum(u.topo[r, crest[r]] - MHW for r in 1:m) / m,
-            gaps=count(!, ok) / m,
-            volume=sum(max.(u.topo .- MHW, 0.0)) / m,
-            cover=count(dry) > 0 ? sum(u.veg[dry]) / count(dry) : 0.0,
-            shoreline=sum(view(u.shoreline, :, 1)) / m)
+    return (;
+        crest = sum(u.topo[r, crest[r]] - MHW for r in 1:m) / m,
+        gaps = count(!, ok) / m,
+        volume = sum(max.(u.topo .- MHW, 0.0)) / m,
+        cover = count(dry) > 0 ? sum(u.veg[dry]) / count(dry) : 0.0,
+        shoreline = sum(view(u.shoreline, :, 1)) / m,
+    )
 end
 
 """
@@ -1221,4 +1361,4 @@ function brier_skill_score(simulated, observed, baseline, mask)
     return 1 - mse / ref
 end
 
-_register!(:barrier_island; build=build_barrier_island, problem=problem_barrier_island)
+_register!(:barrier_island; build = build_barrier_island, problem = problem_barrier_island)

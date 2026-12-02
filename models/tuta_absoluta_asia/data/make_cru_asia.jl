@@ -14,7 +14,7 @@ const LON0, LAT1 = 26.0, 78.0
 const ROWS, COLS = 267, 462
 
 function readgrid(path)
-    out = Dict{Tuple{Int,Int},Vector{Float64}}()
+    out = Dict{Tuple{Int, Int}, Vector{Float64}}()
     for l in eachline(pipeline(`gzip -dc $path`))
         f = parse.(Float64, split(l))
         lat, lon = f[1], f[2]

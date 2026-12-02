@@ -35,7 +35,7 @@ steps to iterations. With `phases = :one` both happen in one step, from the
 same state. Within a step the source updates "cell by cell": solve with
 `Synchronous()` (the default) or `RandomSequential()` for an in-place sweep.
 """
-function build_coffee_ant_fungus(; mortality::Symbol=:fungus, phases::Symbol=:two)
+function build_coffee_ant_fungus(; mortality::Symbol = :fungus, phases::Symbol = :two)
     mortality in (:fungus, :phorid) ||
         throw(ArgumentError("mortality must be :fungus or :phorid, got :$mortality"))
     phases in (:one, :two) ||
@@ -49,7 +49,7 @@ function build_coffee_ant_fungus(; mortality::Symbol=:fungus, phases::Symbol=:tw
         perish = !two || isodd(ctx.t)
         if cell == ANT_EMPTY
             return colonise && N > 0 && bernoulli(ctx, p.s0 + p.s1 * N, 1) ? ANT_NEST :
-                   ANT_EMPTY
+                ANT_EMPTY
         elseif !perish
             return cell
         elseif !fungus
@@ -62,25 +62,47 @@ function build_coffee_ant_fungus(; mortality::Symbol=:fungus, phases::Symbol=:tw
             return bernoulli(ctx, p.v, 3) ? ANT_EMPTY : ANT_INFECTED
         end
     end
-    return CAModel(rule; name=:coffee_ant_fungus,
-                   states=[StateVariable(:tree, ANT_EMPTY; domain=Int8(0):Int8(2),
-                                         description="0 empty, 1 nest, 2 nest with infected scale insects")],
-                   parameters=[Parameter(:s0, 0.0035;
-                                         description="satellite expansion intercept"),
-                               Parameter(:s1, 0.035;
-                                         description="satellite expansion per occupied neighbour"),
-                               Parameter(:v, 0.35;
-                                         description="death probability of an infected nest"),
-                               Parameter(:t0, 0.0; description="transmission intercept"),
-                               Parameter(:t1, 0.63;
-                                         description="transmission per infected neighbour"),
-                               Parameter(:a, 0.007;
-                                         description="background infection probability"),
-                               Parameter(:m0, 0.116;
-                                         description="phorid mortality intercept (:phorid)"),
-                               Parameter(:m1, 0.036;
-                                         description="phorid mortality per occupied neighbour (:phorid)")],
-                   description="Jackson et al. (2009) Azteca nests and Lecanicillium, mortality $mortality, $phases phase(s)")
+    return CAModel(
+        rule; name = :coffee_ant_fungus,
+        states = [
+            StateVariable(
+                :tree, ANT_EMPTY; domain = Int8(0):Int8(2),
+                description = "0 empty, 1 nest, 2 nest with infected scale insects"
+            ),
+        ],
+        parameters = [
+            Parameter(
+                :s0, 0.0035;
+                description = "satellite expansion intercept"
+            ),
+            Parameter(
+                :s1, 0.035;
+                description = "satellite expansion per occupied neighbour"
+            ),
+            Parameter(
+                :v, 0.35;
+                description = "death probability of an infected nest"
+            ),
+            Parameter(:t0, 0.0; description = "transmission intercept"),
+            Parameter(
+                :t1, 0.63;
+                description = "transmission per infected neighbour"
+            ),
+            Parameter(
+                :a, 0.007;
+                description = "background infection probability"
+            ),
+            Parameter(
+                :m0, 0.116;
+                description = "phorid mortality intercept (:phorid)"
+            ),
+            Parameter(
+                :m1, 0.036;
+                description = "phorid mortality per occupied neighbour (:phorid)"
+            ),
+        ],
+        description = "Jackson et al. (2009) Azteca nests and Lecanicillium, mortality $mortality, $phases phase(s)"
+    )
 end
 
 """
@@ -92,16 +114,20 @@ The setup of [Jackson2009](@cite): a 90 × 120 torus of shade trees, each a
 nest with probability `density` (drawn from `seed`, all uninfected), for 1000
 six-month iterations (2000 steps with two phases).
 """
-function problem_coffee_ant_fungus(; rows::Integer=90, cols::Integer=120,
-                                   density::Real=0.08, mortality::Symbol=:fungus,
-                                   phases::Symbol=:two, iterations::Integer=1000,
-                                   seed::Integer=0, pmap=(;), kwargs...)
+function problem_coffee_ant_fungus(;
+        rows::Integer = 90, cols::Integer = 120,
+        density::Real = 0.08, mortality::Symbol = :fungus,
+        phases::Symbol = :two, iterations::Integer = 1000,
+        seed::Integer = 0, pmap = (;), kwargs...
+    )
     0 <= density <= 1 || throw(ArgumentError("density must lie in [0, 1], got $density"))
     rng = Random.Xoshiro(seed)
     tree = Int8[rand(rng) < density ? ANT_NEST : ANT_EMPTY for _ in 1:rows, _ in 1:cols]
     steps = phases === :two ? 2iterations : iterations
-    return CAProblem(build_coffee_ant_fungus(; mortality, phases), (; tree), steps, pmap;
-                     space=Torus(rows, cols), seed, kwargs...)
+    return CAProblem(
+        build_coffee_ant_fungus(; mortality, phases), (; tree), steps, pmap;
+        space = Torus(rows, cols), seed, kwargs...
+    )
 end
 
 """
@@ -111,7 +137,7 @@ The six-month iterations of the source that `t` steps of the ant model make:
 `t / 2` with two phases per iteration, `t` with one. Iterations are complete at
 even steps.
 """
-ant_iterations(t; phases::Symbol=:two) = phases === :two ? t ./ 2 : t
+ant_iterations(t; phases::Symbol = :two) = phases === :two ? t ./ 2 : t
 
 """
     nest_density(u) -> Float64
@@ -128,16 +154,24 @@ The mean over the variance of the number of nests in non-overlapping
 last whole square are left out): about 1 for nests placed at random and below
 1 for clumped nests. `NaN` if every square holds the same number.
 """
-function mean_variance_ratio(u; quadrat::Integer=3)
+function mean_variance_ratio(u; quadrat::Integer = 3)
     quadrat >= 1 || throw(ArgumentError("quadrat must be at least 1, got $quadrat"))
     nr, nc = size(u) .÷ quadrat
-    counts = [count(!=(ANT_EMPTY),
-                    view(u, ((i - 1) * quadrat + 1):(i * quadrat),
-                         ((j - 1) * quadrat + 1):(j * quadrat))) for i in 1:nr, j in 1:nc]
+    counts = [
+        count(
+            !=(ANT_EMPTY),
+            view(
+                u, ((i - 1) * quadrat + 1):(i * quadrat),
+                ((j - 1) * quadrat + 1):(j * quadrat)
+            )
+        ) for i in 1:nr, j in 1:nc
+    ]
     m = sum(counts) / length(counts)
     v = sum(abs2, counts .- m) / (length(counts) - 1)
     return v == 0 ? NaN : m / v
 end
 
-_register!(:coffee_ant_fungus; build=build_coffee_ant_fungus,
-           problem=problem_coffee_ant_fungus)
+_register!(
+    :coffee_ant_fungus; build = build_coffee_ant_fungus,
+    problem = problem_coffee_ant_fungus
+)

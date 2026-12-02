@@ -22,8 +22,10 @@ from its simulation tool: `[1]`, `[1, 0.8]`, `[1, 0.8, 0.6]`,
 function pine_wilt_weights(k::Integer)
     k in 1:5 ||
         throw(ArgumentError("the source gives ring weights for Moore 1 to 5, got $k"))
-    return ([1.0], [1.0, 0.8], [1.0, 0.8, 0.6], [1.0, 0.8, 0.6, 0.4],
-            [1.0, 0.8, 0.5, 0.3, 0.1])[k]
+    return (
+        [1.0], [1.0, 0.8], [1.0, 0.8, 0.6], [1.0, 0.8, 0.6, 0.4],
+        [1.0, 0.8, 0.5, 0.3, 0.1],
+    )[k]
 end
 
 """
@@ -46,8 +48,10 @@ latent (3) or symptomatic (4) infected pine, or dead pine (5); the layer
 
 Other cells do not change. Nothing lies beyond a landscape: edges reflect.
 """
-function build_pine_wilt_casim(; weights::AbstractVector{<:Real}=pine_wilt_weights(1),
-                               incubation::Bool=false)
+function build_pine_wilt_casim(;
+        weights::AbstractVector{<:Real} = pine_wilt_weights(1),
+        incubation::Bool = false
+    )
     k = length(weights)
     k >= 1 || throw(ArgumentError("give at least one ring weight"))
     all(>=(0), weights) || throw(ArgumentError("ring weights must not be negative"))
@@ -65,36 +69,56 @@ function build_pine_wilt_casim(; weights::AbstractVector{<:Real}=pine_wilt_weigh
             end
             bernoulli(ctx, min(1.0, prob), 1) || return cell
             latent = incubation && bernoulli(ctx, p.p_latent, 2)
-            return (cover=latent ? PWD_LATENT : PWD_SYMPTOMATIC, years=Int8(0))
+            return (cover = latent ? PWD_LATENT : PWD_SYMPTOMATIC, years = Int8(0))
         elseif s == PWD_LATENT
             if cell.years + 1 <= p.max_latent && bernoulli(ctx, p.p_stay, 3)
-                return (cover=PWD_LATENT, years=cell.years + Int8(1))
+                return (cover = PWD_LATENT, years = cell.years + Int8(1))
             end
-            return (cover=PWD_SYMPTOMATIC, years=Int8(0))
+            return (cover = PWD_SYMPTOMATIC, years = Int8(0))
         elseif s == PWD_SYMPTOMATIC
-            bernoulli(ctx, p.α, 4) && return (cover=PWD_OTHER, years=Int8(0))
+            bernoulli(ctx, p.α, 4) && return (cover = PWD_OTHER, years = Int8(0))
             years = cell.years + Int8(1)
-            return years >= p.max_symptomatic ? (cover=PWD_DEAD, years=Int8(0)) :
-                   (cover=PWD_SYMPTOMATIC, years)
+            return years >= p.max_symptomatic ? (cover = PWD_DEAD, years = Int8(0)) :
+                (cover = PWD_SYMPTOMATIC, years)
         end
         return cell
     end
-    return CAModel(rule; name=:pine_wilt_casim,
-                   states=[StateVariable(:cover, PWD_HEALTHY; domain=Int8(0):Int8(5),
-                                         description="0 non-forest, 1 other forest, 2 healthy, 3 latent, 4 symptomatic, 5 dead pine"),
-                           StateVariable(:years, Int8(0);
-                                         description="years latent or symptomatic")],
-                   parameters=[Parameter(:α, 0.6;
-                                         description="felling rate of symptomatic pines per year"),
-                               Parameter(:p_latent, 0.8;
-                                         description="share of new infections that are latent (incubation)"),
-                               Parameter(:p_stay, 0.1;
-                                         description="probability a latent pine stays latent a year"),
-                               Parameter(:max_latent, 2;
-                                         description="longest latent period (years)"),
-                               Parameter(:max_symptomatic, 4;
-                                         description="years from symptoms to natural death")],
-                   description="Huang et al. (2012) PWD-CASim, Moore $k, incubation $incubation")
+    return CAModel(
+        rule; name = :pine_wilt_casim,
+        states = [
+            StateVariable(
+                :cover, PWD_HEALTHY; domain = Int8(0):Int8(5),
+                description = "0 non-forest, 1 other forest, 2 healthy, 3 latent, 4 symptomatic, 5 dead pine"
+            ),
+            StateVariable(
+                :years, Int8(0);
+                description = "years latent or symptomatic"
+            ),
+        ],
+        parameters = [
+            Parameter(
+                :α, 0.6;
+                description = "felling rate of symptomatic pines per year"
+            ),
+            Parameter(
+                :p_latent, 0.8;
+                description = "share of new infections that are latent (incubation)"
+            ),
+            Parameter(
+                :p_stay, 0.1;
+                description = "probability a latent pine stays latent a year"
+            ),
+            Parameter(
+                :max_latent, 2;
+                description = "longest latent period (years)"
+            ),
+            Parameter(
+                :max_symptomatic, 4;
+                description = "years from symptoms to natural death"
+            ),
+        ],
+        description = "Huang et al. (2012) PWD-CASim, Moore $k, incubation $incubation"
+    )
 end
 
 """
@@ -104,12 +128,16 @@ A substitute for the source's forest map: an `n × n` neutral landscape
 ([`random_cluster_landscape`](@ref)) classified into pine (2), other forest
 (1) and non-forest (0) in the given shares.
 """
-function pine_landscape(rng; n::Integer=300, pine::Real=0.6, other::Real=0.25,
-                        clustering::Real=0.3)
+function pine_landscape(
+        rng; n::Integer = 300, pine::Real = 0.6, other::Real = 0.25,
+        clustering::Real = 0.3
+    )
     0 < pine && 0 <= other && pine + other <= 1 ||
         throw(ArgumentError("pine and other forest shares must be positive and sum to at most 1"))
-    classes = classify_landscape(random_cluster_landscape(rng, n, clustering),
-                                 [pine, other, 1 - pine - other])
+    classes = classify_landscape(
+        random_cluster_landscape(rng, n, clustering),
+        [pine, other, 1 - pine - other]
+    )
     return Int8[c == 0 ? PWD_HEALTHY : c == 1 ? PWD_OTHER : PWD_NONFOREST for c in classes]
 end
 
@@ -124,10 +152,12 @@ land cover (0 non-forest, 1 other forest, 2 pine), for example from a raster;
 by default a [`pine_landscape`](@ref) of size `n`, drawn from `seed`, stands in
 for the source's unpublished map.
 """
-function problem_pine_wilt_casim(; cover=nothing, n::Integer=300, moore::Integer=1,
-                                 weights=pine_wilt_weights(moore), incubation::Bool=false,
-                                 symptomatic::Integer=1400, latent::Integer=200, tspan=10,
-                                 seed::Integer=0, pmap=(;), kwargs...)
+function problem_pine_wilt_casim(;
+        cover = nothing, n::Integer = 300, moore::Integer = 1,
+        weights = pine_wilt_weights(moore), incubation::Bool = false,
+        symptomatic::Integer = 1400, latent::Integer = 200, tspan = 10,
+        seed::Integer = 0, pmap = (;), kwargs...
+    )
     rng = Random.Xoshiro(seed)
     land = cover === nothing ? pine_landscape(rng; n) : Int8.(cover)
     all(in((PWD_NONFOREST, PWD_OTHER, PWD_HEALTHY)), land) ||
@@ -138,9 +168,11 @@ function problem_pine_wilt_casim(; cover=nothing, n::Integer=300, moore::Integer
     picks = pines[Random.randperm(rng, length(pines))[1:(symptomatic + latent)]]
     land[picks[1:symptomatic]] .= PWD_SYMPTOMATIC
     land[picks[(symptomatic + 1):end]] .= PWD_LATENT
-    space = Grid(size(land)...; boundary=Reflecting())
-    return CAProblem(build_pine_wilt_casim(; weights, incubation), (; cover=land), tspan,
-                     pmap; space, seed, kwargs...)
+    space = Grid(size(land)...; boundary = Reflecting())
+    return CAProblem(
+        build_pine_wilt_casim(; weights, incubation), (; cover = land), tspan,
+        pmap; space, seed, kwargs...
+    )
 end
 
 """
@@ -150,4 +182,4 @@ The number of infected pines, latent or symptomatic.
 """
 pine_wilt_infected(u) = count(c -> c == PWD_LATENT || c == PWD_SYMPTOMATIC, u.cover)
 
-_register!(:pine_wilt_casim; build=build_pine_wilt_casim, problem=problem_pine_wilt_casim)
+_register!(:pine_wilt_casim; build = build_pine_wilt_casim, problem = problem_pine_wilt_casim)

@@ -35,7 +35,7 @@ function dune_runup(η, slope)
     (H > 0 && L > 0) || return 0.0
     ξ = slope / sqrt(H / L)
     return ξ < 0.3 ? 0.043 * sqrt(H * L) :
-           1.1 * (0.35 * slope * sqrt(H * L) + sqrt(H * L * (0.563 * slope^2 + 0.004)) / 2)
+        1.1 * (0.35 * slope * sqrt(H * L) + sqrt(H * L * (0.563 * slope^2 + 0.004)) / 2)
 end
 
 """
@@ -63,65 +63,113 @@ function build_dune_formation()
     rule = LocalRule(Offsets((1, 0))) do c, nbrs, ctx
         return c
     end
-    states = [StateVariable(:topo, Int32(0); description="elevation (slabs)"),
-              StateVariable(:pioneer, 0.0; description="cover of the pioneer plant"),
-              StateVariable(:stabilizer, 0.0; description="cover of the stabilizing plant"),
-              StateVariable(:balance, Int32(0);
-                            description="slabs gained (lost if negative) this year"),
-              StateVariable(:zref, Int32(0);
-                            description="elevation of the reference beach surface (slabs)"),
-              StateVariable(:sea, 0.0;
-                            description="the sea's probabilities at the cell summed over this year, at most 1"),
-              StateVariable(:hard, typemin(Int32);
-                            description="elevation of a non-erodible surface, such as a seawall (slabs)")]
-    parameters = [Parameter(:h, 0.02; description="slab height (m)"),
-                  Parameter(:L, 5; description="jumping length (cells)"),
-                  Parameter(:rho_star, 0.3;
-                            description="vegetation that traps slabs part-way through a hop"),
-                  Parameter(:pe0, 0.5; description="basic erosion probability"),
-                  Parameter(:pd0, 0.1; description="basic deposition probability"),
-                  Parameter(:shadow, 15.0; description="shadow angle (degrees)"),
-                  Parameter(:speedup, 0.0;
-                            description="strength A of the wind's response to the topography (4 in Kroy et al. 2002); 0 for a wind the topography does not steer"),
-                  Parameter(:upwind_shift, 0.25;
-                            description="B, which moves the strongest wind upwind of a crest"),
-                  Parameter(:repose_bare, 30.0; description="angle of repose of bare sand"),
-                  Parameter(:repose_veg, 35.0;
-                            description="angle of repose of vegetated sand (ρ at least 0.3)"),
-                  Parameter(:G, 0.8; description="groundwater depth factor"),
-                  Parameter(:Rv, 0.5;
-                            description="resistance of vegetation to wave erosion"),
-                  Parameter(:WE, 1.0; description="maximum erosive strength of waves"),
-                  Parameter(:wave_energy, 1.0;
-                            description="factor turning the total water level (slabs) into the waves' initial strength (Fenergy)"),
-                  Parameter(:Wdiss, 0.012; description="wave dissipation strength"),
-                  Parameter(:Pinun, 0.0; description="probability of reset by inundation"),
-                  Parameter(:wave_min, 0.1;
-                            description="least wave reset probability in exposed wet cells"),
-                  Parameter(:depth_min, 0.01;
-                            description="least water depth for dissipation (m)"),
-                  Parameter(:iterations, 50; description="aeolian iterations a year"),
-                  Parameter(:hydro_every, 2;
-                            description="aeolian iterations between hydrodynamic steps"),
-                  Parameter(:water_levels, [1.0];
-                            description="highest water level of each hydrodynamic step (m)"),
-                  Parameter(:slope, 0.01; description="beach gradient for wave run-up"),
-                  Parameter(:references, Vector{Int32}[];
-                            description="reference surface (slabs, sea to land) at the end of each year, replacing zref in every row; empty to keep it fixed"),
-                  Parameter(:pioneer_vertices, (-1.4, 0.2, 0.6, 2.0, 2.2);
-                            description="burial rates (m/yr) shaping pioneer growth"),
-                  Parameter(:pioneer_peak, 0.2;
-                            description="greatest yearly growth of pioneers"),
-                  Parameter(:stabilizer_vertices, (-1.4, -0.65, 0.0, 0.2, 2.8);
-                            description="burial rates (m/yr) shaping stabilizer growth"),
-                  Parameter(:stabilizer_peak, 0.05;
-                            description="greatest yearly growth of stabilizers"),
-                  Parameter(:p_lateral, 0.2;
-                            description="yearly probability a bare cell next to plants is colonised"),
-                  Parameter(:p_establish, 0.05;
-                            description="yearly probability a bare cell is colonised anyway")]
-    return CAModel(rule; name=:dune_formation, states, parameters,
-                   description="Teixeira et al. (2023) beach-dune evolution with saltation hops")
+    states = [
+        StateVariable(:topo, Int32(0); description = "elevation (slabs)"),
+        StateVariable(:pioneer, 0.0; description = "cover of the pioneer plant"),
+        StateVariable(:stabilizer, 0.0; description = "cover of the stabilizing plant"),
+        StateVariable(
+            :balance, Int32(0);
+            description = "slabs gained (lost if negative) this year"
+        ),
+        StateVariable(
+            :zref, Int32(0);
+            description = "elevation of the reference beach surface (slabs)"
+        ),
+        StateVariable(
+            :sea, 0.0;
+            description = "the sea's probabilities at the cell summed over this year, at most 1"
+        ),
+        StateVariable(
+            :hard, typemin(Int32);
+            description = "elevation of a non-erodible surface, such as a seawall (slabs)"
+        ),
+    ]
+    parameters = [
+        Parameter(:h, 0.02; description = "slab height (m)"),
+        Parameter(:L, 5; description = "jumping length (cells)"),
+        Parameter(
+            :rho_star, 0.3;
+            description = "vegetation that traps slabs part-way through a hop"
+        ),
+        Parameter(:pe0, 0.5; description = "basic erosion probability"),
+        Parameter(:pd0, 0.1; description = "basic deposition probability"),
+        Parameter(:shadow, 15.0; description = "shadow angle (degrees)"),
+        Parameter(
+            :speedup, 0.0;
+            description = "strength A of the wind's response to the topography (4 in Kroy et al. 2002); 0 for a wind the topography does not steer"
+        ),
+        Parameter(
+            :upwind_shift, 0.25;
+            description = "B, which moves the strongest wind upwind of a crest"
+        ),
+        Parameter(:repose_bare, 30.0; description = "angle of repose of bare sand"),
+        Parameter(
+            :repose_veg, 35.0;
+            description = "angle of repose of vegetated sand (ρ at least 0.3)"
+        ),
+        Parameter(:G, 0.8; description = "groundwater depth factor"),
+        Parameter(
+            :Rv, 0.5;
+            description = "resistance of vegetation to wave erosion"
+        ),
+        Parameter(:WE, 1.0; description = "maximum erosive strength of waves"),
+        Parameter(
+            :wave_energy, 1.0;
+            description = "factor turning the total water level (slabs) into the waves' initial strength (Fenergy)"
+        ),
+        Parameter(:Wdiss, 0.012; description = "wave dissipation strength"),
+        Parameter(:Pinun, 0.0; description = "probability of reset by inundation"),
+        Parameter(
+            :wave_min, 0.1;
+            description = "least wave reset probability in exposed wet cells"
+        ),
+        Parameter(
+            :depth_min, 0.01;
+            description = "least water depth for dissipation (m)"
+        ),
+        Parameter(:iterations, 50; description = "aeolian iterations a year"),
+        Parameter(
+            :hydro_every, 2;
+            description = "aeolian iterations between hydrodynamic steps"
+        ),
+        Parameter(
+            :water_levels, [1.0];
+            description = "highest water level of each hydrodynamic step (m)"
+        ),
+        Parameter(:slope, 0.01; description = "beach gradient for wave run-up"),
+        Parameter(
+            :references, Vector{Int32}[];
+            description = "reference surface (slabs, sea to land) at the end of each year, replacing zref in every row; empty to keep it fixed"
+        ),
+        Parameter(
+            :pioneer_vertices, (-1.4, 0.2, 0.6, 2.0, 2.2);
+            description = "burial rates (m/yr) shaping pioneer growth"
+        ),
+        Parameter(
+            :pioneer_peak, 0.2;
+            description = "greatest yearly growth of pioneers"
+        ),
+        Parameter(
+            :stabilizer_vertices, (-1.4, -0.65, 0.0, 0.2, 2.8);
+            description = "burial rates (m/yr) shaping stabilizer growth"
+        ),
+        Parameter(
+            :stabilizer_peak, 0.05;
+            description = "greatest yearly growth of stabilizers"
+        ),
+        Parameter(
+            :p_lateral, 0.2;
+            description = "yearly probability a bare cell next to plants is colonised"
+        ),
+        Parameter(
+            :p_establish, 0.05;
+            description = "yearly probability a bare cell is colonised anyway"
+        ),
+    ]
+    return CAModel(
+        rule; name = :dune_formation, states, parameters,
+        description = "Teixeira et al. (2023) beach-dune evolution with saltation hops"
+    )
 end
 
 _dune_rho(u, I) = min(1.0, u.pioneer[I] + u.stabilizer[I])
@@ -186,7 +234,7 @@ function dune_wind(u, p)
         hgt[2m + 1 - r, :] .= view(hgt, r, :)
     end
     τx, τy = _dune_shear(hgt, p.speedup, p.upwind_shift)
-    return (; along=1 .+ τx[1:m, 1:n], across=τy[1:m, 1:n])
+    return (; along = 1 .+ τx[1:m, 1:n], across = τy[1:m, 1:n])
 end
 
 # The shear stress perturbations along (second index) and across (first index) the wind over a
@@ -214,7 +262,7 @@ end
 # probability scales with the shear along the wind (at most 1), and at each cell a flying slab
 # moves to the next row with probability |across| / along (at most 1), towards the side `across`
 # points to; it stays in its row at the domain's edges.
-function _dune_transport!(u, p, rng, shade, toe, wind=nothing)
+function _dune_transport!(u, p, rng, shade, toe, wind = nothing)
     topo = u.topo
     m, n = size(topo)
     pe = zeros(m, n)
@@ -271,9 +319,11 @@ end
 function _dune_avalanche!(u, p, rng)
     topo = u.topo
     m, n = size(topo)
-    lim(I, diag) = floor(Int,
-                         (diag ? sqrt(2) : 1.0) *
-                         tand(_dune_rho(u, I) >= 0.3 ? p.repose_veg : p.repose_bare) / p.h)
+    lim(I, diag) = floor(
+        Int,
+        (diag ? sqrt(2) : 1.0) *
+            tand(_dune_rho(u, I) >= 0.3 ? p.repose_veg : p.repose_bare) / p.h
+    )
     moves = zeros(Int32, m, n)
     for _ in 1:10_000
         fill!(moves, 0)
@@ -344,8 +394,10 @@ end
 
 # A plant present on a cell or any of its eight neighbours.
 function _dune_near(cover, I)
-    return any(J -> checkbounds(Bool, cover, J) && cover[J] > 0,
-               (I + CartesianIndex(di, dj) for di in -1:1, dj in -1:1))
+    return any(
+        J -> checkbounds(Bool, cover, J) && cover[J] > 0,
+        (I + CartesianIndex(di, dj) for di in -1:1, dj in -1:1)
+    )
 end
 
 # A year of plant growth, from each cell's burial (m) over the year. Each species keeps what it
@@ -362,20 +414,24 @@ function _dune_vegetation!(u, p, rng)
         end
         free = 1 - min(1.0, pioneer[I] + stabilizer[I])
         settles = 0 <= u.topo[I] * p.h < 20
-        change1 = clamp(pioneer[I] + _dune_growth(Δ[I], p.pioneer_vertices, p.pioneer_peak),
-                        0.0, 1.0) - pioneer[I]
-        change2 = clamp(stabilizer[I] +
-                        _dune_growth(Δ[I], p.stabilizer_vertices, p.stabilizer_peak),
-                        0.0, 1.0) - stabilizer[I]
+        change1 = clamp(
+            pioneer[I] + _dune_growth(Δ[I], p.pioneer_vertices, p.pioneer_peak),
+            0.0, 1.0
+        ) - pioneer[I]
+        change2 = clamp(
+            stabilizer[I] +
+                _dune_growth(Δ[I], p.stabilizer_vertices, p.stabilizer_peak),
+            0.0, 1.0
+        ) - stabilizer[I]
         grows1 = pioneer[I] > 0 || (_dune_near(pioneer, I) && rand(rng) < p.p_lateral) ||
-                 (settles && rand(rng) < p.p_establish)
+            (settles && rand(rng) < p.p_establish)
         grows2 = stabilizer[I] > 0 ||
-                 (_dune_near(stabilizer, I) && rand(rng) < p.p_lateral) ||
-                 (settles && Δ[I] == 0 && rand(rng) < p.p_establish)
+            (_dune_near(stabilizer, I) && rand(rng) < p.p_lateral) ||
+            (settles && Δ[I] == 0 && rand(rng) < p.p_establish)
         u.pioneer[I] = pioneer[I] + (grows1 ? min(free, max(change1, 0.0)) : 0.0) +
-                       min(change1, 0.0)
+            min(change1, 0.0)
         u.stabilizer[I] = stabilizer[I] + (grows2 ? min(free, max(change2, 0.0)) : 0.0) +
-                          min(change2, 0.0)
+            min(change2, 0.0)
     end
     u.pioneer .*= 1 .- u.sea
     u.stabilizer .*= 1 .- u.sea
@@ -391,7 +447,7 @@ The source's dune toe of row `r`: the most seaward column whose elevation is
 above `level` m, with slabs of height `h`, or one past the last column if none
 is.
 """
-function dune_toe(u, r::Integer; level::Real=3, h::Real=0.02)
+function dune_toe(u, r::Integer; level::Real = 3, h::Real = 0.02)
     x = findfirst(>(level / h), view(u.topo, r, :))
     return x === nothing ? size(u.topo, 2) + 1 : x
 end
@@ -438,7 +494,7 @@ function dune_step!(u, p, t::Integer, rng)
     m, n = size(u.topo)
     shade = falses(m, n)
     _dune_shadow!(shade, u.topo, p)
-    toe = [dune_toe(u, r; h=p.h) for r in 1:m]
+    toe = [dune_toe(u, r; h = p.h) for r in 1:m]
     wind = p.speedup == 0 ? nothing : dune_wind(u, p)
     crossed = _dune_transport!(u, p, rng, shade, toe, wind)
     _dune_avalanche!(u, p, rng)
@@ -472,7 +528,7 @@ function dune_callback()
         dune_step!(integ.u, integ.p, t, rng)
         return nothing
     end
-    return DiscreteCallback((u, t, integ) -> true, affect!; save_positions=(false, false))
+    return DiscreteCallback((u, t, integ) -> true, affect!; save_positions = (false, false))
 end
 
 """
@@ -504,10 +560,12 @@ Other forms, which the source does not run, are composed of the same pieces
   m before falling to the plateau: a blowout through the ridge, for the rows
   it cuts.
 """
-function dune_landform(; form::Symbol=:foredune, beach::Integer=500, offshore::Integer=60,
-                       toe::Real=2.5, berm::Integer=0, berm_level::Real=2,
-                       embryo::Integer=40, embryo_crest::Real=7, slack::Integer=160,
-                       wall::Real=7.5, breach::Real=5)
+function dune_landform(;
+        form::Symbol = :foredune, beach::Integer = 500, offshore::Integer = 60,
+        toe::Real = 2.5, berm::Integer = 0, berm_level::Real = 2,
+        embryo::Integer = 40, embryo_crest::Real = 7, slack::Integer = 160,
+        wall::Real = 7.5, breach::Real = 5
+    )
     beach >= 10 || throw(ArgumentError("the beach must be at least 10 m wide, got $beach"))
     berm >= 0 || throw(ArgumentError("berm must be nonnegative, got $berm"))
     form in (:foredune, :double_ridge, :seawall, :breach) ||
@@ -515,24 +573,24 @@ function dune_landform(; form::Symbol=:foredune, beach::Integer=500, offshore::I
     form === :foredune || berm == 0 ||
         throw(ArgumentError("a berm is inserted only in the :foredune form"))
     shore = shoreface_segment(offshore)
-    plateau = flat_segment(20, 5; kind=:hinterland)
+    plateau = flat_segment(20, 5; kind = :hinterland)
     if form === :double_ridge
         open = beach - embryo - slack
         open >= 10 ||
             throw(ArgumentError("the beach of $beach m leaves $open m seaward of an embryo dune of $embryo m with a slack of $slack m; at least 10 m are needed"))
         return shore * slope_segment(open, 0, toe) *
-               ridge_segment(embryo, toe, embryo_crest, toe) *
-               flat_segment(slack, toe; kind=:slack) * ridge_segment(100, toe, 15, 5) *
-               plateau
+            ridge_segment(embryo, toe, embryo_crest, toe) *
+            flat_segment(slack, toe; kind = :slack) * ridge_segment(100, toe, 15, 5) *
+            plateau
     elseif form === :seawall
         wall > toe ||
             throw(ArgumentError("the wall top $wall m must be above the toe $toe m"))
         return shore * slope_segment(beach, 0, toe) *
-               slope_segment(2, toe, wall; kind=:seawall) *
-               flat_segment(118, wall; kind=:promenade)
+            slope_segment(2, toe, wall; kind = :seawall) *
+            flat_segment(118, wall; kind = :promenade)
     elseif form === :breach
         return shore * slope_segment(beach, 0, toe) * ridge_segment(100, toe, breach, 5) *
-               plateau
+            plateau
     end
     dune = ridge_segment(100, toe, 15, 5) * plateau
     berm == 0 && return shore * slope_segment(beach, 0, toe) * dune
@@ -540,7 +598,7 @@ function dune_landform(; form::Symbol=:foredune, beach::Integer=500, offshore::I
         throw(ArgumentError("berm_level must lie between 0 and the dune foot $toe m, got $berm_level"))
     lower = round(Int, beach * berm_level / toe)
     return shore * slope_segment(lower, 0, berm_level) * flat_segment(berm, berm_level) *
-           slope_segment(beach - lower, berm_level, toe) * dune
+        slope_segment(beach - lower, berm_level, toe) * dune
 end
 
 """
@@ -551,12 +609,16 @@ of height `h` on 1 m cells from the sea to the land: its `elevation` and its
 `reference` surface, the beach without the dune, level under it
 ([`reference_profile`](@ref)).
 """
-function dune_profile(; beach::Integer=500, offshore::Integer=60, toe::Real=2.5,
-                      h::Real=0.02)
+function dune_profile(;
+        beach::Integer = 500, offshore::Integer = 60, toe::Real = 2.5,
+        h::Real = 0.02
+    )
     p = dune_landform(; beach, offshore, toe)
     n = length(p)
-    return (elevation=profile_heights(p, n; h),
-            reference=profile_heights(reference_profile(p), n; h))
+    return (
+        elevation = profile_heights(p, n; h),
+        reference = profile_heights(reference_profile(p), n; h),
+    )
 end
 
 """
@@ -569,10 +631,12 @@ levels at Scheveningen: `level` m plus a Gumbel-distributed surge of scale
 Fig. 5d, read from the figure): a median of about 1.5 m, a tenth of the
 cycles above 2 m and a highest level of about 3.2 m in 50 years.
 """
-function dune_water_levels(rng; years::Integer=50, level::Real=1.43, surge::Real=0.24)
+function dune_water_levels(rng; years::Integer = 50, level::Real = 1.43, surge::Real = 0.24)
     surge >= 0 || throw(ArgumentError("surge must be nonnegative, got $surge"))
-    return [level - surge * log(-log(rand(rng)))
-            for _ in 1:(25years)]
+    return [
+        level - surge * log(-log(rand(rng)))
+            for _ in 1:(25years)
+    ]
 end
 
 """
@@ -584,11 +648,13 @@ describe, from the measurements of Rijkswaterstaat (see
 `models/dune_formation/data/NOTICE.md`). The record holds 50 years; for more
 `years` it repeats from 1970.
 """
-function scheveningen_water_levels(; years::Integer=50)
+function scheveningen_water_levels(; years::Integer = 50)
     years >= 0 || throw(ArgumentError("years must be nonnegative, got $years"))
     path = joinpath(MODELS_DIR, "dune_formation", "data", "scheveningen_levels.csv")
-    record = [parse(Float64, last(split(l, ',')))
-              for l in Iterators.drop(eachline(path), 1)]
+    record = [
+        parse(Float64, last(split(l, ',')))
+            for l in Iterators.drop(eachline(path), 1)
+    ]
     return [record[mod1(k, length(record))] for k in 1:(25years)]
 end
 
@@ -626,10 +692,12 @@ surface is [`reference_profile`](@ref)'s, pieces of kind `:seawall` or
 `:promenade` are non-erodible, and the beach gradient for wave run-up is that
 of its `:beach` pieces (rise over length) unless `pmap` gives `slope`.
 """
-function problem_dune_formation(; scenario::Symbol=:wide, representation::Symbol=:saltation,
-                                alongshore::Integer=100, years::Integer=50, rate::Integer=4,
-                                levels::Symbol=:observed, landform=nothing,
-                                seed::Integer=0, pmap=(;), kwargs...)
+function problem_dune_formation(;
+        scenario::Symbol = :wide, representation::Symbol = :saltation,
+        alongshore::Integer = 100, years::Integer = 50, rate::Integer = 4,
+        levels::Symbol = :observed, landform = nothing,
+        seed::Integer = 0, pmap = (;), kwargs...
+    )
     scenario in (:narrow, :wide, :prograding, :double_ridge, :seawall, :blowout) ||
         throw(ArgumentError("scenario must be :narrow, :wide, :prograding, :double_ridge, :seawall or :blowout, got :$scenario"))
     rate >= 0 || throw(ArgumentError("rate must be nonnegative, got $rate"))
@@ -637,8 +705,8 @@ function problem_dune_formation(; scenario::Symbol=:wide, representation::Symbol
         throw(ArgumentError("representation must be :saltation or :default, got :$representation"))
     levels in (:observed, :synthetic) ||
         throw(ArgumentError("levels must be :observed or :synthetic, got :$levels"))
-    rep = representation === :saltation ? (; h=0.02, L=5, rho_star=0.3) :
-          (; h=0.1, L=1, rho_star=Inf)
+    rep = representation === :saltation ? (; h = 0.02, L = 5, rho_star = 0.3) :
+        (; h = 0.1, L = 1, rho_star = Inf)
     rng = Random.Xoshiro(hash((seed, 0, :dune)))
     beach = scenario in (:wide, :double_ridge) ? 500 : 100
     offshore = scenario === :prograding ? 60 + rate * years : 60
@@ -653,26 +721,44 @@ function problem_dune_formation(; scenario::Symbol=:wide, representation::Symbol
         forms
     elseif scenario === :blowout
         gap = (alongshore * 2 ÷ 5 + 1):(alongshore * 3 ÷ 5)
-        [r in gap ? dune_landform(; form=:breach, beach, offshore) :
-         dune_landform(; beach, offshore) for r in 1:alongshore]
+        [
+            r in gap ? dune_landform(; form = :breach, beach, offshore) :
+                dune_landform(; beach, offshore) for r in 1:alongshore
+        ]
     else
         form = scenario === :double_ridge ? :double_ridge :
-               scenario === :seawall ? :seawall : :foredune
+            scenario === :seawall ? :seawall : :foredune
         fill(dune_landform(; form, beach, offshore), alongshore)
     end
     n = length(first(rows))
     references = scenario === :prograding && landform === nothing ?
-                 [profile_heights(reference_profile(dune_landform(; beach, offshore,
-                                                                  berm=rate * y)), n;
-                                  h=rep.h) for y in 0:years] : Vector{Int32}[]
+        [
+            profile_heights(
+                reference_profile(
+                    dune_landform(;
+                        beach, offshore,
+                        berm = rate * y
+                    )
+                ), n;
+                h = rep.h
+            ) for y in 0:years
+        ] : Vector{Int32}[]
     water_levels = levels === :observed ? scheveningen_water_levels(; years) :
-                   dune_water_levels(rng; years)
-    given = merge(rep, (; water_levels, slope, references),
-                  (; (Symbol(k) => v for (k, v) in pairs(pmap))...))
-    topo = permutedims(reduce(hcat, [profile_heights(f, n; h=rep.h) for f in rows]))
-    zref = permutedims(reduce(hcat,
-                              [profile_heights(reference_profile(f), n; h=rep.h)
-                               for f in rows]))
+        dune_water_levels(rng; years)
+    given = merge(
+        rep, (; water_levels, slope, references),
+        (; (Symbol(k) => v for (k, v) in pairs(pmap))...)
+    )
+    topo = permutedims(reduce(hcat, [profile_heights(f, n; h = rep.h) for f in rows]))
+    zref = permutedims(
+        reduce(
+            hcat,
+            [
+                profile_heights(reference_profile(f), n; h = rep.h)
+                    for f in rows
+            ]
+        )
+    )
     hard = fill(typemin(Int32), alongshore, n)
     for (r, f) in enumerate(rows), (x, k) in enumerate(profile_kinds(f, n))
         k in (:seawall, :promenade) && (hard[r, x] = topo[r, x])
@@ -688,14 +774,16 @@ function problem_dune_formation(; scenario::Symbol=:wide, representation::Symbol
         I[2] <= crest[I[1]] ? (pioneer[I] = cover) : (stabilizer[I] = cover)
     end
     model = build_dune_formation()
-    return CAProblem(model, (; topo, pioneer, stabilizer, zref, hard), 50years, given;
-                     space=Grid(alongshore, n), seed, callback=dune_callback(), kwargs...)
+    return CAProblem(
+        model, (; topo, pioneer, stabilizer, zref, hard), 50years, given;
+        space = Grid(alongshore, n), seed, callback = dune_callback(), kwargs...
+    )
 end
 
 # The gradient of a profile's beach: the rise of its `:beach` pieces over their length.
 function _beach_gradient(p::ProfileSegment)
     beach = filter(s -> s.kind === :beach, _pieces(p))
-    run = sum(length, beach; init=0)
+    run = sum(length, beach; init = 0)
     run > 0 ||
         throw(ArgumentError("the landform has no :beach piece to set the run-up slope; give slope in pmap"))
     return sum(s -> s.z1 - s.z0, beach) / run
@@ -709,11 +797,11 @@ The source's measures of the foredune, averaged over the rows: its `volume`
 land side) and the position of its `toe` (the column of the first cell above
 3 m), with slabs of height `h`.
 """
-function dune_measures(u; h::Real=0.02)
+function dune_measures(u; h::Real = 0.02)
     m, n = size(u.topo)
     toes = [dune_toe(u, r; h) for r in 1:m]
     volume = sum(max.(u.topo .* h .- 3, 0.0)) / m
-    return (; volume, width=n + 1 - sum(toes) / m, toe=sum(toes) / m)
+    return (; volume, width = n + 1 - sum(toes) / m, toe = sum(toes) / m)
 end
 
-_register!(:dune_formation; build=build_dune_formation, problem=problem_dune_formation)
+_register!(:dune_formation; build = build_dune_formation, problem = problem_dune_formation)

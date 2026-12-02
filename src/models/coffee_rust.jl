@@ -29,7 +29,7 @@ Between-patch spread by spores is a step callback,
 stores with the problem; it reads the parameters `credit` and
 `spore_infection`.
 """
-function build_coffee_rust(; ca_rule::Symbol=:archived)
+function build_coffee_rust(; ca_rule::Symbol = :archived)
     ca_rule in (:archived, :paper) ||
         throw(ArgumentError("ca_rule must be :archived or :paper, got :$ca_rule"))
     archived = ca_rule === :archived
@@ -38,20 +38,36 @@ function build_coffee_rust(; ca_rule::Symbol=:archived)
         N = count(c -> c.coffee == RUST_INFECTED, nbrs)
         N == 0 && return cell
         prob = archived ? ctx.p.scale * (N + 1) / 10 : N / 8
-        return bernoulli(ctx, prob, 1) ? (coffee=RUST_INFECTED, canopy=cell.canopy) : cell
+        return bernoulli(ctx, prob, 1) ? (coffee = RUST_INFECTED, canopy = cell.canopy) : cell
     end
-    return CAModel(rule; name=:coffee_rust,
-                   states=[StateVariable(:coffee, RUST_MATRIX; domain=Int8(0):Int8(2),
-                                         description="0 matrix, 1 susceptible coffee, 2 infected coffee"),
-                           StateVariable(:canopy, 0.0;
-                                         description="canopy cover of a matrix cell")],
-                   parameters=[Parameter(:scale, 0.1;
-                                         description="scale of the archived CA probability"),
-                               Parameter(:credit, 10.0;
-                                         description="movement credit of a spore"),
-                               Parameter(:spore_infection, 0.5;
-                                         description="probability a landing spore infects")],
-                   description="Beasley et al. (2022) coffee rust within patches, CA rule $ca_rule")
+    return CAModel(
+        rule; name = :coffee_rust,
+        states = [
+            StateVariable(
+                :coffee, RUST_MATRIX; domain = Int8(0):Int8(2),
+                description = "0 matrix, 1 susceptible coffee, 2 infected coffee"
+            ),
+            StateVariable(
+                :canopy, 0.0;
+                description = "canopy cover of a matrix cell"
+            ),
+        ],
+        parameters = [
+            Parameter(
+                :scale, 0.1;
+                description = "scale of the archived CA probability"
+            ),
+            Parameter(
+                :credit, 10.0;
+                description = "movement credit of a spore"
+            ),
+            Parameter(
+                :spore_infection, 0.5;
+                description = "probability a landing spore infects"
+            ),
+        ],
+        description = "Beasley et al. (2022) coffee rust within patches, CA rule $ca_rule"
+    )
 end
 
 # The admissible moves of a spore at (i, j): in range, matrix, with canopy > 0.
@@ -78,11 +94,13 @@ spent or it cannot move; it then picks a random susceptible farm next to its
 end point, if any, and infects it with probability `spore_infection`. Returns
 the number of farms infected.
 """
-function coffee_rust_spores!(coffee::AbstractMatrix, canopy::AbstractMatrix, rng;
-                             credit::Real=10.0, spore_infection::Real=0.5)
+function coffee_rust_spores!(
+        coffee::AbstractMatrix, canopy::AbstractMatrix, rng;
+        credit::Real = 10.0, spore_infection::Real = 0.5
+    )
     n, m = size(coffee)
-    starts = Tuple{Int,Int}[]
-    nb = Tuple{Int,Int}[]
+    starts = Tuple{Int, Int}[]
+    nb = Tuple{Int, Int}[]
     for j in 1:m, i in 1:n
         coffee[i, j] == RUST_INFECTED || continue
         empty!(nb)
@@ -92,7 +110,7 @@ function coffee_rust_spores!(coffee::AbstractMatrix, canopy::AbstractMatrix, rng
         end
         isempty(nb) || push!(starts, rand(rng, nb))
     end
-    moves = Tuple{Int,Int}[]
+    moves = Tuple{Int, Int}[]
     infected = 0
     for (i, j) in starts
         left = Float64(credit)
@@ -143,15 +161,17 @@ landscape:
 
 Returns the number of farms infected.
 """
-function coffee_rust_spores_archived!(coffee::AbstractMatrix, canopy::AbstractMatrix, rng;
-                                      credit::Real=10.0, spore_infection::Real=0.5,
-                                      stop::Integer=99, limit::Integer=50)
+function coffee_rust_spores_archived!(
+        coffee::AbstractMatrix, canopy::AbstractMatrix, rng;
+        credit::Real = 10.0, spore_infection::Real = 0.5,
+        stop::Integer = 99, limit::Integer = 50
+    )
     n = size(coffee, 1)
     size(coffee, 2) == n ||
         throw(ArgumentError("the archived spores need a square landscape"))
     inside(r, c) = 0 <= r < n && 0 <= c < n
     at(A, r, c) = A[mod(r, n) + 1, mod(c, n) + 1]   # 0-based, wrapping like NumPy
-    spores = Tuple{Int,Int}[]
+    spores = Tuple{Int, Int}[]
     free = Int[]
     for r in 0:(n - 1), c in 0:(n - 1)
         at(coffee, r, c) == RUST_INFECTED || continue
@@ -213,15 +233,17 @@ A callback that runs [`coffee_rust_spores!`](@ref) (or, with
 every step, with the parameters `credit` and `spore_infection` of the problem
 and a random number generator seeded from the problem's seed and the time.
 """
-function coffee_rust_spore_callback(; archived::Bool=false)
+function coffee_rust_spore_callback(; archived::Bool = false)
     affect! = function (integ)
         rng = Random.Xoshiro(hash((integ.prob.seed, integ.t, :coffee_rust_spores)))
         spores! = archived ? coffee_rust_spores_archived! : coffee_rust_spores!
-        spores!(integ.u.coffee, integ.u.canopy, rng; integ.p.credit,
-                integ.p.spore_infection)
+        spores!(
+            integ.u.coffee, integ.u.canopy, rng; integ.p.credit,
+            integ.p.spore_infection
+        )
         return nothing
     end
-    return DiscreteCallback((u, t, integ) -> true, affect!; save_positions=(false, false))
+    return DiscreteCallback((u, t, integ) -> true, affect!; save_positions = (false, false))
 end
 
 # ------------------------------------------------------------------ landscapes
@@ -378,19 +400,27 @@ elsewhere, canopy cover from a random element landscape with
 deforested (canopy uniform on `[0, 0.3]`) and the rest forest (uniform on
 `[0.6, 1]`). Coffee cells have canopy 0.
 """
-function coffee_rust_landscape(rng; n::Integer=120, clustering::Real=0.2,
-                               deforestation::Real=0.45, dispersion::Integer=3,
-                               coffee::Real=0.25)
+function coffee_rust_landscape(
+        rng; n::Integer = 120, clustering::Real = 0.2,
+        deforestation::Real = 0.45, dispersion::Integer = 3,
+        coffee::Real = 0.25
+    )
     0 < deforestation < 1 ||
         throw(ArgumentError("deforestation must lie in (0, 1), got $deforestation"))
     0 < coffee < 1 || throw(ArgumentError("coffee must lie in (0, 1), got $coffee"))
-    farms = classify_landscape(random_cluster_landscape(rng, n, clustering),
-                               [coffee, 1 - coffee]) .== 0
+    farms = classify_landscape(
+        random_cluster_landscape(rng, n, clustering),
+        [coffee, 1 - coffee]
+    ) .== 0
     k = min(2000 * dispersion, n^2)
-    forest = classify_landscape(random_element_landscape(rng, n, k),
-                                [deforestation, 1 - deforestation]) .== 1
-    canopy = [farms[I] ? 0.0 : forest[I] ? 0.6 + 0.4rand(rng) : 0.3rand(rng)
-              for I in CartesianIndices(farms)]
+    forest = classify_landscape(
+        random_element_landscape(rng, n, k),
+        [deforestation, 1 - deforestation]
+    ) .== 1
+    canopy = [
+        farms[I] ? 0.0 : forest[I] ? 0.6 + 0.4rand(rng) : 0.3rand(rng)
+            for I in CartesianIndices(farms)
+    ]
     return Int8.(farms), canopy
 end
 
@@ -409,11 +439,13 @@ infected farm is chosen at random inside the `buffer`, or, with
 `start = :anywhere` (the default with archived spores, as in that code),
 anywhere in the landscape.
 """
-function problem_coffee_rust(; n::Integer=120, buffer::Integer=10, clustering::Real=0.2,
-                             deforestation::Real=0.45, dispersion::Integer=3,
-                             ca_rule::Symbol=:archived, spores::Union{Bool,Symbol}=true,
-                             start::Symbol=spores === :archived ? :anywhere : :inner,
-                             tspan=1000, seed::Integer=0, pmap=(;), kwargs...)
+function problem_coffee_rust(;
+        n::Integer = 120, buffer::Integer = 10, clustering::Real = 0.2,
+        deforestation::Real = 0.45, dispersion::Integer = 3,
+        ca_rule::Symbol = :archived, spores::Union{Bool, Symbol} = true,
+        start::Symbol = spores === :archived ? :anywhere : :inner,
+        tspan = 1000, seed::Integer = 0, pmap = (;), kwargs...
+    )
     n > 2buffer || throw(ArgumentError("the landscape must be larger than its buffers"))
     mode = spores === true ? :intended : spores === false ? :none : spores
     mode in (:intended, :archived, :none) ||
@@ -423,15 +455,17 @@ function problem_coffee_rust(; n::Integer=120, buffer::Integer=10, clustering::R
     rng = Random.Xoshiro(seed)
     coffee, canopy = coffee_rust_landscape(rng; n, clustering, deforestation, dispersion)
     region = start === :inner ?
-             CartesianIndices(((buffer + 1):(n - buffer), (buffer + 1):(n - buffer))) :
-             CartesianIndices(coffee)
+        CartesianIndices(((buffer + 1):(n - buffer), (buffer + 1):(n - buffer))) :
+        CartesianIndices(coffee)
     farms = [I for I in region if coffee[I] == RUST_SUSCEPTIBLE]
     isempty(farms) && throw(ArgumentError("the landscape has no coffee to infect"))
     coffee[rand(rng, farms)] = RUST_INFECTED
     extra = mode === :none ? (;) :
-            (; callback=coffee_rust_spore_callback(; archived=mode === :archived))
-    return CAProblem(build_coffee_rust(; ca_rule), (; coffee, canopy), tspan, pmap;
-                     space=Grid(n, n), seed, extra..., kwargs...)
+        (; callback = coffee_rust_spore_callback(; archived = mode === :archived))
+    return CAProblem(
+        build_coffee_rust(; ca_rule), (; coffee, canopy), tspan, pmap;
+        space = Grid(n, n), seed, extra..., kwargs...
+    )
 end
 
 """
@@ -439,7 +473,7 @@ end
 
 The share of coffee farms inside the `buffer` that are infected.
 """
-function coffee_rust_prevalence(u; buffer::Integer=10)
+function coffee_rust_prevalence(u; buffer::Integer = 10)
     n, m = size(u.coffee)
     inner = view(u.coffee, (buffer + 1):(n - buffer), (buffer + 1):(m - buffer))
     farms = count(!=(RUST_MATRIX), inner)
@@ -454,12 +488,18 @@ inside the `buffer`, from the first to the last saved state. (The source's
 rate multiplies the inner prevalence by the coffee count of the whole
 landscape; this one counts the inner farms only.)
 """
-function coffee_rust_rate(sol; buffer::Integer=10)
-    count_inner(u) = (n=size(u.coffee, 1); m=size(u.coffee, 2);
-                      count(==(RUST_INFECTED),
-                            view(u.coffee, (buffer + 1):(n - buffer),
-                                 (buffer + 1):(m - buffer))))
+function coffee_rust_rate(sol; buffer::Integer = 10)
+    count_inner(u) = (
+        n = size(u.coffee, 1); m = size(u.coffee, 2);
+        count(
+            ==(RUST_INFECTED),
+            view(
+                u.coffee, (buffer + 1):(n - buffer),
+                (buffer + 1):(m - buffer)
+            )
+        )
+    )
     return (count_inner(sol.u[end]) - count_inner(sol.u[1])) / (sol.t[end] - sol.t[1])
 end
 
-_register!(:coffee_rust; build=build_coffee_rust, problem=problem_coffee_rust)
+_register!(:coffee_rust; build = build_coffee_rust, problem = problem_coffee_rust)

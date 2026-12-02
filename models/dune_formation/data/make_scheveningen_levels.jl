@@ -15,19 +15,31 @@ const BLOCKS = 1250
 const START = DateTime(1970, 1, 1)
 
 function fetch_year(y)
-    body = Dict("Locatie" => Dict("Code" => "scheveningen"),
-                "AquoPlusWaarnemingMetadata" =>
-                    Dict("AquoMetadata" => Dict("Compartiment" => Dict("Code" => "OW"),
-                                                "Grootheid" => Dict("Code" => "WATHTE"),
-                                                "Groepering" => Dict("Code" => "GETETM2"),
-                                                "Hoedanigheid" => Dict("Code" => "NAP"),
-                                                "ProcesType" => "meting")),
-                "Periode" => Dict("Begindatumtijd" => "$y-01-01T00:00:00.000+01:00",
-                                  "Einddatumtijd" => "$y-12-31T23:59:59.000+01:00"))
+    body = Dict(
+        "Locatie" => Dict("Code" => "scheveningen"),
+        "AquoPlusWaarnemingMetadata" =>
+            Dict(
+            "AquoMetadata" => Dict(
+                "Compartiment" => Dict("Code" => "OW"),
+                "Grootheid" => Dict("Code" => "WATHTE"),
+                "Groepering" => Dict("Code" => "GETETM2"),
+                "Hoedanigheid" => Dict("Code" => "NAP"),
+                "ProcesType" => "meting"
+            )
+        ),
+        "Periode" => Dict(
+            "Begindatumtijd" => "$y-01-01T00:00:00.000+01:00",
+            "Einddatumtijd" => "$y-12-31T23:59:59.000+01:00"
+        )
+    )
     out = IOBuffer()
-    Downloads.request(URL; method="POST", input=IOBuffer(JSON.json(body)), output=out,
-                      headers=["Content-Type" => "application/json",
-                               "User-Agent" => "EcologicalCellularAutomata.jl"])
+    Downloads.request(
+        URL; method = "POST", input = IOBuffer(JSON.json(body)), output = out,
+        headers = [
+            "Content-Type" => "application/json",
+            "User-Agent" => "EcologicalCellularAutomata.jl",
+        ]
+    )
     reply = JSON.parse(String(take!(out)))
     reply["Succesvol"] || error("no data for $y")
     return [m for s in reply["WaarnemingenLijst"] for m in s["MetingenLijst"]]
@@ -65,4 +77,4 @@ function main(path)
 end
 
 isempty(ARGS) ? println("usage: julia make_scheveningen_levels.jl output.csv") :
-main(ARGS[1])
+    main(ARGS[1])

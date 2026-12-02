@@ -25,8 +25,10 @@ struct UnknownModelError <: EcologicalCellularAutomataError
     known::Vector{Symbol}
 end
 function Base.showerror(io::IO, e::UnknownModelError)
-    return print(io, "UnknownModelError: the zoo has no model :", e.id, "; models are ",
-                 join((":" * String(k) for k in e.known), ", "))
+    return print(
+        io, "UnknownModelError: the zoo has no model :", e.id, "; models are ",
+        join((":" * String(k) for k in e.known), ", ")
+    )
 end
 
 """

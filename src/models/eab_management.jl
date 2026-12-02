@@ -52,8 +52,10 @@ function build_eab_management()
             protect = p.treatment === :insecticide && c.treated ? Lg : 0.0
             x = new / (P + 0.0001)
             y = p.attraction_decline ?
-                clamp(p.girdle_a * (x + p.girdle_shift)^p.girdle_b, p.girdle_min,
-                      p.girdle_max) :
+                clamp(
+                    p.girdle_a * (x + p.girdle_shift)^p.girdle_b, p.girdle_min,
+                    p.girdle_max
+                ) :
                 p.girdle_a
             g = min(Lg, trap)
             divisor = g * y + (P - g)
@@ -62,7 +64,7 @@ function build_eab_management()
             unprotected = max((P - protect + 0.0001) / (P + 0.0001), 0.0)
             phloem = max(P - unprotected * p.C * new - g, 0.0)
             large = protect > 0 ? max(Lg - g - Lg / (P + 0.0001) * p.C * new, protect) :
-                    Lg - g - (Lg - g + 0.0001) / (P + 0.01) * p.C * new
+                Lg - g - (Lg - g + 0.0001) / (P + 0.01) * p.C * new
             large = max(large, 0.0)
         else
             phloem = max(P - p.C * new, 0.0)
@@ -74,54 +76,98 @@ function build_eab_management()
             large = large - cut < 0 ? 0.0 : phloem   # as the source's code resets it
         end
         p2 = clamp(-0.194 * log((new + 0.001) / (phloem + 0.0001)) + 0.986, 0.0, 1.0)
-        return (; phloem, adults=0.0, larvae1=(1 - p2) * new,
-                larvae2_odd=odd ? p2 * new : c.larvae2_odd,
-                larvae2_even=odd ? c.larvae2_even : p2 * new, border=c.border,
-                phloem0=c.phloem0, treated=c.treated, large)
+        return (;
+            phloem, adults = 0.0, larvae1 = (1 - p2) * new,
+            larvae2_odd = odd ? p2 * new : c.larvae2_odd,
+            larvae2_even = odd ? c.larvae2_even : p2 * new, border = c.border,
+            phloem0 = c.phloem0, treated = c.treated, large,
+        )
     end
     base = build_emerald_ash_borer()
-    states = [base.states...,
-              StateVariable(:treated, false;
-                            description="the cell lies in the treated area"),
-              StateVariable(:large, 0.0; description="phloem in large trees (m²)")]
-    parameters = [filter(q -> q.name ∉ (:behaviour, :bias, :window, :min_source),
-                         base.parameters)...,
-                  Parameter(:behaviour, :avoidance; description=":standard or :avoidance"),
-                  Parameter(:window, 40;
-                            description="half-width of the dispersal window (cells)"),
-                  Parameter(:min_source, 0.9;
-                            description="adults a cell must hold to disperse them; smaller numbers are lost"),
-                  Parameter(:treatment, :none;
-                            description=":none, :ash_reduction, :girdling or :insecticide"),
-                  Parameter(:radius, 300.0;
-                            description="radius of the treated area around the origin (m)"),
-                  Parameter(:share, 0.5;
-                            description="share of phloem in large trees, which are treated"),
-                  Parameter(:large_min, 6.32;
-                            description="large-tree phloem (m²) below which a cell has none"),
-                  Parameter(:start, 0; description="year in which treatment starts"),
-                  Parameter(:girdle_area, 10.32;
-                            description="phloem of a girdled tree of 27.9 cm DBH (m²)"),
-                  Parameter(:girdle_a, 18.25;
-                            description="coefficient of the girdled-to-other density ratio"),
-                  Parameter(:girdle_shift, 1.0;
-                            description="added to the density in the girdled-to-other density ratio"),
-                  Parameter(:girdle_b, -0.533;
-                            description="exponent of the girdled-to-other density ratio"),
-                  Parameter(:girdle_min, 1.0;
-                            description="smallest girdled-to-other density ratio"),
-                  Parameter(:girdle_max, Inf;
-                            description="largest girdled-to-other density ratio"),
-                  Parameter(:attraction_decline, true;
-                            description="girdled trees attract less as larval density rises"),
-                  Parameter(:stress_bias, false;
-                            description="dispersal biased towards girdled and stressed cells"),
-                  Parameter(:stress_factor, 7.0;
-                            description="attraction of a girdled or fully stressed cell"),
-                  Parameter(:stress_threshold, 1 / 3;
-                            description="share of phloem lost at which a cell is fully stressed")]
-    return CAModel(rule; name=:eab_management, states, parameters,
-                   description="Mercader et al. (2011) management of emerald ash borer outliers")
+    states = [
+        base.states...,
+        StateVariable(
+            :treated, false;
+            description = "the cell lies in the treated area"
+        ),
+        StateVariable(:large, 0.0; description = "phloem in large trees (m²)"),
+    ]
+    parameters = [
+        filter(
+            q -> q.name ∉ (:behaviour, :bias, :window, :min_source),
+            base.parameters
+        )...,
+        Parameter(:behaviour, :avoidance; description = ":standard or :avoidance"),
+        Parameter(
+            :window, 40;
+            description = "half-width of the dispersal window (cells)"
+        ),
+        Parameter(
+            :min_source, 0.9;
+            description = "adults a cell must hold to disperse them; smaller numbers are lost"
+        ),
+        Parameter(
+            :treatment, :none;
+            description = ":none, :ash_reduction, :girdling or :insecticide"
+        ),
+        Parameter(
+            :radius, 300.0;
+            description = "radius of the treated area around the origin (m)"
+        ),
+        Parameter(
+            :share, 0.5;
+            description = "share of phloem in large trees, which are treated"
+        ),
+        Parameter(
+            :large_min, 6.32;
+            description = "large-tree phloem (m²) below which a cell has none"
+        ),
+        Parameter(:start, 0; description = "year in which treatment starts"),
+        Parameter(
+            :girdle_area, 10.32;
+            description = "phloem of a girdled tree of 27.9 cm DBH (m²)"
+        ),
+        Parameter(
+            :girdle_a, 18.25;
+            description = "coefficient of the girdled-to-other density ratio"
+        ),
+        Parameter(
+            :girdle_shift, 1.0;
+            description = "added to the density in the girdled-to-other density ratio"
+        ),
+        Parameter(
+            :girdle_b, -0.533;
+            description = "exponent of the girdled-to-other density ratio"
+        ),
+        Parameter(
+            :girdle_min, 1.0;
+            description = "smallest girdled-to-other density ratio"
+        ),
+        Parameter(
+            :girdle_max, Inf;
+            description = "largest girdled-to-other density ratio"
+        ),
+        Parameter(
+            :attraction_decline, true;
+            description = "girdled trees attract less as larval density rises"
+        ),
+        Parameter(
+            :stress_bias, false;
+            description = "dispersal biased towards girdled and stressed cells"
+        ),
+        Parameter(
+            :stress_factor, 7.0;
+            description = "attraction of a girdled or fully stressed cell"
+        ),
+        Parameter(
+            :stress_threshold, 1 / 3;
+            description = "share of phloem lost at which a cell is fully stressed"
+        ),
+    ]
+    return CAModel(
+        rule; name = :eab_management, states, parameters,
+        description = "Mercader et al. (2011) management of emerald ash borer outliers"
+    )
 end
 
 """
@@ -159,7 +205,7 @@ share on its large trees, which are removed.
 """
 function eab_manage!(u, p, t::Integer)
     attraction = p.stress_bias ? eab_attraction(u, p) : nothing
-    eab_disperse!(u, merge(p, (; bias=0.0)), t; attraction)
+    eab_disperse!(u, merge(p, (; bias = 0.0)), t; attraction)
     if p.treatment === :ash_reduction && t == p.start
         for I in eachindex(u.adults)
             u.treated[I] || continue
@@ -179,7 +225,7 @@ function eab_management_callback()
         eab_manage!(integ.u, integ.p, Int(integ.t))
         return nothing
     end
-    return DiscreteCallback((u, t, integ) -> true, affect!; save_positions=(false, false))
+    return DiscreteCallback((u, t, integ) -> true, affect!; save_positions = (false, false))
 end
 
 """
@@ -197,10 +243,12 @@ emerge and disperse in the first year, for `years` years, with the
 no border: dispersal is normalised within the landscape. The model is
 deterministic.
 """
-function problem_eab_management(; treatment::Symbol=:none, radius::Real=300,
-                                share::Real=0.5, start::Integer=0, stress_bias::Bool=false,
-                                n::Integer=100, phloem=200.0, founders::Real=100,
-                                years::Integer=15, seed::Integer=0, pmap=(;), kwargs...)
+function problem_eab_management(;
+        treatment::Symbol = :none, radius::Real = 300,
+        share::Real = 0.5, start::Integer = 0, stress_bias::Bool = false,
+        n::Integer = 100, phloem = 200.0, founders::Real = 100,
+        years::Integer = 15, seed::Integer = 0, pmap = (;), kwargs...
+    )
     treatment in EAB_TREATMENTS ||
         throw(ArgumentError("treatment must be one of $(EAB_TREATMENTS), got :$treatment"))
     0 <= share <= 1 || throw(ArgumentError("share must lie in [0, 1], got $share"))
@@ -209,8 +257,12 @@ function problem_eab_management(; treatment::Symbol=:none, radius::Real=300,
     P = phloem isa Real ? fill(Float64(phloem), n, n) : Float64.(phloem)
     size(P) == (n, n) || throw(ArgumentError("phloem must be $n × $n, got $(size(P))"))
     model = build_eab_management()
-    given = merge((; treatment, radius=Float64(radius), share=Float64(share), start,
-                   stress_bias), (; (Symbol(k) => v for (k, v) in pairs(pmap))...))
+    given = merge(
+        (;
+            treatment, radius = Float64(radius), share = Float64(share), start,
+            stress_bias,
+        ), (; (Symbol(k) => v for (k, v) in pairs(pmap))...)
+    )
     p = merge(defaults(model), given)
     p.behaviour in (:standard, :avoidance) ||
         throw(ArgumentError("behaviour must be :standard or :avoidance, got :$(p.behaviour)"))
@@ -219,12 +271,16 @@ function problem_eab_management(; treatment::Symbol=:none, radius::Real=300,
     larvae1[c, c] = founders
     large = [x > p.large_min ? x : 0.0 for x in p.share .* P]
     treated = [hypot(I[1] - c, I[2] - c) * p.cell <= p.radius for I in CartesianIndices(P)]
-    u0 = (; phloem=copy(P), adults=zeros(n, n), larvae1, larvae2_odd=zeros(n, n),
-          larvae2_even=zeros(n, n), border=fill(false, n, n), phloem0=copy(P), treated,
-          large)
+    u0 = (;
+        phloem = copy(P), adults = zeros(n, n), larvae1, larvae2_odd = zeros(n, n),
+        larvae2_even = zeros(n, n), border = fill(false, n, n), phloem0 = copy(P), treated,
+        large,
+    )
     eab_manage!(u0, p, 0)
-    return CAProblem(model, u0, years, given; space=Grid(n, n), seed,
-                     callback=eab_management_callback(), kwargs...)
+    return CAProblem(
+        model, u0, years, given; space = Grid(n, n), seed,
+        callback = eab_management_callback(), kwargs...
+    )
 end
 
 """
@@ -233,7 +289,7 @@ end
 The number of larvae (next years' beetles) in cells more than `radius` m from
 the origin, the source's measure of spread beyond the treated area.
 """
-function eab_beyond(u, radius::Real; cell::Real=50)
+function eab_beyond(u, radius::Real; cell::Real = 50)
     N = size(u.phloem, 1)
     c = N ÷ 2 + 1
     total = 0.0
@@ -244,4 +300,4 @@ function eab_beyond(u, radius::Real; cell::Real=50)
     return total
 end
 
-_register!(:eab_management; build=build_eab_management, problem=problem_eab_management)
+_register!(:eab_management; build = build_eab_management, problem = problem_eab_management)

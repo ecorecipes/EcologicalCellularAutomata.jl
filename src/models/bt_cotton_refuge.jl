@@ -19,13 +19,17 @@ for one species alone, `*_Sf_Ha` for *S. frugiperda* meeting *H. armigera* and
 `*_Ha_Sf` the reverse. `:figure1` gives the values of the source's Figure 1 and
 rule text (the default); `:table1` those of its Table 1, which contradict them.
 """
-function bt_cotton_survival(source::Symbol=:figure1)
+function bt_cotton_survival(source::Symbol = :figure1)
     source === :figure1 &&
-        return (sL_Sf=0.75, sL_Ha=0.80, sL_Sf_Ha=0.60, sL_Ha_Sf=0.49, sH_Sf=0.48,
-                sH_Ha=0.22, sH_Sf_Ha=0.18, sH_Ha_Sf=0.47)
+        return (
+        sL_Sf = 0.75, sL_Ha = 0.8, sL_Sf_Ha = 0.6, sL_Ha_Sf = 0.49, sH_Sf = 0.48,
+        sH_Ha = 0.22, sH_Sf_Ha = 0.18, sH_Ha_Sf = 0.47,
+    )
     source === :table1 &&
-        return (sL_Sf=0.63, sL_Ha=0.46, sL_Sf_Ha=0.58, sL_Ha_Sf=0.90, sH_Sf=0.31,
-                sH_Ha=0.38, sH_Sf_Ha=0.11, sH_Ha_Sf=0.16)
+        return (
+        sL_Sf = 0.63, sL_Ha = 0.46, sL_Sf_Ha = 0.58, sL_Ha_Sf = 0.9, sH_Sf = 0.31,
+        sH_Ha = 0.38, sH_Sf_Ha = 0.11, sH_Ha_Sf = 0.16,
+    )
     return throw(ArgumentError("source must be :figure1 or :table1, got :$source"))
 end
 
@@ -82,33 +86,59 @@ function build_bt_cotton_refuge()
         end
         return bernoulli(ctx, s, 4) ? cell : BT_EMPTY
     end
-    parameters = [Parameter(:mortality, 0.25;
-                            description="natural mortality and dispersal"),
-                  Parameter(:kill, 0.99; description="insecticide mortality"),
-                  Parameter(:spray, false;
-                            description="this generation is sprayed (set by the callback)"),
-                  Parameter(:resistant_Sf, false;
-                            description="S. frugiperda resists the insecticide"),
-                  Parameter(:resistant_Ha, false;
-                            description="H. armigera resists the insecticide"),
-                  Parameter(:escape, 1.0;
-                            description="probability a resistant larva escapes the spray"),
-                  Parameter(:threshold, 0.5;
-                            description="occupied share of neighbours for high density"),
-                  Parameter(:fecundity_Sf, 400.0;
-                            description="reproductive capacity of S. frugiperda"),
-                  Parameter(:fecundity_Ha, 725.06;
-                            description="reproductive capacity of H. armigera"),
-                  Parameter(:emergence, 0.86;
-                            description="adult emergence, scaling colonisation")]
+    parameters = [
+        Parameter(
+            :mortality, 0.25;
+            description = "natural mortality and dispersal"
+        ),
+        Parameter(:kill, 0.99; description = "insecticide mortality"),
+        Parameter(
+            :spray, false;
+            description = "this generation is sprayed (set by the callback)"
+        ),
+        Parameter(
+            :resistant_Sf, false;
+            description = "S. frugiperda resists the insecticide"
+        ),
+        Parameter(
+            :resistant_Ha, false;
+            description = "H. armigera resists the insecticide"
+        ),
+        Parameter(
+            :escape, 1.0;
+            description = "probability a resistant larva escapes the spray"
+        ),
+        Parameter(
+            :threshold, 0.5;
+            description = "occupied share of neighbours for high density"
+        ),
+        Parameter(
+            :fecundity_Sf, 400.0;
+            description = "reproductive capacity of S. frugiperda"
+        ),
+        Parameter(
+            :fecundity_Ha, 725.06;
+            description = "reproductive capacity of H. armigera"
+        ),
+        Parameter(
+            :emergence, 0.86;
+            description = "adult emergence, scaling colonisation"
+        ),
+    ]
     for (k, v) in pairs(bt_cotton_survival())
-        push!(parameters, Parameter(k, v; description="larval survival"))
+        push!(parameters, Parameter(k, v; description = "larval survival"))
     end
-    return CAModel(rule; name=:bt_cotton_refuge,
-                   states=[StateVariable(:plant, BT_EMPTY; domain=Int8(0):Int8(2),
-                                         description="0 empty, 1 S. frugiperda, 2 H. armigera")],
-                   parameters,
-                   description="Malaquias et al. (2021) S. frugiperda and H. armigera in a Bt cotton refuge")
+    return CAModel(
+        rule; name = :bt_cotton_refuge,
+        states = [
+            StateVariable(
+                :plant, BT_EMPTY; domain = Int8(0):Int8(2),
+                description = "0 empty, 1 S. frugiperda, 2 H. armigera"
+            ),
+        ],
+        parameters,
+        description = "Malaquias et al. (2021) S. frugiperda and H. armigera in a Bt cotton refuge"
+    )
 end
 
 """
@@ -119,15 +149,15 @@ parameter `spray`) if either species occupies at least `control_level` of all
 cells, as in [Malaquias2021](@cite), and stops spraying otherwise. With
 `insecticide = false` it never sprays.
 """
-function bt_cotton_spray_callback(; control_level::Real=0.2, insecticide::Bool=true)
+function bt_cotton_spray_callback(; control_level::Real = 0.2, insecticide::Bool = true)
     affect! = function (integ)
         u = integ.u
         spray = insecticide &&
-                max(count(==(BT_SF), u), count(==(BT_HA), u)) >= control_level * length(u)
+            max(count(==(BT_SF), u), count(==(BT_HA), u)) >= control_level * length(u)
         integ.p = merge(integ.p, (; spray))
         return nothing
     end
-    return DiscreteCallback((u, t, integ) -> true, affect!; save_positions=(false, false))
+    return DiscreteCallback((u, t, integ) -> true, affect!; save_positions = (false, false))
 end
 
 """
@@ -142,26 +172,36 @@ individuals of each species on distinct random cells (drawn from `seed`), for
 or `:both_resistant`. The spray callback is stored with the problem; `pmap`
 overrides any parameter, including the resistance of a scenario.
 """
-function problem_bt_cotton_refuge(; n::Integer=1000, scenario::Symbol=:no_insecticide,
-                                  initial::Integer=500, control_level::Real=0.2, tspan=80,
-                                  seed::Integer=0, pmap=(;), kwargs...)
-    scenarios = (:no_insecticide, :insecticide, :Sf_resistant, :Ha_resistant,
-                 :both_resistant)
+function problem_bt_cotton_refuge(;
+        n::Integer = 1000, scenario::Symbol = :no_insecticide,
+        initial::Integer = 500, control_level::Real = 0.2, tspan = 80,
+        seed::Integer = 0, pmap = (;), kwargs...
+    )
+    scenarios = (
+        :no_insecticide, :insecticide, :Sf_resistant, :Ha_resistant,
+        :both_resistant,
+    )
     scenario in scenarios ||
         throw(ArgumentError("scenario must be one of $scenarios, got :$scenario"))
     2initial <= n^2 ||
         throw(ArgumentError("$(2initial) individuals do not fit on $n × $n cells"))
-    resistance = (resistant_Sf=scenario in (:Sf_resistant, :both_resistant),
-                  resistant_Ha=scenario in (:Ha_resistant, :both_resistant))
+    resistance = (
+        resistant_Sf = scenario in (:Sf_resistant, :both_resistant),
+        resistant_Ha = scenario in (:Ha_resistant, :both_resistant),
+    )
     plant = fill(BT_EMPTY, n, n)
     cells = Random.randperm(Random.Xoshiro(seed), n^2)
     plant[cells[1:initial]] .= BT_SF
     plant[cells[(initial + 1):(2initial)]] .= BT_HA
-    callback = bt_cotton_spray_callback(; control_level,
-                                        insecticide=scenario !== :no_insecticide)
-    return CAProblem(build_bt_cotton_refuge(), (; plant), tspan,
-                     merge(resistance, (; (Symbol(k) => v for (k, v) in pairs(pmap))...));
-                     space=Torus(n, n), seed, callback, kwargs...)
+    callback = bt_cotton_spray_callback(;
+        control_level,
+        insecticide = scenario !== :no_insecticide
+    )
+    return CAProblem(
+        build_bt_cotton_refuge(), (; plant), tspan,
+        merge(resistance, (; (Symbol(k) => v for (k, v) in pairs(pmap))...));
+        space = Torus(n, n), seed, callback, kwargs...
+    )
 end
 
 """
@@ -172,8 +212,10 @@ The relative dominance of each species, its share of the occupied cells:
 """
 function bt_cotton_dominance(u)
     a, b = count(==(BT_SF), u), count(==(BT_HA), u)
-    return a + b == 0 ? (Sf=NaN, Ha=NaN) : (Sf=a / (a + b), Ha=b / (a + b))
+    return a + b == 0 ? (Sf = NaN, Ha = NaN) : (Sf = a / (a + b), Ha = b / (a + b))
 end
 
-_register!(:bt_cotton_refuge; build=build_bt_cotton_refuge,
-           problem=problem_bt_cotton_refuge)
+_register!(
+    :bt_cotton_refuge; build = build_bt_cotton_refuge,
+    problem = problem_bt_cotton_refuge
+)

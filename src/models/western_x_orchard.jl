@@ -45,8 +45,10 @@ function build_western_x_orchard()
         p = ctx.p
         s = c.state
         s == WXD_EMPTY &&
-            return (state=s, age=Int16(0), clock=Int16(0), cut=false, replanted=false,
-                    tested=false)
+            return (
+            state = s, age = Int16(0), clock = Int16(0), cut = false, replanted = false,
+            tested = false,
+        )
         clock = c.clock + Int16(1)
         if s == WXD_UNVISITED
             k = count(n -> n.state >= WXD_VISIBLE, nbrs)
@@ -56,39 +58,69 @@ function build_western_x_orchard()
         elseif s < WXD_HIGH && clock % 12 == 0 && bernoulli(ctx, p.progression, 2)
             s, clock = s + Int8(1), Int16(0)
         end
-        return (state=s, age=c.age + Int16(1), clock, cut=false, replanted=false,
-                tested=false)
+        return (
+            state = s, age = c.age + Int16(1), clock, cut = false, replanted = false,
+            tested = false,
+        )
     end
-    states = [StateVariable(:state, WXD_UNVISITED; domain=Int8(0):Int8(5),
-                            description="0 empty, 1 unvisited, 2 visited, 3 infected, 4 visible, 5 high"),
-              StateVariable(:age, Int16(0); description="age of the tree (months)"),
-              StateVariable(:clock, Int16(0); description="months in the present state"),
-              StateVariable(:cut, false; description="cut this month"),
-              StateVariable(:replanted, false; description="replanted this month"),
-              StateVariable(:tested, false; description="tested this month")]
-    parameters = [Parameter(:alpha, 0.015;
-                            description="baseline probability of inoculation (a year with rates = :annual)"),
-                  Parameter(:beta, 0.2;
-                            description="increase of that probability for each symptomatic neighbour"),
-                  Parameter(:rates, :annual;
-                            description=":annual (alpha + beta k a year) or :monthly"),
-                  Parameter(:progression, 0.5;
-                            description="probability of moving to the next state at each full year in a state"),
-                  Parameter(:strategy, :none;
-                            description="management: :none, :threshold_cut, :threshold_replant, :test_cut or :test_replant"),
-                  Parameter(:threshold, 0.01;
-                            description="share of trees symptomatic at which threshold strategies cut the symptomatic trees"),
-                  Parameter(:interval, 12;
-                            description="months between management decisions"),
-                  Parameter(:first_decision, 12; description="month of the first decision"),
-                  Parameter(:radius, 1;
-                            description="Moore radius around symptomatic trees within which trees are tested"),
-                  Parameter(:test_share, 0.1;
-                            description="share of the trees within the radius that are tested"),
-                  Parameter(:sensitivity, 0.85;
-                            description="probability a test detects a visited or infected tree")]
-    return CAModel(rule; name=:western_x_orchard, states, parameters,
-                   description="Ghorbani, Atallah & Gallardo (2026) Western X disease in a cherry orchard")
+    states = [
+        StateVariable(
+            :state, WXD_UNVISITED; domain = Int8(0):Int8(5),
+            description = "0 empty, 1 unvisited, 2 visited, 3 infected, 4 visible, 5 high"
+        ),
+        StateVariable(:age, Int16(0); description = "age of the tree (months)"),
+        StateVariable(:clock, Int16(0); description = "months in the present state"),
+        StateVariable(:cut, false; description = "cut this month"),
+        StateVariable(:replanted, false; description = "replanted this month"),
+        StateVariable(:tested, false; description = "tested this month"),
+    ]
+    parameters = [
+        Parameter(
+            :alpha, 0.015;
+            description = "baseline probability of inoculation (a year with rates = :annual)"
+        ),
+        Parameter(
+            :beta, 0.2;
+            description = "increase of that probability for each symptomatic neighbour"
+        ),
+        Parameter(
+            :rates, :annual;
+            description = ":annual (alpha + beta k a year) or :monthly"
+        ),
+        Parameter(
+            :progression, 0.5;
+            description = "probability of moving to the next state at each full year in a state"
+        ),
+        Parameter(
+            :strategy, :none;
+            description = "management: :none, :threshold_cut, :threshold_replant, :test_cut or :test_replant"
+        ),
+        Parameter(
+            :threshold, 0.01;
+            description = "share of trees symptomatic at which threshold strategies cut the symptomatic trees"
+        ),
+        Parameter(
+            :interval, 12;
+            description = "months between management decisions"
+        ),
+        Parameter(:first_decision, 12; description = "month of the first decision"),
+        Parameter(
+            :radius, 1;
+            description = "Moore radius around symptomatic trees within which trees are tested"
+        ),
+        Parameter(
+            :test_share, 0.1;
+            description = "share of the trees within the radius that are tested"
+        ),
+        Parameter(
+            :sensitivity, 0.85;
+            description = "probability a test detects a visited or infected tree"
+        ),
+    ]
+    return CAModel(
+        rule; name = :western_x_orchard, states, parameters,
+        description = "Ghorbani, Atallah & Gallardo (2026) Western X disease in a cherry orchard"
+    )
 end
 
 """
@@ -157,7 +189,7 @@ function western_x_callback()
         western_x_manage!(integ.u, integ.p, month, rng)
         return nothing
     end
-    return DiscreteCallback((u, t, integ) -> true, affect!; save_positions=(false, false))
+    return DiscreteCallback((u, t, integ) -> true, affect!; save_positions = (false, false))
 end
 
 """
@@ -175,19 +207,23 @@ beyond the orchard. Management decides every other year, as in the source:
 from month 24 for threshold strategies and from month 48 for testing
 strategies, unless `pmap` says otherwise.
 """
-function problem_western_x_orchard(; strategy::Symbol=:none, rows::Integer=20,
-                                   cols::Integer=30, initial=(0.02, 0.08),
-                                   disease::Bool=true, years::Integer=25,
-                                   seed::Integer=0, pmap=(;), kwargs...)
+function problem_western_x_orchard(;
+        strategy::Symbol = :none, rows::Integer = 20,
+        cols::Integer = 30, initial = (0.02, 0.08),
+        disease::Bool = true, years::Integer = 25,
+        seed::Integer = 0, pmap = (;), kwargs...
+    )
     strategy in WXD_STRATEGIES ||
         throw(ArgumentError("strategy must be one of $WXD_STRATEGIES, got :$strategy"))
     lo, hi = initial isa Real ? (initial, initial) : initial
     0 <= lo <= hi <= 1 || throw(ArgumentError("initial must lie in [0, 1], got $initial"))
     testing = strategy in (:test_cut, :test_replant)
-    schedule = (; interval=24, first_decision=testing ? 48 : 24)
-    given = merge((; strategy), schedule,
-                  disease ? (;) : (; alpha=0.0, beta=0.0),
-                  (; (Symbol(k) => v for (k, v) in pairs(pmap))...))
+    schedule = (; interval = 24, first_decision = testing ? 48 : 24)
+    given = merge(
+        (; strategy), schedule,
+        disease ? (;) : (; alpha = 0.0, beta = 0.0),
+        (; (Symbol(k) => v for (k, v) in pairs(pmap))...)
+    )
     model = build_western_x_orchard()
     p = merge(defaults(model), given)
     p.rates in (:annual, :monthly) ||
@@ -197,16 +233,18 @@ function problem_western_x_orchard(; strategy::Symbol=:none, rows::Integer=20,
     state = fill(WXD_UNVISITED, rows, cols)
     n = round(Int, share * rows * cols)
     state[Random.randperm(rng, rows * cols)[1:n]] .= WXD_VISITED
-    return CAProblem(model, (; state), 12years, given; space=Grid(rows, cols), seed,
-                     callback=western_x_callback(), kwargs...)
+    return CAProblem(
+        model, (; state), 12years, given; space = Grid(rows, cols), seed,
+        callback = western_x_callback(), kwargs...
+    )
 end
 
 # The source's yield (lb a month) and cost ($ a month) of a healthy tree of `age` months.
 _wxd_yield(age) = age < 24 ? 0.0 : age < 36 ? 0.9 : age < 48 ? 1.8 : age < 60 ? 2.2 : 2.7
 function _wxd_cost(age)
     return age < 12 ? 2.0 :
-           age < 24 ? 0.6 : age < 36 ? 1.9 : age < 48 ? 2.9 :
-                                             age < 60 ? 3.4 : 3.9
+        age < 24 ? 0.6 : age < 36 ? 1.9 : age < 48 ? 2.9 :
+        age < 60 ? 3.4 : 3.9
 end
 const WXD_LOSS = (0.0, 0.1, 0.25, 0.5, 0.75)
 
@@ -227,10 +265,12 @@ tree cut costs `cut_cost`, each replanted `plant_cost` more, each tested
 `yield` (lb) and net revenue (`net`, undiscounted), and the net present value
 `npv`.
 """
-function western_x_economics(sol; price::Real=2.35, discount::Real=0.05,
-                             no_harvest::Real=0.25, cut_cost::Real=33,
-                             plant_cost::Real=14.3, test_cost::Real=300,
-                             scale_costs::Bool=false)
+function western_x_economics(
+        sol; price::Real = 2.35, discount::Real = 0.05,
+        no_harvest::Real = 0.25, cut_cost::Real = 33,
+        plant_cost::Real = 14.3, test_cost::Real = 300,
+        scale_costs::Bool = false
+    )
     all(diff(sol.t) .== 1) || throw(ArgumentError("the run must be saved every month"))
     months = length(sol.u) - 1
     δ = (1 + discount)^(-1 / 12)
@@ -250,7 +290,7 @@ function western_x_economics(sol; price::Real=2.35, discount::Real=0.05,
         end
         y = harvest ? y : 0.0
         mgmt = cut_cost * count(u.cut) + plant_cost * count(u.replanted) +
-               test_cost * count(u.tested)
+            test_cost * count(u.tested)
         v = price * y - c - mgmt
         year = cld(k, 12)
         yield[year] += y
@@ -260,5 +300,7 @@ function western_x_economics(sol; price::Real=2.35, discount::Real=0.05,
     return (; yield, net, npv)
 end
 
-_register!(:western_x_orchard; build=build_western_x_orchard,
-           problem=problem_western_x_orchard)
+_register!(
+    :western_x_orchard; build = build_western_x_orchard,
+    problem = problem_western_x_orchard
+)

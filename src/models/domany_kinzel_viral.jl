@@ -24,7 +24,7 @@ next generation receives the `n = r₁ + r₂` offspring of cells `i` and `i + 1
 `p = 0` and every cell at `R` this is directed bond percolation, and with only
 classes 0 and 1 the Domany–Kinzel automaton.
 """
-function build_domany_kinzel_viral(; R::Integer=6)
+function build_domany_kinzel_viral(; R::Integer = 6)
     1 <= R <= typemax(Int8) - 1 || throw(ArgumentError("R must lie in 1:126, got $R"))
     Rmax = Int8(R)
     rule = LocalRule(Offsets([CartesianIndex(1)])) do r1, nbrs, ctx
@@ -38,16 +38,30 @@ function build_domany_kinzel_viral(; R::Integer=6)
         u < p.p && return r - Int8(1)
         return r < Rmax && u < p.p + p.q ? r + Int8(1) : r
     end
-    return CAModel(rule; name=:domany_kinzel_viral,
-                   states=[StateVariable(:r, Rmax; domain=Int8(0):Rmax,
-                                         description="replicative ability (0: empty)")],
-                   parameters=[Parameter(:π, 0.1;
-                                         description="host resistance: probability that one virion fails to infect"),
-                               Parameter(:p, 0.2;
-                                         description="probability of a deleterious mutation"),
-                               Parameter(:q, 0.01;
-                                         description="probability of a beneficial mutation")],
-                   description="Capitán et al. (2011) multicomponent Domany-Kinzel automaton, R = $R")
+    return CAModel(
+        rule; name = :domany_kinzel_viral,
+        states = [
+            StateVariable(
+                :r, Rmax; domain = Int8(0):Rmax,
+                description = "replicative ability (0: empty)"
+            ),
+        ],
+        parameters = [
+            Parameter(
+                :π, 0.1;
+                description = "host resistance: probability that one virion fails to infect"
+            ),
+            Parameter(
+                :p, 0.2;
+                description = "probability of a deleterious mutation"
+            ),
+            Parameter(
+                :q, 0.01;
+                description = "probability of a beneficial mutation"
+            ),
+        ],
+        description = "Capitán et al. (2011) multicomponent Domany-Kinzel automaton, R = $R"
+    )
 end
 
 """
@@ -58,11 +72,15 @@ The setup of [Capitan2011](@cite): a ring of `L` cells, every one infected by a
 virion of the greatest ability `R`. Solver keywords (`saveat`, `callback`, ...)
 are stored with the problem.
 """
-function problem_domany_kinzel_viral(; L::Integer=10_000, R::Integer=6, tspan=1000,
-                                     seed::Integer=0, pmap=(;), kwargs...)
+function problem_domany_kinzel_viral(;
+        L::Integer = 10_000, R::Integer = 6, tspan = 1000,
+        seed::Integer = 0, pmap = (;), kwargs...
+    )
     L >= 2 || throw(ArgumentError("the ring needs at least 2 cells, got $L"))
-    return CAProblem(build_domany_kinzel_viral(; R), (;), tspan, pmap; space=Torus(L), seed,
-                     kwargs...)
+    return CAProblem(
+        build_domany_kinzel_viral(; R), (;), tspan, pmap; space = Torus(L), seed,
+        kwargs...
+    )
 end
 
 """
@@ -103,15 +121,19 @@ The probability that a cell of the next generation holds ability `r` when its
 parents hold `r1` and `r2`: equations 2 and 3 of [Capitan2011](@cite), from
 which the automaton draws.
 """
-function viral_transition(r::Integer, r1::Integer, r2::Integer; π::Real, p::Real, q::Real,
-                          R::Integer)
+function viral_transition(
+        r::Integer, r1::Integer, r2::Integer; π::Real, p::Real, q::Real,
+        R::Integer
+    )
     n = r1 + r2
     n == 0 && return Float64(r == 0)
     mutate(ri) = r == ri - 1 ? p :
-                 r == ri ? (ri < R ? 1 - p - q : 1 - p) :
-                 (r == ri + 1 && ri < R ? q : 0.0)
+        r == ri ? (ri < R ? 1 - p - q : 1 - p) :
+        (r == ri + 1 && ri < R ? q : 0.0)
     return π^n * (r == 0) + (1 - π^n) * (r1 * mutate(r1) + r2 * mutate(r2)) / n
 end
 
-_register!(:domany_kinzel_viral; build=build_domany_kinzel_viral,
-           problem=problem_domany_kinzel_viral)
+_register!(
+    :domany_kinzel_viral; build = build_domany_kinzel_viral,
+    problem = problem_domany_kinzel_viral
+)

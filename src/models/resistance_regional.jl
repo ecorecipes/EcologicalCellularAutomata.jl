@@ -30,7 +30,7 @@ once:
 Neighbours are the von Neumann or Moore neighbours (`neighbourhood`); the
 lattice has hard edges.
 """
-function build_resistance_regional(; neighbourhood::Symbol=:von_neumann)
+function build_resistance_regional(; neighbourhood::Symbol = :von_neumann)
     neighbourhood in (:von_neumann, :moore) ||
         throw(ArgumentError("neighbourhood must be :von_neumann or :moore, got :$neighbourhood"))
     nb = neighbourhood === :von_neumann ? VonNeumann(1) : Moore(1)
@@ -50,31 +50,49 @@ function build_resistance_regional(; neighbourhood::Symbol=:von_neumann)
         q = total > 0 ? alleles / total : q
         p.psi_period > 0 && c.rotated && iszero(mod(ctx.t + 1, p.psi_period)) &&
             (total = 0.0)
-        return (; c..., N=total, q)
+        return (; c..., N = total, q)
     end
-    states = [StateVariable(:N, 0.0; description="pests in the field"),
-              StateVariable(:q, 0.0; description="frequency of the resistance allele"),
-              StateVariable(:sprayed, false;
-                            description="a treated field (true) or a refuge (false)"),
-              StateVariable(:rotated, false; description="a field in crop rotation"),
-              StateVariable(:K, 0.0; description="carrying capacity of the field"),
-              StateVariable(:neighbours, Int8(0);
-                            description="neighbours of the field in the lattice")]
-    parameters = [Parameter(:r, 1.5; description="intrinsic growth rate of the logistic"),
-                  Parameter(:Ks, 2e7;
-                            description="carrying capacity of treated fields, k N0"),
-                  Parameter(:delta, 0.45;
-                            description="economic threshold, the share of Ks above which fields are sprayed"),
-                  Parameter(:rho, 0.75; description="share of susceptibles a spray kills"),
-                  Parameter(:s, 5e-4; description="cost of resistance (proportion killed)"),
-                  Parameter(:h, 0.05; description="dominance of resistance"),
-                  Parameter(:M, 0.05; description="share of a field's pests that migrate"),
-                  Parameter(:migration, :total;
-                            description=":total (M leaves, split among neighbours) or :per_neighbour (M to each)"),
-                  Parameter(:psi_period, 2;
-                            description="rotated fields are emptied every psi_period generations (0 for never)")]
-    return CAModel(rule; name=:resistance_regional, states, parameters,
-                   description="Peck & Ellner (1997) evolution of pesticide resistance across a region")
+    states = [
+        StateVariable(:N, 0.0; description = "pests in the field"),
+        StateVariable(:q, 0.0; description = "frequency of the resistance allele"),
+        StateVariable(
+            :sprayed, false;
+            description = "a treated field (true) or a refuge (false)"
+        ),
+        StateVariable(:rotated, false; description = "a field in crop rotation"),
+        StateVariable(:K, 0.0; description = "carrying capacity of the field"),
+        StateVariable(
+            :neighbours, Int8(0);
+            description = "neighbours of the field in the lattice"
+        ),
+    ]
+    parameters = [
+        Parameter(:r, 1.5; description = "intrinsic growth rate of the logistic"),
+        Parameter(
+            :Ks, 2.0e7;
+            description = "carrying capacity of treated fields, k N0"
+        ),
+        Parameter(
+            :delta, 0.45;
+            description = "economic threshold, the share of Ks above which fields are sprayed"
+        ),
+        Parameter(:rho, 0.75; description = "share of susceptibles a spray kills"),
+        Parameter(:s, 5.0e-4; description = "cost of resistance (proportion killed)"),
+        Parameter(:h, 0.05; description = "dominance of resistance"),
+        Parameter(:M, 0.05; description = "share of a field's pests that migrate"),
+        Parameter(
+            :migration, :total;
+            description = ":total (M leaves, split among neighbours) or :per_neighbour (M to each)"
+        ),
+        Parameter(
+            :psi_period, 2;
+            description = "rotated fields are emptied every psi_period generations (0 for never)"
+        ),
+    ]
+    return CAModel(
+        rule; name = :resistance_regional, states, parameters,
+        description = "Peck & Ellner (1997) evolution of pesticide resistance across a region"
+    )
 end
 
 # Growth, cost of resistance and spraying in one field: returns its population and allele frequency.
@@ -115,18 +133,20 @@ refuges; each field starting with `⌊N0 + σ⌋` pests, `σ` uniform on
 `rho`, `s`, `h`, `M`, `migration`, `psi_period`) default to the values of the
 source's figures and are set through `pmap`.
 """
-function problem_resistance_regional(; n::Integer=50, N0::Real=1e7, k::Real=2,
-                                     kappa::Real=0.5,
-                                     q0::Real=0.005, lambda::Real=0.55, psi::Real=0,
-                                     neighbourhood::Symbol=:von_neumann,
-                                     generations::Integer=250, seed::Integer=0, pmap=(;),
-                                     kwargs...)
+function problem_resistance_regional(;
+        n::Integer = 50, N0::Real = 1.0e7, k::Real = 2,
+        kappa::Real = 0.5,
+        q0::Real = 0.005, lambda::Real = 0.55, psi::Real = 0,
+        neighbourhood::Symbol = :von_neumann,
+        generations::Integer = 250, seed::Integer = 0, pmap = (;),
+        kwargs...
+    )
     n >= 1 || throw(ArgumentError("n must be positive, got $n"))
     0 <= lambda <= 1 || throw(ArgumentError("lambda must lie in [0, 1], got $lambda"))
     0 <= psi <= 1 || throw(ArgumentError("psi must lie in [0, 1], got $psi"))
     0 <= q0 <= 1 || throw(ArgumentError("q0 must lie in [0, 1], got $q0"))
     model = build_resistance_regional(; neighbourhood)
-    given = merge((; Ks=Float64(k * N0)), (; (Symbol(a) => v for (a, v) in pairs(pmap))...))
+    given = merge((; Ks = Float64(k * N0)), (; (Symbol(a) => v for (a, v) in pairs(pmap))...))
     p = merge(defaults(model), given)
     p.migration in (:total, :per_neighbour) ||
         throw(ArgumentError("migration must be :total or :per_neighbour, got $(repr(p.migration))"))
@@ -137,15 +157,21 @@ function problem_resistance_regional(; n::Integer=50, N0::Real=1e7, k::Real=2,
     rotated = falses(n, n)
     rotated[Random.randperm(rng, cells)[1:round(Int, psi * cells)]] .= true
     K = [s ? p.Ks : kappa * p.Ks for s in sprayed]
-    N = [max(floor(N0 + 1e6 * (2rand(rng) - 1)), 0.0) for _ in 1:n, _ in 1:n]
+    N = [max(floor(N0 + 1.0e6 * (2rand(rng) - 1)), 0.0) for _ in 1:n, _ in 1:n]
     moore = neighbourhood === :moore
-    neighbours = [Int8(count(((a, b),) -> (a, b) != (0, 0) && 1 <= i + a <= n &&
-                                          1 <= j + b <= n &&
-                                          (moore || abs(a) + abs(b) == 1),
-                             Iterators.product(-1:1, -1:1)))
-                  for i in 1:n, j in 1:n]
-    u0 = (; N, q=fill(Float64(q0), n, n), sprayed, rotated, K, neighbours)
-    return CAProblem(model, u0, generations, given; space=Grid(n, n), seed, kwargs...)
+    neighbours = [
+        Int8(
+            count(
+                ((a, b),) -> (a, b) != (0, 0) && 1 <= i + a <= n &&
+                    1 <= j + b <= n &&
+                    (moore || abs(a) + abs(b) == 1),
+                Iterators.product(-1:1, -1:1)
+            )
+        )
+            for i in 1:n, j in 1:n
+    ]
+    u0 = (; N, q = fill(Float64(q0), n, n), sprayed, rotated, K, neighbours)
+    return CAProblem(model, u0, generations, given; space = Grid(n, n), seed, kwargs...)
 end
 
 """
@@ -169,7 +195,7 @@ function resistance_summary(u)
         W += 1
     end
     I = !allequal(q) && W > 0 ? (length(q) / W) * num / sum(abs2, q .- m) : NaN
-    return (; mean=m, variance=v, morans_i=I)
+    return (; mean = m, variance = v, morans_i = I)
 end
 
 """
@@ -186,5 +212,7 @@ function resistance_time(sol)
     return nothing
 end
 
-_register!(:resistance_regional; build=build_resistance_regional,
-           problem=problem_resistance_regional)
+_register!(
+    :resistance_regional; build = build_resistance_regional,
+    problem = problem_resistance_regional
+)

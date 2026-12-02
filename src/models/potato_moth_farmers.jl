@@ -14,7 +14,7 @@ const PTM_MAX_FARMERS = 64
 # Sharpe–DeMichele survival of a stage at `T` kelvin, with coefficients (a, b, c, d, e, f).
 function _ptm_stage_survival(T, (a, b, c, d, e, f), R)
     return a * T / 298.16 * exp(b * (1 / 298.16 - 1 / T)) /
-           (1 + exp(c / R * (1 / d - 1 / T)) + exp(e / R * (1 / f - 1 / T)))
+        (1 + exp(c / R * (1 / d - 1 / T)) + exp(e / R * (1 / f - 1 / T)))
 end
 
 """
@@ -28,7 +28,7 @@ larvae and pupae, with the coefficients of [Rebaudo2011](@cite) (`egg`,
 function potato_moth_survival(T, p)
     K = T + 273.15
     return _ptm_stage_survival(K, p.egg, p.R) * _ptm_stage_survival(K, p.larva, p.R) *
-           _ptm_stage_survival(K, p.pupa, p.R)
+        _ptm_stage_survival(K, p.pupa, p.R)
 end
 
 # Immatures after a generation's mortality, as the source's code subtracts them.
@@ -75,8 +75,12 @@ With `neighbourhood = false`, moths do not leave their cells (2 and 3 are
 skipped).
 """
 function build_potato_moth_farmers()
-    nbhd = Offsets([CartesianIndex(-1, 0), CartesianIndex(1, 0), CartesianIndex(0, -1),
-                    CartesianIndex(0, 1)])
+    nbhd = Offsets(
+        [
+            CartesianIndex(-1, 0), CartesianIndex(1, 0), CartesianIndex(0, -1),
+            CartesianIndex(0, 1),
+        ]
+    )
     rule = LocalRule(nbhd) do c, nbrs, ctx
         p = ctx.p
         i, j = Tuple(ctx.index)
@@ -86,10 +90,16 @@ function build_potato_moth_farmers()
         G = _ptm_gravid(survivors, p)
         source = c.source
         if p.neighbourhood
-            gs = ntuple(k -> inside[k] ?
-                             _ptm_gravid(_ptm_survivors(nbrs[k].immature,
-                                                        nbrs[k].temperature_now, p), p) :
-                             0.0, Val(4))
+            gs = ntuple(
+                k -> inside[k] ?
+                    _ptm_gravid(
+                        _ptm_survivors(
+                            nbrs[k].immature,
+                            nbrs[k].temperature_now, p
+                        ), p
+                    ) :
+                    0.0, Val(4)
+            )
             if survivors == 0
                 m = count(>(0), gs)
                 if m > 0
@@ -110,63 +120,115 @@ function build_potato_moth_farmers()
         G = min(G, K)
         immature = K * G / (G + (K - G) * exp(-p.growth))
         z = sqrt(-2 * log(1 - uniform(ctx, 2))) * cospi(2 * uniform(ctx, 3))
-        return (immature, source, temperature_now=c.temperature + p.temperature_sd * z,
-                temperature=c.temperature, population=c.population, farmers=c.farmers,
-                carriers=c.carriers)
+        return (
+            immature, source, temperature_now = c.temperature + p.temperature_sd * z,
+            temperature = c.temperature, population = c.population, farmers = c.farmers,
+            carriers = c.carriers,
+        )
     end
-    states = [StateVariable(:immature, 0.0; description="immature moths in the cell"),
-              StateVariable(:source, PTM_NONE; domain=Int8(0):Int8(3),
-                            description="origin of the cell's moths: 0 none, 1 flight, 2 red team, 3 blue team"),
-              StateVariable(:temperature_now, 0.0;
-                            description="temperature the coming generation meets (°C)"),
-              StateVariable(:temperature, 0.0; description="mean temperature (°C)"),
-              StateVariable(:population, Int16(0);
-                            description="population of the village in the cell, 0 if none"),
-              StateVariable(:farmers, UInt64(0);
-                            description="the farmers standing in the cell, as bits"),
-              StateVariable(:carriers, UInt64(0);
-                            description="the farmers in the cell carrying moths, as bits")]
-    parameters = [Parameter(:mort_dispersal, 0.06;
-                            description="crude mortality rate from dispersal"),
-                  Parameter(:mort_predation, 0.145;
-                            description="crude mortality rate from predation"),
-                  Parameter(:mort_time, 2.0;
-                            description="time over which crude mortality acts"),
-                  Parameter(:egg, (0.822, -758.5, -212100.0, 281.9, 405200.0, 303.8);
-                            description="Sharpe–DeMichele coefficients of egg survival"),
-                  Parameter(:larva, (0.758, -180.2, -475700.0, 282.7, 1298000.0, 301.5);
-                            description="Sharpe–DeMichele coefficients of larval survival"),
-                  Parameter(:pupa, (0.9, -73.72, -1263000.0, 286.5, 1095000.0, 306.3);
-                            description="Sharpe–DeMichele coefficients of pupal survival"),
-                  Parameter(:R, 1.987; description="gas constant (cal/(mol K))"),
-                  Parameter(:temperature_sd, 0.1;
-                            description="standard deviation of a generation's temperature (°C)"),
-                  Parameter(:control, 0.1;
-                            description="share of gravid females farmers kill each generation"),
-                  Parameter(:neighbourhood, true;
-                            description="whether moths fly to neighbouring cells"),
-                  Parameter(:diffusion, 0.3;
-                            description="share of gravid females leaving a cell each generation"),
-                  Parameter(:capacity, 1000.0; description="most gravid females in a cell"),
-                  Parameter(:growth, 5.0;
-                            description="logistic growth rate per generation"),
-                  Parameter(:size, (80, 80); description="size of the lattice"),
-                  Parameter(:farmers, 10; description="number of farmers"),
-                  Parameter(:moves, 6; description="journeys of each farmer a generation"),
-                  Parameter(:p_nearest, 0.8;
-                            description="probability a farmer's journey follows the source's choice rule rather than a random village"),
-                  Parameter(:population_scale, 3000.0;
-                            description="population dividing village populations in the choice rule"),
-                  Parameter(:inoculum, 90.0;
-                            description="immatures a carrying farmer leaves in an uninfested cell"),
-                  Parameter(:knowledge, ();
-                            description="each farmer's pest control knowledge (0-100)"),
-                  Parameter(:infection, :threshold;
-                            description=":threshold (knowledge below threshold) or :probability (1 - knowledge/100)"),
-                  Parameter(:threshold, 100.0;
-                            description="knowledge below which a farmer buys infested potatoes")]
-    return CAModel(rule; name=:potato_moth_farmers, states, parameters,
-                   description="Rebaudo et al. (2011) potato tuber moth spread by flight and by farmers")
+    states = [
+        StateVariable(:immature, 0.0; description = "immature moths in the cell"),
+        StateVariable(
+            :source, PTM_NONE; domain = Int8(0):Int8(3),
+            description = "origin of the cell's moths: 0 none, 1 flight, 2 red team, 3 blue team"
+        ),
+        StateVariable(
+            :temperature_now, 0.0;
+            description = "temperature the coming generation meets (°C)"
+        ),
+        StateVariable(:temperature, 0.0; description = "mean temperature (°C)"),
+        StateVariable(
+            :population, Int16(0);
+            description = "population of the village in the cell, 0 if none"
+        ),
+        StateVariable(
+            :farmers, UInt64(0);
+            description = "the farmers standing in the cell, as bits"
+        ),
+        StateVariable(
+            :carriers, UInt64(0);
+            description = "the farmers in the cell carrying moths, as bits"
+        ),
+    ]
+    parameters = [
+        Parameter(
+            :mort_dispersal, 0.06;
+            description = "crude mortality rate from dispersal"
+        ),
+        Parameter(
+            :mort_predation, 0.145;
+            description = "crude mortality rate from predation"
+        ),
+        Parameter(
+            :mort_time, 2.0;
+            description = "time over which crude mortality acts"
+        ),
+        Parameter(
+            :egg, (0.822, -758.5, -212100.0, 281.9, 405200.0, 303.8);
+            description = "Sharpe–DeMichele coefficients of egg survival"
+        ),
+        Parameter(
+            :larva, (0.758, -180.2, -475700.0, 282.7, 1298000.0, 301.5);
+            description = "Sharpe–DeMichele coefficients of larval survival"
+        ),
+        Parameter(
+            :pupa, (0.9, -73.72, -1263000.0, 286.5, 1095000.0, 306.3);
+            description = "Sharpe–DeMichele coefficients of pupal survival"
+        ),
+        Parameter(:R, 1.987; description = "gas constant (cal/(mol K))"),
+        Parameter(
+            :temperature_sd, 0.1;
+            description = "standard deviation of a generation's temperature (°C)"
+        ),
+        Parameter(
+            :control, 0.1;
+            description = "share of gravid females farmers kill each generation"
+        ),
+        Parameter(
+            :neighbourhood, true;
+            description = "whether moths fly to neighbouring cells"
+        ),
+        Parameter(
+            :diffusion, 0.3;
+            description = "share of gravid females leaving a cell each generation"
+        ),
+        Parameter(:capacity, 1000.0; description = "most gravid females in a cell"),
+        Parameter(
+            :growth, 5.0;
+            description = "logistic growth rate per generation"
+        ),
+        Parameter(:size, (80, 80); description = "size of the lattice"),
+        Parameter(:farmers, 10; description = "number of farmers"),
+        Parameter(:moves, 6; description = "journeys of each farmer a generation"),
+        Parameter(
+            :p_nearest, 0.8;
+            description = "probability a farmer's journey follows the source's choice rule rather than a random village"
+        ),
+        Parameter(
+            :population_scale, 3000.0;
+            description = "population dividing village populations in the choice rule"
+        ),
+        Parameter(
+            :inoculum, 90.0;
+            description = "immatures a carrying farmer leaves in an uninfested cell"
+        ),
+        Parameter(
+            :knowledge, ();
+            description = "each farmer's pest control knowledge (0-100)"
+        ),
+        Parameter(
+            :infection, :threshold;
+            description = ":threshold (knowledge below threshold) or :probability (1 - knowledge/100)"
+        ),
+        Parameter(
+            :threshold, 100.0;
+            description = "knowledge below which a farmer buys infested potatoes"
+        ),
+    ]
+    return CAModel(
+        rule; name = :potato_moth_farmers, states, parameters,
+        description = "Rebaudo et al. (2011) potato tuber moth spread by flight and by farmers"
+    )
 end
 
 # The team of farmer `f` of `n`: the first half red, the second blue.
@@ -237,8 +299,10 @@ function potato_moth_farmers_step!(u, p, rng)
             options = filter(!=(I), villages)
             if rand(rng, 0:99) < 100 * p.p_nearest
                 w = u.population[I] / p.population_scale * u.immature[I] / p.capacity
-                score(J) = w * (u.population[J] / p.population_scale *
-                                hypot((Tuple(J) .- Tuple(I))...))
+                score(J) = w * (
+                    u.population[J] / p.population_scale *
+                        hypot((Tuple(J) .- Tuple(I))...)
+                )
                 best = minimum(score, options)
                 pos[f] = rand(rng, filter(J -> score(J) == best, options))
             else
@@ -269,7 +333,7 @@ function potato_moth_farmers_callback()
         potato_moth_farmers_step!(integ.u, integ.p, rng)
         return nothing
     end
-    return DiscreteCallback((u, t, integ) -> true, affect!; save_positions=(false, false))
+    return DiscreteCallback((u, t, integ) -> true, affect!; save_positions = (false, false))
 end
 
 """
@@ -317,10 +381,12 @@ farmer does) or `:probability` (with probability `1 - knowledge/100`). The
 temperature the first generation meets is drawn from `seed`. Nothing lies
 beyond the valley.
 """
-function problem_potato_moth_farmers(; farmers::Integer=10, moves::Integer=6,
-                                     knowledge=:uniform, infection::Symbol=:threshold,
-                                     generations::Integer=100, seed::Integer=0, pmap=(;),
-                                     kwargs...)
+function problem_potato_moth_farmers(;
+        farmers::Integer = 10, moves::Integer = 6,
+        knowledge = :uniform, infection::Symbol = :threshold,
+        generations::Integer = 100, seed::Integer = 0, pmap = (;),
+        kwargs...
+    )
     (0 <= farmers <= PTM_MAX_FARMERS && iseven(farmers)) ||
         throw(ArgumentError("farmers must be an even number from 0 to $PTM_MAX_FARMERS, got $farmers"))
     moves >= 0 || throw(ArgumentError("moves must not be negative, got $moves"))
@@ -329,7 +395,7 @@ function problem_potato_moth_farmers(; farmers::Integer=10, moves::Integer=6,
     rng = Random.Xoshiro(hash((seed, 0, :potato_moth)))
     κ = if knowledge === :uniform
         Tuple(Float64.(rand(rng, 0:99, farmers)))
-    elseif knowledge isa Tuple{Real,Real}
+    elseif knowledge isa Tuple{Real, Real}
         μ, σ = knowledge
         Tuple(clamp.(μ .+ σ .* randn(rng, farmers), 0.0, 100.0))
     elseif knowledge isa AbstractVector{<:Real} && length(knowledge) == farmers
@@ -340,8 +406,10 @@ function problem_potato_moth_farmers(; farmers::Integer=10, moves::Integer=6,
     land = potato_moth_landscape()
     dims = size(land.temperature)
     model = build_potato_moth_farmers()
-    given = merge((; farmers, moves, knowledge=κ, infection, size=dims),
-                  (; (Symbol(k) => v for (k, v) in pairs(pmap))...))
+    given = merge(
+        (; farmers, moves, knowledge = κ, infection, size = dims),
+        (; (Symbol(k) => v for (k, v) in pairs(pmap))...)
+    )
     p = merge(defaults(model), given)
     temperature = Float64.(land.temperature)
     immature = zeros(dims)
@@ -353,10 +421,14 @@ function problem_potato_moth_farmers(; farmers::Integer=10, moves::Integer=6,
     for f in 1:farmers
         bits[rand(rng, CartesianIndices(dims))] |= UInt64(1) << (f - 1)
     end
-    u0 = (; immature, source, temperature_now, temperature,
-          population=Int16.(land.population), farmers=bits)
-    return CAProblem(model, u0, generations, given; space=Grid(dims...), seed,
-                     callback=potato_moth_farmers_callback(), kwargs...)
+    u0 = (;
+        immature, source, temperature_now, temperature,
+        population = Int16.(land.population), farmers = bits,
+    )
+    return CAProblem(
+        model, u0, generations, given; space = Grid(dims...), seed,
+        callback = potato_moth_farmers_callback(), kwargs...
+    )
 end
 
 """
@@ -368,11 +440,13 @@ from the first infestation (`biological`) or were brought by the `red` or the
 `blue` team (the source's colours, which a cell keeps once given), and the
 farmers carrying moths (`carriers`).
 """
-function potato_moth_counts(u; threshold::Real=0)
-    return (infested=count(>(threshold), u.immature),
-            biological=count(==(PTM_BIOLOGICAL), u.source),
-            red=count(==(PTM_RED), u.source), blue=count(==(PTM_BLUE), u.source),
-            carriers=sum(count_ones, u.carriers))
+function potato_moth_counts(u; threshold::Real = 0)
+    return (
+        infested = count(>(threshold), u.immature),
+        biological = count(==(PTM_BIOLOGICAL), u.source),
+        red = count(==(PTM_RED), u.source), blue = count(==(PTM_BLUE), u.source),
+        carriers = sum(count_ones, u.carriers),
+    )
 end
 
 """
@@ -383,9 +457,9 @@ least `fraction` of the cells have more than `threshold` immature moths,
 running `prob` until then, or `nothing` if that does not happen within its
 time span.
 """
-function potato_moth_invasion_time(prob; fraction::Real=0.05, threshold::Real=0)
+function potato_moth_invasion_time(prob; fraction::Real = 0.05, threshold::Real = 0)
     0 < fraction <= 1 || throw(ArgumentError("fraction must lie in (0, 1], got $fraction"))
-    integ = init(prob; save_everystep=false, save_start=false)
+    integ = init(prob; save_everystep = false, save_start = false)
     target = fraction * length(integ.u.immature)
     while potato_moth_counts(integ.u; threshold).infested < target
         integ.t >= prob.tspan[2] && return nothing
@@ -394,5 +468,7 @@ function potato_moth_invasion_time(prob; fraction::Real=0.05, threshold::Real=0)
     return Int(integ.t)
 end
 
-_register!(:potato_moth_farmers; build=build_potato_moth_farmers,
-           problem=problem_potato_moth_farmers)
+_register!(
+    :potato_moth_farmers; build = build_potato_moth_farmers,
+    problem = problem_potato_moth_farmers
+)

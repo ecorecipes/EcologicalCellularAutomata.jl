@@ -15,14 +15,14 @@ const GLR_IH = Int8(4)
 function _triangular(u, lo, mode, hi)
     f = (mode - lo) / (hi - lo)
     return u < f ? lo + sqrt(u * (hi - lo) * (mode - lo)) :
-           hi - sqrt((1 - u) * (hi - lo) * (hi - mode))
+        hi - sqrt((1 - u) * (hi - lo) * (hi - mode))
 end
 _undetectable_months(u, p) = Int16(ceil(_triangular(u, p.eu_min, p.eu_mode, p.eu_max)))
 function _triangular_cdf(x, lo, mode, hi)
     x <= lo && return 0.0
     x >= hi && return 1.0
     return x <= mode ? (x - lo)^2 / ((hi - lo) * (mode - lo)) :
-           1 - (hi - x)^2 / ((hi - lo) * (hi - mode))
+        1 - (hi - x)^2 / ((hi - lo) * (hi - mode))
 end
 
 """
@@ -53,13 +53,17 @@ Columns of the lattice are trellis rows. Each month, synchronously:
 
 Management is [`grapevine_strategy_callback`](@ref).
 """
-function build_grapevine_leafroll(; undetectable::Symbol=:duration)
+function build_grapevine_leafroll(; undetectable::Symbol = :duration)
     undetectable in (:duration, :cdf) ||
         throw(ArgumentError("undetectable must be :duration or :cdf, got :$undetectable"))
     duration = undetectable === :duration
     # along the trellis row (first axis), then across rows
-    nbhd = Offsets([CartesianIndex(-1, 0), CartesianIndex(1, 0), CartesianIndex(0, -1),
-                    CartesianIndex(0, 1)])
+    nbhd = Offsets(
+        [
+            CartesianIndex(-1, 0), CartesianIndex(1, 0), CartesianIndex(0, -1),
+            CartesianIndex(0, 1),
+        ]
+    )
     rule = LocalRule(nbhd) do cell, nbrs, ctx
         p = ctx.p
         s = cell.state
@@ -88,42 +92,74 @@ function build_grapevine_leafroll(; undetectable::Symbol=:duration)
             bernoulli(ctx, -expm1(-1 / p.inf_period), 4) && (s = GLR_IH)
         end
         s >= GLR_IM && (clock += Int16(1))
-        return (state=s, age, clock, rogued=false, tested=false)
+        return (state = s, age, clock, rogued = false, tested = false)
     end
-    parameters = [Parameter(:α, 4.2;
-                            description="infection rate per infective neighbour along the trellis row (1/month)"),
-                  Parameter(:β, 0.014;
-                            description="infection rate per infective neighbour across rows (1/month)"),
-                  Parameter(:eu_min, 4.0;
-                            description="shortest undetectable period (months)"),
-                  Parameter(:eu_mode, 12.0;
-                            description="commonest undetectable period (months)"),
-                  Parameter(:eu_max, 18.0;
-                            description="longest undetectable period (months)"),
-                  Parameter(:L_young, 24.0;
-                            description="mean latency of young vines (months)"),
-                  Parameter(:L_mature, 48.0;
-                            description="mean latency of mature vines (months)"),
-                  Parameter(:L_old, 72.0; description="mean latency of old vines (months)"),
-                  Parameter(:inf_period, 36.0;
-                            description="mean time infective-moderate (months)")]
-    return CAModel(rule; name=:grapevine_leafroll,
-                   states=[StateVariable(:state, GLR_H; domain=Int8(0):Int8(4),
-                                         description="0 H, 1 exposed-undetectable, 2 exposed-detectable, 3 infective-moderate, 4 infective-high"),
-                           StateVariable(:age, Int16(0); description="age (months)"),
-                           StateVariable(:clock, Int16(0);
-                                         description="months left undetectable, or months infective"),
-                           StateVariable(:rogued, false;
-                                         description="rogued and replanted this month"),
-                           StateVariable(:tested, false;
-                                         description="virus-tested this month")],
-                   parameters,
-                   description="Atallah et al. (2015) grapevine leafroll, undetectable period as $undetectable")
+    parameters = [
+        Parameter(
+            :α, 4.2;
+            description = "infection rate per infective neighbour along the trellis row (1/month)"
+        ),
+        Parameter(
+            :β, 0.014;
+            description = "infection rate per infective neighbour across rows (1/month)"
+        ),
+        Parameter(
+            :eu_min, 4.0;
+            description = "shortest undetectable period (months)"
+        ),
+        Parameter(
+            :eu_mode, 12.0;
+            description = "commonest undetectable period (months)"
+        ),
+        Parameter(
+            :eu_max, 18.0;
+            description = "longest undetectable period (months)"
+        ),
+        Parameter(
+            :L_young, 24.0;
+            description = "mean latency of young vines (months)"
+        ),
+        Parameter(
+            :L_mature, 48.0;
+            description = "mean latency of mature vines (months)"
+        ),
+        Parameter(:L_old, 72.0; description = "mean latency of old vines (months)"),
+        Parameter(
+            :inf_period, 36.0;
+            description = "mean time infective-moderate (months)"
+        ),
+    ]
+    return CAModel(
+        rule; name = :grapevine_leafroll,
+        states = [
+            StateVariable(
+                :state, GLR_H; domain = Int8(0):Int8(4),
+                description = "0 H, 1 exposed-undetectable, 2 exposed-detectable, 3 infective-moderate, 4 infective-high"
+            ),
+            StateVariable(:age, Int16(0); description = "age (months)"),
+            StateVariable(
+                :clock, Int16(0);
+                description = "months left undetectable, or months infective"
+            ),
+            StateVariable(
+                :rogued, false;
+                description = "rogued and replanted this month"
+            ),
+            StateVariable(
+                :tested, false;
+                description = "virus-tested this month"
+            ),
+        ],
+        parameters,
+        description = "Atallah et al. (2015) grapevine leafroll, undetectable period as $undetectable"
+    )
 end
 
-const GLR_STRATEGIES = (:none, :I, :Im, :Ih, :ImY, :ImM, :ImO, :IhM, :IhO, :ImNS, :ImNSEW,
-                        :ImNS2EW, :ImNS2EW2, :ImY_NS, :ImM_NS, :ImO_NS, :ImY_NSEW,
-                        :ImM_NSEW, :ImO_NSEW)
+const GLR_STRATEGIES = (
+    :none, :I, :Im, :Ih, :ImY, :ImM, :ImO, :IhM, :IhO, :ImNS, :ImNSEW,
+    :ImNS2EW, :ImNS2EW2, :ImY_NS, :ImM_NS, :ImO_NS, :ImY_NSEW,
+    :ImM_NSEW, :ImO_NSEW,
+)
 
 _age_class(a) = a < 60 ? :Y : a < 240 ? :M : :O
 
@@ -145,10 +181,10 @@ function _strategy(strategy::Symbol)
     end
     base = replace(split(name, "_")[1], r"NS.*$" => "")
     states = base == "none" ? () :
-             startswith(base, "Ih") ? (GLR_IH,) :
-             base == "I" ? (GLR_IM, GLR_IH) : (GLR_IM,)
+        startswith(base, "Ih") ? (GLR_IH,) :
+        base == "I" ? (GLR_IM, GLR_IH) : (GLR_IM,)
     ages = length(base) > 2 && base[end] in ('Y', 'M', 'O') ? (Symbol(base[end]),) :
-           (:Y, :M, :O)
+        (:Y, :M, :O)
     return states, ages, test
 end
 
@@ -169,16 +205,20 @@ once it has been infective for `delay` months, so that with `delay = 1` it
 infects its neighbours for a month before it is found. Returns the numbers of
 vines rogued and tested.
 """
-function grapevine_manage!(u, strategy::Symbol; delay::Integer=0, maturity::Integer=36,
-                           protect_replants::Bool=true)
+function grapevine_manage!(
+        u, strategy::Symbol; delay::Integer = 0, maturity::Integer = 36,
+        protect_replants::Bool = true
+    )
     states, ages, test = _strategy(strategy)
     isempty(states) && return (0, 0)
     s, age = u.state, u.age
     can_rogue(I) = !protect_replants || age[I] >= maturity
-    triggers = [I
-                for I in CartesianIndices(s)
-                if s[I] in states && u.clock[I] >= delay && _age_class(age[I]) in ages &&
-                       can_rogue(I)]
+    triggers = [
+        I
+            for I in CartesianIndices(s)
+            if s[I] in states && u.clock[I] >= delay && _age_class(age[I]) in ages &&
+            can_rogue(I)
+    ]
     totest = Set{CartesianIndex{2}}()
     for I in triggers, (di, dj) in test
         J = I + CartesianIndex(di, dj)
@@ -200,13 +240,19 @@ end
 
 A callback that applies [`grapevine_manage!`](@ref) after every monthly step.
 """
-function grapevine_strategy_callback(strategy::Symbol; delay::Integer=0,
-                                     maturity::Integer=36, protect_replants::Bool=true)
+function grapevine_strategy_callback(
+        strategy::Symbol; delay::Integer = 0,
+        maturity::Integer = 36, protect_replants::Bool = true
+    )
     _strategy(strategy)
-    affect! = integ -> (grapevine_manage!(integ.u, strategy; delay, maturity,
-                                          protect_replants);
-                        nothing)
-    return DiscreteCallback((u, t, integ) -> true, affect!; save_positions=(false, false))
+    affect! = integ -> (
+        grapevine_manage!(
+            integ.u, strategy; delay, maturity,
+            protect_replants
+        );
+        nothing
+    )
+    return DiscreteCallback((u, t, integ) -> true, affect!; save_positions = (false, false))
 end
 
 """
@@ -224,15 +270,17 @@ exposed-undetectable (`initial = :Eu`, as the source says "exposed"),
 exposed-detectable (`:Ed`) or infective-moderate (`:Im`). Nothing lies beyond
 the vineyard.
 """
-function problem_grapevine_leafroll(; strategy::Symbol=:none,
-                                    undetectable::Symbol=:duration,
-                                    delay::Integer=1, initial::Symbol=:Eu,
-                                    rows::Integer=130, cols::Integer=44,
-                                    infected::Real=0.02, months::Integer=600,
-                                    protect_replants::Bool=true, seed::Integer=0,
-                                    pmap=(;), kwargs...)
+function problem_grapevine_leafroll(;
+        strategy::Symbol = :none,
+        undetectable::Symbol = :duration,
+        delay::Integer = 1, initial::Symbol = :Eu,
+        rows::Integer = 130, cols::Integer = 44,
+        infected::Real = 0.02, months::Integer = 600,
+        protect_replants::Bool = true, seed::Integer = 0,
+        pmap = (;), kwargs...
+    )
     0 <= infected <= 1 || throw(ArgumentError("infected must lie in [0, 1], got $infected"))
-    start = (Eu=GLR_EU, Ed=GLR_ED, Im=GLR_IM)
+    start = (Eu = GLR_EU, Ed = GLR_ED, Im = GLR_IM)
     haskey(start, initial) ||
         throw(ArgumentError("initial must be :Eu, :Ed or :Im, got :$initial"))
     model = build_grapevine_leafroll(; undetectable)
@@ -244,11 +292,13 @@ function problem_grapevine_leafroll(; strategy::Symbol=:none,
         state[I] = start[initial]
         draw = rand(rng)
         clock[I] = initial === :Eu && undetectable === :duration ?
-                   _undetectable_months(draw, p) : 0
+            _undetectable_months(draw, p) : 0
     end
     callback = grapevine_strategy_callback(strategy; delay, protect_replants)
-    return CAProblem(model, (; state, clock), months, pmap; space=Grid(rows, cols), seed,
-                     callback, kwargs...)
+    return CAProblem(
+        model, (; state, clock), months, pmap; space = Grid(rows, cols), seed,
+        callback, kwargs...
+    )
 end
 
 """
@@ -260,14 +310,16 @@ months old earns `price` when healthy, reduced by the yield loss of its
 state (exposed, infective-moderate, infective-high) and by `quality_loss` when
 infected.
 """
-function grapevine_revenue(u; price::Real=0.4266, maturity::Integer=36,
-                           yield_loss=(0.3, 0.5, 0.75), quality_loss::Real=0.1)
+function grapevine_revenue(
+        u; price::Real = 0.4266, maturity::Integer = 36,
+        yield_loss = (0.3, 0.5, 0.75), quality_loss::Real = 0.1
+    )
     r = 0.0
     for I in eachindex(u.state)
         u.age[I] >= maturity || continue
         s = u.state[I]
         r += s == GLR_H ? price :
-             price * (1 - yield_loss[s <= GLR_ED ? 1 : s - 1]) * (1 - quality_loss)
+            price * (1 - yield_loss[s <= GLR_ED ? 1 : s - 1]) * (1 - quality_loss)
     end
     return r
 end
@@ -279,8 +331,10 @@ The net present value of a run saved every month: the revenue of each month's
 state ([`grapevine_revenue`](@ref), with `kwargs`) less the cost of the vines
 rogued and tested at the end of that month, discounted by `discount` a month.
 """
-function grapevine_npv(sol; discount::Real=0.9959, rogue_cost::Real=7.25,
-                       test_cost::Real=2.61, kwargs...)
+function grapevine_npv(
+        sol; discount::Real = 0.9959, rogue_cost::Real = 7.25,
+        test_cost::Real = 2.61, kwargs...
+    )
     all(diff(sol.t) .== 1) || throw(ArgumentError("the run must be saved every month"))
     v = 0.0
     for k in 1:(length(sol.u) - 1)
@@ -304,5 +358,7 @@ function grapevine_half_life(sol)
     return nothing
 end
 
-_register!(:grapevine_leafroll; build=build_grapevine_leafroll,
-           problem=problem_grapevine_leafroll)
+_register!(
+    :grapevine_leafroll; build = build_grapevine_leafroll,
+    problem = problem_grapevine_leafroll
+)

@@ -55,52 +55,84 @@ force of infection is `ε + β Σ c_j K(r_ij; α) / α²` as in the source. `α`
 the kernel are fixed when the model is built, since the field's weights depend
 on them.
 """
-function build_flavescence_doree(; kernel::Symbol=:power6, α::Real=5.0,
-                                 cultivar_effect::Real=1.0, radius::Real=60.0,
-                                 resolution::Real=0.5)
+function build_flavescence_doree(;
+        kernel::Symbol = :power6, α::Real = 5.0,
+        cultivar_effect::Real = 1.0, radius::Real = 60.0,
+        resolution::Real = 0.5
+    )
     kernel in FD_KERNELS ||
         throw(ArgumentError("kernel must be one of $FD_KERNELS, got :$kernel"))
     rule = ProbabilisticRule() do c, nbrs, ctx
         p = ctx.p
         if c.vine == FD_S
             qi = -expm1(-(p.ε + p.β * p.Z * field(ctx, :pressure)))
-            return ((vine=FD_S, cultivar=c.cultivar) => (1 - p.q) * (1 - qi),
-                    (vine=FD_E, cultivar=c.cultivar) => (1 - p.q) * qi,
-                    (vine=FD_R, cultivar=c.cultivar) => p.q)
+            return (
+                (vine = FD_S, cultivar = c.cultivar) => (1 - p.q) * (1 - qi),
+                (vine = FD_E, cultivar = c.cultivar) => (1 - p.q) * qi,
+                (vine = FD_R, cultivar = c.cultivar) => p.q,
+            )
         elseif c.vine == FD_E
-            return ((vine=FD_I, cultivar=c.cultivar) => 1.0,)
+            return ((vine = FD_I, cultivar = c.cultivar) => 1.0,)
         elseif c.vine == FD_I
-            return ((vine=FD_R, cultivar=c.cultivar) => 1.0,)
+            return ((vine = FD_R, cultivar = c.cultivar) => 1.0,)
         end
         return (c => 1.0,)
     end
     w = _fd_weights(kernel, α, radius, resolution)
     source = c -> c.vine == FD_E ? (c.cultivar == 2 ? Float64(cultivar_effect) : 1.0) : 0.0
-    states = [StateVariable(:vine, FD_NONE; domain=Int8(0):Int8(4),
-                            description="0 none, 1 healthy, 2 infected, 3 symptomatic, 4 removed"),
-              StateVariable(:cultivar, Int8(0);
-                            description="1 Merlot, 2 Cabernet Sauvignon")]
-    parameters = [Parameter(:ε, 0.0012; description="primary infection rate (per year)"),
-                  Parameter(:β, 1.0; description="secondary infection rate"),
-                  Parameter(:q, 0.005;
-                            description="yearly probability a healthy vine is removed for other reasons"),
-                  Parameter(:Z, sum(w) / α^2;
-                            description="normalising constant of the kernel field over α²"),
-                  Parameter(:first_year, 2013; description="the year of time 0"),
-                  Parameter(:resolution, Float64(resolution);
-                            description="raster cell (m)"),
-                  Parameter(:kernel, kernel;
-                            description="the kernel's shape (fixed at build)"),
-                  Parameter(:radius, Float64(radius);
-                            description="the kernel's radius (m)"),
-                  Parameter(:cultivar_effect, Float64(cultivar_effect);
-                            description="the factor of a Cabernet Sauvignon source"),
-                  Parameter(:cells, CartesianIndex{2}[];
-                            description="the raster cell of each vine of fd_vines")]
-    return CAModel(rule; name=:flavescence_doree, states, parameters,
-                   fields=(pressure=KernelField(EmpiricalKernel(w), source;
-                                                include_centre=false, method=:fft),),
-                   description="Adrakey et al. (2023) flavescence dorée, $kernel kernel")
+    states = [
+        StateVariable(
+            :vine, FD_NONE; domain = Int8(0):Int8(4),
+            description = "0 none, 1 healthy, 2 infected, 3 symptomatic, 4 removed"
+        ),
+        StateVariable(
+            :cultivar, Int8(0);
+            description = "1 Merlot, 2 Cabernet Sauvignon"
+        ),
+    ]
+    parameters = [
+        Parameter(:ε, 0.0012; description = "primary infection rate (per year)"),
+        Parameter(:β, 1.0; description = "secondary infection rate"),
+        Parameter(
+            :q, 0.005;
+            description = "yearly probability a healthy vine is removed for other reasons"
+        ),
+        Parameter(
+            :Z, sum(w) / α^2;
+            description = "normalising constant of the kernel field over α²"
+        ),
+        Parameter(:first_year, 2013; description = "the year of time 0"),
+        Parameter(
+            :resolution, Float64(resolution);
+            description = "raster cell (m)"
+        ),
+        Parameter(
+            :kernel, kernel;
+            description = "the kernel's shape (fixed at build)"
+        ),
+        Parameter(
+            :radius, Float64(radius);
+            description = "the kernel's radius (m)"
+        ),
+        Parameter(
+            :cultivar_effect, Float64(cultivar_effect);
+            description = "the factor of a Cabernet Sauvignon source"
+        ),
+        Parameter(
+            :cells, CartesianIndex{2}[];
+            description = "the raster cell of each vine of fd_vines"
+        ),
+    ]
+    return CAModel(
+        rule; name = :flavescence_doree, states, parameters,
+        fields = (
+            pressure = KernelField(
+                EmpiricalKernel(w), source;
+                include_centre = false, method = :fft
+            ),
+        ),
+        description = "Adrakey et al. (2023) flavescence dorée, $kernel kernel"
+    )
 end
 
 function _fd_weights(kernel, α, radius, h)
@@ -126,9 +158,11 @@ The vines of [Adrakey2023](@cite) (Etalab 2.0; see
 function fd_vines()
     path = joinpath(MODELS_DIR, "flavescence_doree", "data", "vines.csv")
     rows = [split(l, ',') for l in Iterators.drop(eachline(path), 1)]
-    return (x=[parse(Float64, r[1]) for r in rows], y=[parse(Float64, r[2]) for r in rows],
-            plot=[String(r[3]) for r in rows], cultivar=[Symbol(r[4]) for r in rows],
-            status=[Symbol(r[5]) for r in rows])
+    return (
+        x = [parse(Float64, r[1]) for r in rows], y = [parse(Float64, r[2]) for r in rows],
+        plot = [String(r[3]) for r in rows], cultivar = [Symbol(r[4]) for r in rows],
+        status = [Symbol(r[5]) for r in rows],
+    )
 end
 
 """
@@ -142,10 +176,12 @@ healthy in `first_year`, one step a year to `last_year`; time `t` is year
 `first_year + t`. `vines` (in the problem's parameters) maps each vine of
 [`fd_vines`](@ref) to its raster cell.
 """
-function problem_flavescence_doree(; first_year::Integer=2013, last_year::Integer=2019,
-                                   kernel::Symbol=:power6, α::Real=5.0,
-                                   cultivar_effect::Real=1.0, radius::Real=60.0,
-                                   resolution::Real=0.5, seed::Integer=0, pmap=(;))
+function problem_flavescence_doree(;
+        first_year::Integer = 2013, last_year::Integer = 2019,
+        kernel::Symbol = :power6, α::Real = 5.0,
+        cultivar_effect::Real = 1.0, radius::Real = 60.0,
+        resolution::Real = 0.5, seed::Integer = 0, pmap = (;)
+    )
     last_year > first_year || throw(ArgumentError("last_year must follow first_year"))
     v = fd_vines()
     h = resolution
@@ -162,11 +198,15 @@ function problem_flavescence_doree(; first_year::Integer=2013, last_year::Intege
         cultivar[ix[k], iy[k]] = v.cultivar[k] === :cabernet_sauvignon ? Int8(2) : Int8(1)
     end
     model = build_flavescence_doree(; kernel, α, cultivar_effect, radius, resolution)
-    p = merge(defaults(model), (; first_year, cells=CartesianIndex.(ix, iy)),
-              (; (Symbol(k) => x for (k, x) in pairs(pmap))...))
-    return CAProblem(model, (; vine, cultivar), last_year - first_year, p;
-                     space=Torus(m, n),
-                     seed)
+    p = merge(
+        defaults(model), (; first_year, cells = CartesianIndex.(ix, iy)),
+        (; (Symbol(k) => x for (k, x) in pairs(pmap))...)
+    )
+    return CAProblem(
+        model, (; vine, cultivar), last_year - first_year, p;
+        space = Torus(m, n),
+        seed
+    )
 end
 
 """
@@ -177,8 +217,10 @@ Whether each vine (at its raster cell in `cells`) is symptomatic in the state
 """
 fd_symptomatic(u, cells) = [u.vine[c] == FD_I for c in cells]
 
-_register!(:flavescence_doree; build=build_flavescence_doree,
-           problem=problem_flavescence_doree)
+_register!(
+    :flavescence_doree; build = build_flavescence_doree,
+    problem = problem_flavescence_doree
+)
 
 # ------------------------------------------------------------------ fitting
 
@@ -200,8 +242,10 @@ mutable struct FDHistory
     observed_to::Vector{Int}
 end
 function Base.copy(z::FDHistory)
-    return FDHistory(copy(z.infected), copy(z.removed), copy(z.open_end),
-                     copy(z.observed_to))
+    return FDHistory(
+        copy(z.infected), copy(z.removed), copy(z.open_end),
+        copy(z.observed_to)
+    )
 end
 
 """
@@ -223,8 +267,8 @@ struct FDFit
     first_year::Int
     last_year::Int
     source::Vector{Bool}
-    pairs::Vector{Vector{Tuple{Int,Int32}}}
-    candidates::Vector{Vector{Tuple{Int,Int}}}
+    pairs::Vector{Vector{Tuple{Int, Int32}}}
+    candidates::Vector{Vector{Tuple{Int, Int}}}
 end
 
 """
@@ -237,14 +281,16 @@ infectious (others' neighbour lists are skipped); `candidates[i]`, if not
 empty, lists the histories `(infected, removed)` the latent step may give vine
 `i`. [`fd_survey_fit`](@ref) builds it for the survey.
 """
-function fd_fit(cells, cultivar; resolution::Real=0.5, kernel::Symbol=:power6,
-                radius::Real=60.0, cultivar_effect::Real=1.0, first_year::Integer,
-                last_year::Integer, source=trues(length(cells)),
-                candidates=[Tuple{Int,Int}[] for _ in cells])
+function fd_fit(
+        cells, cultivar; resolution::Real = 0.5, kernel::Symbol = :power6,
+        radius::Real = 60.0, cultivar_effect::Real = 1.0, first_year::Integer,
+        last_year::Integer, source = trues(length(cells)),
+        candidates = [Tuple{Int, Int}[] for _ in cells]
+    )
     kernel in FD_KERNELS ||
         throw(ArgumentError("kernel must be one of $FD_KERNELS, got :$kernel"))
     n = length(cells)
-    pairs = [Tuple{Int,Int32}[] for _ in 1:n]
+    pairs = [Tuple{Int, Int32}[] for _ in 1:n]
     for j in 1:n
         source[j] || continue
         for i in 1:n
@@ -254,9 +300,11 @@ function fd_fit(cells, cultivar; resolution::Real=0.5, kernel::Symbol=:power6,
         end
     end
     factor = [c == 2 ? Float64(cultivar_effect) : 1.0 for c in cultivar]
-    return FDFit(collect(cells), Float64(resolution), kernel, Float64(radius), factor,
-                 Int(first_year), Int(last_year), collect(Bool, source), pairs,
-                 collect(candidates))
+    return FDFit(
+        collect(cells), Float64(resolution), kernel, Float64(radius), factor,
+        Int(first_year), Int(last_year), collect(Bool, source), pairs,
+        collect(candidates)
+    )
 end
 
 # The kernel over α² at every squared raster distance within the radius: distances on the raster
@@ -264,14 +312,16 @@ end
 function _fd_table(θ, fit::FDFit)
     m = floor(Int, (fit.radius / fit.resolution)^2)
     a2 = θ.α^2
-    return [d2 == 0 ? 0.0 : fd_kernel(fit.kernel, fit.resolution * sqrt(d2), θ.α) / a2
-            for d2 in 0:m]
+    return [
+        d2 == 0 ? 0.0 : fd_kernel(fit.kernel, fit.resolution * sqrt(d2), θ.α) / a2
+            for d2 in 0:m
+    ]
 end
 
 # The infection pressure on every vine in the step from every year from the vines symptomatic in
 # that step's season (infected in the step before): S[i, y] for years first_year:last_year - 1,
 # without ε and β.
-function _fd_pressure(θ, z::FDHistory, fit::FDFit, tab=_fd_table(θ, fit))
+function _fd_pressure(θ, z::FDHistory, fit::FDFit, tab = _fd_table(θ, fit))
     Y0, Y1 = fit.first_year, fit.last_year
     S = zeros(length(fit.cells), Y1 - Y0)
     for j in eachindex(z.infected)
@@ -327,7 +377,7 @@ the core's `path_logpdf` of the corresponding path.
 function fd_loglik(θ, z::FDHistory, fit::FDFit)
     S = _fd_pressure(θ, z, fit)
     ys = fit.first_year:(fit.last_year - 1)
-    return sum(i -> _fd_terms(θ, z, fit, S, i, ys), eachindex(z.infected); init=0.0)
+    return sum(i -> _fd_terms(θ, z, fit, S, i, ys), eachindex(z.infected); init = 0.0)
 end
 
 """
@@ -344,10 +394,10 @@ function fd_path(z::FDHistory, prob)
         for (i, c) in enumerate(prob.p.cells)
             inf, rem = z.infected[i], z.removed[i]
             vine[c] = rem != 0 && y > rem ? FD_R :
-                      inf == 0 || y <= inf ? FD_S :
-                      y == inf + 1 ? FD_E : y == inf + 2 ? FD_I : FD_R
+                inf == 0 || y <= inf ? FD_S :
+                y == inf + 1 ? FD_E : y == inf + 2 ? FD_I : FD_R
         end
-        return (vine=vine, cultivar=prob.u0.cultivar)
+        return (vine = vine, cultivar = prob.u0.cultivar)
     end
 end
 
@@ -384,7 +434,7 @@ end
 # Move vine k's history from `old` to `new`, updating the pressures, and return the change in
 # the log-likelihood: k's own terms, and its neighbours' terms in the (at most two) steps in which
 # k is infectious under the old or the new history.
-function _fd_move!(z, S, k, old, new, θ, fit, ys, tab=_fd_table(θ, fit))
+function _fd_move!(z, S, k, old, new, θ, fit, ys, tab = _fd_table(θ, fit))
     Y0 = fit.first_year
     own_before = _fd_terms(θ, z, fit, S, k, ys)
     z.infected[k], z.removed[k] = new
@@ -428,7 +478,7 @@ function fd_survey_fit(prob)
     cultivar = [c === :cabernet_sauvignon ? 2 : 1 for c in v.cultivar]
     inf, rem = zeros(Int, n), zeros(Int, n)
     open_end, observed_to = falses(n), fill(2018, n)
-    candidates = [Tuple{Int,Int}[] for _ in 1:n]
+    candidates = [Tuple{Int, Int}[] for _ in 1:n]
     for i in 1:n
         s = v.status[i]
         if s === :symptomatic_2018
@@ -440,15 +490,19 @@ function fd_survey_fit(prob)
         elseif s === :healthy
             open_end[i] = true
         else
-            candidates[i] = [[(y, 0) for y in (2013, 2014, 2015)];
-                             [(0, y) for y in Y0:2017]]
+            candidates[i] = [
+                [(y, 0) for y in (2013, 2014, 2015)];
+                [(0, y) for y in Y0:2017]
+            ]
             rem[i] = Y0
         end
     end
     source = (v.status .=== :symptomatic_2018) .| (v.status .=== :absent_2018)
-    fit = fd_fit(prob.p.cells, cultivar; resolution=prob.p.resolution, kernel=prob.p.kernel,
-                 radius=prob.p.radius, cultivar_effect=prob.p.cultivar_effect,
-                 first_year=Y0,
-                 last_year=2019, source, candidates)
+    fit = fd_fit(
+        prob.p.cells, cultivar; resolution = prob.p.resolution, kernel = prob.p.kernel,
+        radius = prob.p.radius, cultivar_effect = prob.p.cultivar_effect,
+        first_year = Y0,
+        last_year = 2019, source, candidates
+    )
     return fit, FDHistory(inf, rem, open_end, observed_to)
 end

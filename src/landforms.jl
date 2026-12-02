@@ -27,17 +27,21 @@ struct ProfileSegment
     pieces::Vector{ProfileSegment}
 end
 function ProfileSegment(kind::Symbol, z0::Real, z1::Real, heights::AbstractVector{<:Real})
-    return ProfileSegment(kind, Float64(z0), Float64(z1), collect(Float64, heights),
-                          ProfileSegment[])
+    return ProfileSegment(
+        kind, Float64(z0), Float64(z1), collect(Float64, heights),
+        ProfileSegment[]
+    )
 end
 
 Base.length(s::ProfileSegment) = length(s.heights)
 _pieces(s::ProfileSegment) = isempty(s.pieces) ? [s] : s.pieces
 function Base.show(io::IO, s::ProfileSegment)
     kinds = join(map(p -> p.kind, _pieces(s)), " * ")
-    return print(io, "ProfileSegment(", kinds, ": ", s.z0, " → ", s.z1, " m over ",
-                 length(s),
-                 " m)")
+    return print(
+        io, "ProfileSegment(", kinds, ": ", s.z0, " → ", s.z1, " m over ",
+        length(s),
+        " m)"
+    )
 end
 
 """
@@ -49,12 +53,14 @@ Join two profile pieces, `a` on the seaward side of `b`. The elevation where
 elevation joins with no effect.
 """
 function Base.:*(a::ProfileSegment, b::ProfileSegment)
-    isapprox(a.z1, b.z0; atol=1e-9) ||
+    isapprox(a.z1, b.z0; atol = 1.0e-9) ||
         throw(ArgumentError("cannot join a piece ending at $(a.z1) m to one starting at $(b.z0) m"))
     isempty(a.heights) && isempty(a.pieces) && return b
     isempty(b.heights) && isempty(b.pieces) && return a
-    return ProfileSegment(:profile, a.z0, b.z1, vcat(a.heights, b.heights),
-                          vcat(_pieces(a), _pieces(b)))
+    return ProfileSegment(
+        :profile, a.z0, b.z1, vcat(a.heights, b.heights),
+        vcat(_pieces(a), _pieces(b))
+    )
 end
 
 """
@@ -64,7 +70,7 @@ The underwater profile of a beach over `length` m, rising to the shoreline (0
 m): a Dean equilibrium profile, depth `A d^(2/3)` at `d` m from the shoreline
 (read at the middle of each cell).
 """
-function shoreface_segment(length::Integer; A::Real=0.12)
+function shoreface_segment(length::Integer; A::Real = 0.12)
     length >= 0 || throw(ArgumentError("length must be nonnegative, got $length"))
     heights = [-A * (length - k + 0.5)^(2 / 3) for k in 1:length]
     return ProfileSegment(:shoreface, -A * length^(2 / 3), 0.0, heights)
@@ -75,7 +81,7 @@ end
 
 A straight slope from `z0` to `z1` m over `length` m (the last cell at `z1`).
 """
-function slope_segment(length::Integer, z0::Real, z1::Real; kind::Symbol=:beach)
+function slope_segment(length::Integer, z0::Real, z1::Real; kind::Symbol = :beach)
     length >= 0 || throw(ArgumentError("length must be nonnegative, got $length"))
     return ProfileSegment(kind, z0, z1, [z0 + (z1 - z0) * k / length for k in 1:length])
 end
@@ -88,7 +94,7 @@ A level stretch at `z` m over `length` m: a berm, a plateau behind a dune
 pieces at one elevation join into a longer one: `flat_segment(a, z) *
 flat_segment(b, z)` has the heights of `flat_segment(a + b, z)`.
 """
-function flat_segment(length::Integer, z::Real; kind::Symbol=:berm)
+function flat_segment(length::Integer, z::Real; kind::Symbol = :berm)
     length >= 0 || throw(ArgumentError("length must be nonnegative, got $length"))
     return ProfileSegment(kind, z, z, fill(Float64(z), length))
 end
@@ -104,7 +110,7 @@ function ridge_segment(length::Integer, foot::Real, crest::Real, back::Real)
     heights = map(1:length) do k
         s = k / length
         return s < 0.5 ? foot + (crest - foot) * sin(π * s)^2 :
-               back + (crest - back) * cos(π * (s - 0.5))^2
+            back + (crest - back) * cos(π * (s - 0.5))^2
     end
     return ProfileSegment(:dune, foot, back, heights)
 end
@@ -116,7 +122,7 @@ The last `n` cells of a profile (its land end anchored at the last cell), in
 metres, or in slabs of height `h` (rounded to `Int32`) if `h` is given. A
 profile shorter than `n` is an error.
 """
-function profile_heights(p::ProfileSegment, n::Integer; h=nothing)
+function profile_heights(p::ProfileSegment, n::Integer; h = nothing)
     length(p) >= n ||
         throw(ArgumentError("the profile has $(length(p)) cells, fewer than $n"))
     z = p.heights[(end - n + 1):end]
@@ -132,7 +138,7 @@ end anchored at the last cell), as [`profile_heights`](@ref) reads them.
 function profile_kinds(p::ProfileSegment, n::Integer)
     length(p) >= n ||
         throw(ArgumentError("the profile has $(length(p)) cells, fewer than $n"))
-    kinds = reduce(vcat, [fill(s.kind, length(s)) for s in _pieces(p)]; init=Symbol[])
+    kinds = reduce(vcat, [fill(s.kind, length(s)) for s in _pieces(p)]; init = Symbol[])
     return kinds[(end - n + 1):end]
 end
 
@@ -151,6 +157,6 @@ function reference_profile(p::ProfileSegment)
     k === nothing && return p
     foot = ps[k].z0
     flat(s) = s.kind in (:dune, :hinterland) ?
-              ProfileSegment(s.kind, foot, foot, fill(foot, length(s))) : s
+        ProfileSegment(s.kind, foot, foot, fill(foot, length(s))) : s
     return foldl(*, map(flat, ps))
 end

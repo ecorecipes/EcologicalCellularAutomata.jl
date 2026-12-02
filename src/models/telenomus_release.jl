@@ -129,66 +129,108 @@ function build_telenomus_release()
         wasps = Base.setindex(wasps0, wasps0[1] + Int16(emerged), 1)
         masses = map(c.masses) do m
             eggs, age = m.age == TEL_HATCH_AGE ? (Int8(0), Int8(0)) :
-                        m.age > 0 ? (m.eggs, m.age + Int8(1)) : (m.eggs, m.age)
+                m.age > 0 ? (m.eggs, m.age + Int8(1)) : (m.eggs, m.age)
             para, para_age = m.para_age == TEL_EMERGE_AGE ? (Int8(0), Int8(0)) :
-                             m.para_age > 0 ? (m.para, m.para_age + Int8(1)) :
-                             (m.para, m.para_age)
+                m.para_age > 0 ? (m.para, m.para_age + Int8(1)) :
+                (m.para, m.para_age)
             return StinkBugEggMass(eggs, age, para, para_age)
         end
         return (; nymphs, adults, masses, wasps)
     end
     zeros_of(n) = ntuple(_ -> Int16(0), Val(n))
-    states = [StateVariable(:nymphs, zeros_of(TEL_NYMPH_AGES);
-                            description="female stink bug nymphs by age (days 1-30)"),
-              StateVariable(:adults, zeros_of(TEL_ADULT_AGES);
-                            description="female adult stink bugs by age (days 1-36)"),
-              StateVariable(:masses, ntuple(_ -> TEL_NO_MASS, Val(TEL_SLOTS));
-                            description="the cell's 60 places for stink bug egg masses"),
-              StateVariable(:wasps, zeros_of(TEL_WASP_AGES);
-                            description="female T. podisi by age (days 1-26)")]
-    parameters = [Parameter(:mort_adult, 0.03;
-                            description="daily death rate of adult stink bugs"),
-                  Parameter(:mort_nymph, 0.014; description="daily death rate of nymphs"),
-                  Parameter(:egg_survival, 1 - 0.37; description="stink bug egg viability"),
-                  Parameter(:sex_ratio, 0.5; description="share of female stink bugs"),
-                  Parameter(:p_oviposit, 0.7;
-                            description="daily probability a mature female lays an egg mass"),
-                  Parameter(:eggs_per_mass, 11; description="eggs in an egg mass"),
-                  Parameter(:maturity, 13; description="age at which stink bugs lay eggs"),
-                  Parameter(:dispersal_age, 5;
-                            description="nymphs up to this age do not move"),
-                  Parameter(:nymph_steps, (0.6309, 0.8992, 0.9763, 1.0);
-                            description="cumulative probabilities of 0-3 cells per axis, nymphs"),
-                  Parameter(:adult_steps, (0.6286, 0.9001, 0.9772, 1.0);
-                            description="cumulative probabilities of 0-3 cells per axis, adults"),
-                  Parameter(:mort_wasp, 0.0566; description="daily death rate of wasps"),
-                  Parameter(:immature_survival, 1 - 0.1757;
-                            description="survival of parasitoid immatures"),
-                  Parameter(:sex_ratio_wasp, 0.7; description="share of female wasps"),
-                  Parameter(:offspring, false;
-                            description="whether parasitised eggs give new wasps"),
-                  Parameter(:radius, 8; description="wasp search radius (m)"),
-                  Parameter(:fecundity, 13.62737;
-                            description="eggs a wasp lays on its second day"),
-                  Parameter(:fecundity_decay, 0.10221;
-                            description="daily decay of wasp fecundity"),
-                  Parameter(:colonists, 8000;
-                            description="adult stink bugs arriving in the first days"),
-                  Parameter(:colonisation_days, 10;
-                            description="days over which colonists arrive"),
-                  Parameter(:colonised, 40;
-                            description="half-width of the central square colonists land in"),
-                  Parameter(:releases, 0; description="number of wasp releases"),
-                  Parameter(:per_ha, 5000; description="female wasps per release"),
-                  Parameter(:spacing, 25;
-                            description="distance between release points or strips (m)"),
-                  Parameter(:mode, :strips; description="release in :strips or at :points"),
-                  Parameter(:first_release, 4; description="day of the first release"),
-                  Parameter(:interval, 7; description="days between releases"),
-                  Parameter(:release_area, 100;
-                            description="side of the central square of releases (m)")]
-    return CAModel(rule; name=:telenomus_release, states, parameters,
-                   description="Weber et al. (2022) releases of Telenomus podisi against Euschistus heros")
+    states = [
+        StateVariable(
+            :nymphs, zeros_of(TEL_NYMPH_AGES);
+            description = "female stink bug nymphs by age (days 1-30)"
+        ),
+        StateVariable(
+            :adults, zeros_of(TEL_ADULT_AGES);
+            description = "female adult stink bugs by age (days 1-36)"
+        ),
+        StateVariable(
+            :masses, ntuple(_ -> TEL_NO_MASS, Val(TEL_SLOTS));
+            description = "the cell's 60 places for stink bug egg masses"
+        ),
+        StateVariable(
+            :wasps, zeros_of(TEL_WASP_AGES);
+            description = "female T. podisi by age (days 1-26)"
+        ),
+    ]
+    parameters = [
+        Parameter(
+            :mort_adult, 0.03;
+            description = "daily death rate of adult stink bugs"
+        ),
+        Parameter(:mort_nymph, 0.014; description = "daily death rate of nymphs"),
+        Parameter(:egg_survival, 1 - 0.37; description = "stink bug egg viability"),
+        Parameter(:sex_ratio, 0.5; description = "share of female stink bugs"),
+        Parameter(
+            :p_oviposit, 0.7;
+            description = "daily probability a mature female lays an egg mass"
+        ),
+        Parameter(:eggs_per_mass, 11; description = "eggs in an egg mass"),
+        Parameter(:maturity, 13; description = "age at which stink bugs lay eggs"),
+        Parameter(
+            :dispersal_age, 5;
+            description = "nymphs up to this age do not move"
+        ),
+        Parameter(
+            :nymph_steps, (0.6309, 0.8992, 0.9763, 1.0);
+            description = "cumulative probabilities of 0-3 cells per axis, nymphs"
+        ),
+        Parameter(
+            :adult_steps, (0.6286, 0.9001, 0.9772, 1.0);
+            description = "cumulative probabilities of 0-3 cells per axis, adults"
+        ),
+        Parameter(:mort_wasp, 0.0566; description = "daily death rate of wasps"),
+        Parameter(
+            :immature_survival, 1 - 0.1757;
+            description = "survival of parasitoid immatures"
+        ),
+        Parameter(:sex_ratio_wasp, 0.7; description = "share of female wasps"),
+        Parameter(
+            :offspring, false;
+            description = "whether parasitised eggs give new wasps"
+        ),
+        Parameter(:radius, 8; description = "wasp search radius (m)"),
+        Parameter(
+            :fecundity, 13.62737;
+            description = "eggs a wasp lays on its second day"
+        ),
+        Parameter(
+            :fecundity_decay, 0.10221;
+            description = "daily decay of wasp fecundity"
+        ),
+        Parameter(
+            :colonists, 8000;
+            description = "adult stink bugs arriving in the first days"
+        ),
+        Parameter(
+            :colonisation_days, 10;
+            description = "days over which colonists arrive"
+        ),
+        Parameter(
+            :colonised, 40;
+            description = "half-width of the central square colonists land in"
+        ),
+        Parameter(:releases, 0; description = "number of wasp releases"),
+        Parameter(:per_ha, 5000; description = "female wasps per release"),
+        Parameter(
+            :spacing, 25;
+            description = "distance between release points or strips (m)"
+        ),
+        Parameter(:mode, :strips; description = "release in :strips or at :points"),
+        Parameter(:first_release, 4; description = "day of the first release"),
+        Parameter(:interval, 7; description = "days between releases"),
+        Parameter(
+            :release_area, 100;
+            description = "side of the central square of releases (m)"
+        ),
+    ]
+    return CAModel(
+        rule; name = :telenomus_release, states, parameters,
+        description = "Weber et al. (2022) releases of Telenomus podisi against Euschistus heros"
+    )
 end
 
 _tel_inside(x, y, n1, n2) = 1 <= x <= n1 && 1 <= y <= n2
@@ -214,10 +256,13 @@ function _tel_bug_destination(rng, i, j, steps, cur, new, cap)
         dx == 0 && dy == 0 && return (i, j)
         cur[x, y] + new[x, y] < cap && return (x, y)
     end
+    return
 end
 
-const TEL_MOORE = ((-1, -1), (0, -1), (1, -1), (-1, 0), (0, 0), (1, 0), (-1, 1), (0, 1),
-                   (1, 1))
+const TEL_MOORE = (
+    (-1, -1), (0, -1), (1, -1), (-1, 0), (0, 0), (1, 0), (-1, 1), (0, 1),
+    (1, 1),
+)
 
 function _tel_lay!(M, rng, order, x, y, eggs)
     _, n1, n2 = size(M)
@@ -248,7 +293,7 @@ function _tel_move_stink_bugs!(N, A, M, p, rng)
     for j in 1:n2, i in 1:n1
         for a in axes(N, 1), _ in 1:N[a, i, j]
             x, y = a <= p.dispersal_age ? (i, j) :
-                   _tel_bug_destination(rng, i, j, p.nymph_steps, curN, totN, TEL_K_NYMPH)
+                _tel_bug_destination(rng, i, j, p.nymph_steps, curN, totN, TEL_K_NYMPH)
             curN[i, j] -= 1
             newN[a, x, y] += 1
             totN[x, y] += 1
@@ -275,8 +320,10 @@ function _tel_parasitise_cell!(M, x, y, budget)
         k = min(budget, Int(m.eggs))
         para_age = (Int(m.para_age) * m.para + k) ÷ (m.para + k)
         left = m.eggs - k
-        M[s, x, y] = StinkBugEggMass(Int8(left), left == 0 ? Int8(0) : m.age,
-                                     Int8(m.para + k), Int8(para_age))
+        M[s, x, y] = StinkBugEggMass(
+            Int8(left), left == 0 ? Int8(0) : m.age,
+            Int8(m.para + k), Int8(para_age)
+        )
         budget -= k
         budget == 0 && return 0
     end
@@ -315,6 +362,7 @@ function _tel_wasp_destination(rng, i, j, cands, r, cur, new)
         cur[x, y] + new[x, y] < TEL_K_WASP && return (x, y)
         tries = max(tries - 1, 1)
     end
+    return
 end
 
 function _tel_move_wasps!(W, M, p, rng)
@@ -326,7 +374,7 @@ function _tel_move_wasps!(W, M, p, rng)
     Random.shuffle!(rng, cells)
     r = p.radius
     disc = [(dx, dy) for dx in (-r):r for dy in (-r):r if dx^2 + dy^2 <= r^2]
-    cands = Tuple{Int,Int}[]
+    cands = Tuple{Int, Int}[]
     order = collect(1:9)
     for (i, j) in cells
         empty!(cands)
@@ -384,8 +432,10 @@ function telenomus_release_cells(p, n1::Integer, n2::Integer)
     r0 = s ÷ 2
     first_row = (n1 - A) ÷ 2 + 1 + r0 + (A - 2r0 - s * (rows - 1)) ÷ 2
     first_col = (n2 - A) ÷ 2 + 1 + c0 + (A - 2c0 - cstep * (cols - 1)) ÷ 2
-    return [(first_row + s * x, first_col + cstep * y) for x in 0:(rows - 1)
-            for y in 0:(cols - 1)]
+    return [
+        (first_row + s * x, first_col + cstep * y) for x in 0:(rows - 1)
+            for y in 0:(cols - 1)
+    ]
 end
 
 function _tel_release!(W, p)
@@ -467,7 +517,7 @@ function telenomus_callback()
         telenomus_step!(integ.u, integ.p, day, rng)
         return nothing
     end
-    return DiscreteCallback((u, t, integ) -> true, affect!; save_positions=(false, false))
+    return DiscreteCallback((u, t, integ) -> true, affect!; save_positions = (false, false))
 end
 
 """
@@ -484,29 +534,39 @@ experiment) removes parasitised eggs at the wasps' emergence. The state at
 time `t` is the field at the start of day `t`, after that day's arrivals.
 Nothing lies beyond the field.
 """
-function problem_telenomus_release(; releases::Integer=0, per_ha::Real=5000,
-                                   spacing::Integer=25, mode::Symbol=:strips,
-                                   offspring::Bool=false, n::Integer=200, days::Integer=80,
-                                   seed::Integer=0, pmap=(;), kwargs...)
+function problem_telenomus_release(;
+        releases::Integer = 0, per_ha::Real = 5000,
+        spacing::Integer = 25, mode::Symbol = :strips,
+        offspring::Bool = false, n::Integer = 200, days::Integer = 80,
+        seed::Integer = 0, pmap = (;), kwargs...
+    )
     releases >= 0 || throw(ArgumentError("releases must not be negative, got $releases"))
     per_ha >= 0 || throw(ArgumentError("per_ha must not be negative, got $per_ha"))
     model = build_telenomus_release()
-    given = merge((; releases, per_ha, spacing, mode, offspring),
-                  (; (Symbol(k) => v for (k, v) in pairs(pmap))...))
+    given = merge(
+        (; releases, per_ha, spacing, mode, offspring),
+        (; (Symbol(k) => v for (k, v) in pairs(pmap))...)
+    )
     p = merge(defaults(model), given)
     n >= p.release_area + 4 ||
         throw(ArgumentError("the field must be at least $(p.release_area + 4) m wide, got $n"))
     telenomus_release_cells(p, n, n)
     zeros_of(k) = ntuple(_ -> Int16(0), Val(k))
-    u0 = (nymphs=fill(zeros_of(TEL_NYMPH_AGES), n, n),
-          adults=fill(zeros_of(TEL_ADULT_AGES), n, n),
-          masses=fill(ntuple(_ -> TEL_NO_MASS, Val(TEL_SLOTS)), n, n),
-          wasps=fill(zeros_of(TEL_WASP_AGES), n, n))
+    u0 = (
+        nymphs = fill(zeros_of(TEL_NYMPH_AGES), n, n),
+        adults = fill(zeros_of(TEL_ADULT_AGES), n, n),
+        masses = fill(ntuple(_ -> TEL_NO_MASS, Val(TEL_SLOTS)), n, n),
+        wasps = fill(zeros_of(TEL_WASP_AGES), n, n),
+    )
     rng = Random.Xoshiro(hash((seed, 0, :telenomus)))
-    _tel_colonise!(reinterpret(reshape, Int16, u0.adults), rng,
-                   p.colonists ÷ p.colonisation_days, p)
-    return CAProblem(model, u0, days, given; space=Grid(n, n; boundary=Reflecting()), seed,
-                     callback=telenomus_callback(), kwargs...)
+    _tel_colonise!(
+        reinterpret(reshape, Int16, u0.adults), rng,
+        p.colonists ÷ p.colonisation_days, p
+    )
+    return CAProblem(
+        model, u0, days, given; space = Grid(n, n; boundary = Reflecting()), seed,
+        callback = telenomus_callback(), kwargs...
+    )
 end
 
 """
@@ -518,7 +578,7 @@ square of side `area`. As in the source, the count covers one more row and
 column than the square (101 × 101 cells for the default) and is divided by
 `area²`.
 """
-function telenomus_et(u; area::Integer=100)
+function telenomus_et(u; area::Integer = 100)
     n1, n2 = size(u.adults)
     r0, c0 = (n1 - area) ÷ 2 + 1, (n2 - area) ÷ 2 + 1
     total = 0
@@ -535,11 +595,15 @@ Whole-field totals: stink bug `eggs`, `nymphs` and `adults`, parasitoid
 `immatures` and adult `wasps`.
 """
 function telenomus_counts(u)
-    return (eggs=sum(c -> sum(m -> Int(m.eggs), c), u.masses),
-            nymphs=sum(c -> sum(Int, c), u.nymphs), adults=sum(c -> sum(Int, c), u.adults),
-            immatures=sum(c -> sum(m -> Int(m.para), c), u.masses),
-            wasps=sum(c -> sum(Int, c), u.wasps))
+    return (
+        eggs = sum(c -> sum(m -> Int(m.eggs), c), u.masses),
+        nymphs = sum(c -> sum(Int, c), u.nymphs), adults = sum(c -> sum(Int, c), u.adults),
+        immatures = sum(c -> sum(m -> Int(m.para), c), u.masses),
+        wasps = sum(c -> sum(Int, c), u.wasps),
+    )
 end
 
-_register!(:telenomus_release; build=build_telenomus_release,
-           problem=problem_telenomus_release)
+_register!(
+    :telenomus_release; build = build_telenomus_release,
+    problem = problem_telenomus_release
+)

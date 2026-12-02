@@ -55,68 +55,96 @@ function build_cassava_mealybug()
         if c.state == CMB_I && c.since >= 0 && day - c.since >= 14
             loss = max(loss, day <= 120 ? Int8(3) : day <= 210 ? Int8(2) : Int8(1))
         end
-        return (state=c.state, Pe, Pi, Pm, Me, Mi, Md, Mm, since=c.since, loss)
+        return (state = c.state, Pe, Pi, Pm, Me, Mi, Md, Mm, since = c.since, loss)
     end
-    states = [StateVariable(:state, CMB_S; domain=Int8(0):Int8(2),
-                            description="0 susceptible, 1 infested, 2 removed"),
-              StateVariable(:Pe, 0.0; description="mealybug eggs"),
-              StateVariable(:Pi, 0.0; description="mealybug instars"),
-              StateVariable(:Pm, 0.0; description="adult mealybugs"),
-              StateVariable(:Me, 0.0; description="lacewing eggs"),
-              StateVariable(:Mi, 0.0; description="lacewing larvae"),
-              StateVariable(:Md, 0.0; description="lacewing pupae"),
-              StateVariable(:Mm, 0.0; description="adult lacewings"),
-              StateVariable(:since, Int16(-1); description="day infested (-1 never)"),
-              StateVariable(:loss, Int8(0);
-                            description="worst yield loss: 0 none, 1 10%, 2 30%, 3 100%")]
-    parameters = [Parameter(:α1, 0.1493; description="mealybug eggs hatching a day"),
-                  Parameter(:α2, 0.0388; description="instars maturing a day"),
-                  Parameter(:α3, 0.0596; description="adult mealybug death rate"),
-                  Parameter(:α4, 0.4468; description="adult females reproducing"),
-                  Parameter(:r1, 0.912; description="egg survival"),
-                  Parameter(:r2, 0.6589; description="instar survival"),
-                  Parameter(:r3, 0.85; description="share of females"),
-                  Parameter(:ν1, 2.9126; description="eggs per female mealybug a day"),
-                  Parameter(:γ1, 0.2703; description="lacewing eggs hatching a day"),
-                  Parameter(:γ2, 0.0625; description="larvae pupating a day"),
-                  Parameter(:γ3, 0.1053; description="pupae emerging a day"),
-                  Parameter(:δ2, 0.0206; description="adult lacewing death rate"),
-                  Parameter(:s1, 0.817; description="lacewing egg survival"),
-                  Parameter(:s2, 0.7938; description="larva survival"),
-                  Parameter(:s3, 0.7402; description="pupa survival"),
-                  Parameter(:s4, 0.485; description="share of female lacewings"),
-                  Parameter(:ν2, 2.3876; description="eggs per female lacewing a day"),
-                  Parameter(:n1, 0.05;
-                            description="instar transfer from a neighbour, ring 1"),
-                  Parameter(:n2, 0.005; description="instar transfer, ring 2"),
-                  Parameter(:n3, 0.0005; description="instar transfer, ring 3"),
-                  Parameter(:w1, 0.01;
-                            description="wind infestation on the two border rows"),
-                  Parameter(:w2, 0.001; description="wind infestation inside"),
-                  Parameter(:m1, Inf;
-                            description="mealybugs above which a plant surveyed in days 121-210 is removed"),
-                  Parameter(:survey_plants, 60;
-                            description="plants surveyed every two weeks"),
-                  Parameter(:interval, 60;
-                            description="days between releases while mealybugs are found"),
-                  Parameter(:G1, 1000.0;
-                            description="larvae released when over half the surveyed plants are infested"),
-                  Parameter(:G2, 800.0; description="larvae released otherwise"),
-                  # the field's management memory, updated by the callback
-                  Parameter(:last_release, 0;
-                            description="day of the last release (0: none pending)"),
-                  Parameter(:found, 0;
-                            description="infested plants found at the last survey"),
-                  Parameter(:sampled, 0; description="plants sampled at the last survey"),
-                  Parameter(:released, 0.0; description="larvae released so far")]
-    return CAModel(rule; name=:cassava_mealybug, states, parameters,
-                   description="Promrak & Rattanakul (2015) cassava mealybugs and green lacewings")
+    states = [
+        StateVariable(
+            :state, CMB_S; domain = Int8(0):Int8(2),
+            description = "0 susceptible, 1 infested, 2 removed"
+        ),
+        StateVariable(:Pe, 0.0; description = "mealybug eggs"),
+        StateVariable(:Pi, 0.0; description = "mealybug instars"),
+        StateVariable(:Pm, 0.0; description = "adult mealybugs"),
+        StateVariable(:Me, 0.0; description = "lacewing eggs"),
+        StateVariable(:Mi, 0.0; description = "lacewing larvae"),
+        StateVariable(:Md, 0.0; description = "lacewing pupae"),
+        StateVariable(:Mm, 0.0; description = "adult lacewings"),
+        StateVariable(:since, Int16(-1); description = "day infested (-1 never)"),
+        StateVariable(
+            :loss, Int8(0);
+            description = "worst yield loss: 0 none, 1 10%, 2 30%, 3 100%"
+        ),
+    ]
+    parameters = [
+        Parameter(:α1, 0.1493; description = "mealybug eggs hatching a day"),
+        Parameter(:α2, 0.0388; description = "instars maturing a day"),
+        Parameter(:α3, 0.0596; description = "adult mealybug death rate"),
+        Parameter(:α4, 0.4468; description = "adult females reproducing"),
+        Parameter(:r1, 0.912; description = "egg survival"),
+        Parameter(:r2, 0.6589; description = "instar survival"),
+        Parameter(:r3, 0.85; description = "share of females"),
+        Parameter(:ν1, 2.9126; description = "eggs per female mealybug a day"),
+        Parameter(:γ1, 0.2703; description = "lacewing eggs hatching a day"),
+        Parameter(:γ2, 0.0625; description = "larvae pupating a day"),
+        Parameter(:γ3, 0.1053; description = "pupae emerging a day"),
+        Parameter(:δ2, 0.0206; description = "adult lacewing death rate"),
+        Parameter(:s1, 0.817; description = "lacewing egg survival"),
+        Parameter(:s2, 0.7938; description = "larva survival"),
+        Parameter(:s3, 0.7402; description = "pupa survival"),
+        Parameter(:s4, 0.485; description = "share of female lacewings"),
+        Parameter(:ν2, 2.3876; description = "eggs per female lacewing a day"),
+        Parameter(
+            :n1, 0.05;
+            description = "instar transfer from a neighbour, ring 1"
+        ),
+        Parameter(:n2, 0.005; description = "instar transfer, ring 2"),
+        Parameter(:n3, 0.0005; description = "instar transfer, ring 3"),
+        Parameter(
+            :w1, 0.01;
+            description = "wind infestation on the two border rows"
+        ),
+        Parameter(:w2, 0.001; description = "wind infestation inside"),
+        Parameter(
+            :m1, Inf;
+            description = "mealybugs above which a plant surveyed in days 121-210 is removed"
+        ),
+        Parameter(
+            :survey_plants, 60;
+            description = "plants surveyed every two weeks"
+        ),
+        Parameter(
+            :interval, 60;
+            description = "days between releases while mealybugs are found"
+        ),
+        Parameter(
+            :G1, 1000.0;
+            description = "larvae released when over half the surveyed plants are infested"
+        ),
+        Parameter(:G2, 800.0; description = "larvae released otherwise"),
+        # the field's management memory, updated by the callback
+        Parameter(
+            :last_release, 0;
+            description = "day of the last release (0: none pending)"
+        ),
+        Parameter(
+            :found, 0;
+            description = "infested plants found at the last survey"
+        ),
+        Parameter(:sampled, 0; description = "plants sampled at the last survey"),
+        Parameter(:released, 0.0; description = "larvae released so far"),
+    ]
+    return CAModel(
+        rule; name = :cassava_mealybug, states, parameters,
+        description = "Promrak & Rattanakul (2015) cassava mealybugs and green lacewings"
+    )
 end
 
 # The three rings of the 7 x 7 neighbourhood, with their ring numbers.
-const CMB_RINGS = [(CartesianIndex(i, j), max(abs(i), abs(j))) for j in -3:3
-                   for i in -3:3
-                   if (i, j) != (0, 0)]
+const CMB_RINGS = [
+    (CartesianIndex(i, j), max(abs(i), abs(j))) for j in -3:3
+        for i in -3:3
+        if (i, j) != (0, 0)
+]
 
 """
     cassava_sweep!(u, p, day, rng) -> (found, sampled)
@@ -154,7 +182,7 @@ function cassava_sweep!(u, p, day::Integer, rng)
         for (o, ring) in CMB_RINGS
             J = I + o
             checkbounds(Bool, u.state, J) && u.state[J] == CMB_I && !visited[J] &&
-            u.Pi[J] >= 1 || continue
+                u.Pi[J] >= 1 || continue
             if rand(rng) <= ringp[ring]
                 u.Pi[I] += 1
                 u.Pi[J] = max(0.0, u.Pi[J] - 1)
@@ -210,7 +238,7 @@ otherwise, split evenly over the infested plants. Returns the updated
 management memory and the larvae released.
 """
 function cassava_release!(u, p, day::Integer)
-    p.found > 0 || return merge(p, (; last_release=0)), 0.0
+    p.found > 0 || return merge(p, (; last_release = 0)), 0.0
     due = p.last_release == 0 || (day - p.last_release) % p.interval == 0
     due || return p, 0.0
     infested = findall(==(CMB_I), u.state)
@@ -219,7 +247,7 @@ function cassava_release!(u, p, day::Integer)
     for I in infested
         u.Mi[I] += G / length(infested)
     end
-    return merge(p, (; last_release=day, released=p.released + G)), G
+    return merge(p, (; last_release = day, released = p.released + G)), G
 end
 
 """
@@ -241,7 +269,7 @@ function cassava_management_callback()
         integ.p = p
         return nothing
     end
-    return DiscreteCallback((u, t, integ) -> true, affect!; save_positions=(false, false))
+    return DiscreteCallback((u, t, integ) -> true, affect!; save_positions = (false, false))
 end
 
 """
@@ -253,13 +281,17 @@ plants 1 m apart, free of mealybugs and lacewings, for 360 days, with
 lacewing larvae released every `interval` days while surveys find
 mealybugs. Nothing lies beyond the field.
 """
-function problem_cassava_mealybug(; n::Integer=40, interval::Integer=60, days::Integer=360,
-                                  seed::Integer=0, pmap=(;), kwargs...)
+function problem_cassava_mealybug(;
+        n::Integer = 40, interval::Integer = 60, days::Integer = 360,
+        seed::Integer = 0, pmap = (;), kwargs...
+    )
     n >= 5 || throw(ArgumentError("the field must be at least 5 × 5, got $n"))
     interval >= 1 || throw(ArgumentError("interval must be at least one day"))
     given = merge((; interval), (; (Symbol(k) => v for (k, v) in pairs(pmap))...))
-    return CAProblem(build_cassava_mealybug(), (;), days, given; space=Grid(n, n), seed,
-                     callback=cassava_management_callback(), kwargs...)
+    return CAProblem(
+        build_cassava_mealybug(), (;), days, given; space = Grid(n, n), seed,
+        callback = cassava_management_callback(), kwargs...
+    )
 end
 
 """
@@ -270,11 +302,15 @@ infested for two weeks, a tenth less for those infested two weeks in days 211
 to 360, three tenths less for days 121 to 210, nothing for days 1 to 120 or
 for removed plants.
 """
-function cassava_yield(u; per_plant::Real=2.25)
+function cassava_yield(u; per_plant::Real = 2.25)
     share = (1.0, 0.9, 0.7, 0.0)
-    return per_plant * sum(u.state[I] == CMB_E ? 0.0 : share[u.loss[I] + 1]
-                           for I in eachindex(u.state))
+    return per_plant * sum(
+        u.state[I] == CMB_E ? 0.0 : share[u.loss[I] + 1]
+            for I in eachindex(u.state)
+    )
 end
 
-_register!(:cassava_mealybug; build=build_cassava_mealybug,
-           problem=problem_cassava_mealybug)
+_register!(
+    :cassava_mealybug; build = build_cassava_mealybug,
+    problem = problem_cassava_mealybug
+)

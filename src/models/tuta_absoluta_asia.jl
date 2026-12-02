@@ -28,35 +28,51 @@ reached and invaded (counting from 1; -1 if never). The vegetation index and
 tomato production of [Guimapi2016](@cite) are left out, as in
 [Guimapi2020](@cite).
 """
-function build_tuta_absoluta_asia(; radius::Integer=1)
+function build_tuta_absoluta_asia(; radius::Integer = 1)
     radius >= 1 || throw(ArgumentError("radius must be at least 1, got $radius"))
     rule = LocalRule(Moore(radius)) do c, nbrs, ctx
         p = ctx.p
         (c.land && c.state != TUTA_I) || return c
         ok = covariate(ctx, :temperature) >= p.temperature &&
-             covariate(ctx, :humidity) >= p.humidity
+            covariate(ctx, :humidity) >= p.humidity
         month = Int16(ctx.t + 1)
         if c.state == TUTA_E
-            return ok ? (; c..., state=TUTA_I, invaded=month) : c
+            return ok ? (; c..., state = TUTA_I, invaded = month) : c
         end
         any(n -> n.state != TUTA_S, nbrs) || return c
-        return ok ? (; c..., state=TUTA_I, reached=month, invaded=month) :
-               (; c..., state=TUTA_E, reached=month)
+        return ok ? (; c..., state = TUTA_I, reached = month, invaded = month) :
+            (; c..., state = TUTA_E, reached = month)
     end
-    states = [StateVariable(:state, TUTA_S; domain=Int8(0):Int8(2),
-                            description="0 susceptible, 1 exposed, 2 invaded"),
-              StateVariable(:land, false; description="the cell is land in the study area"),
-              StateVariable(:reached, Int16(-1);
-                            description="month in which the cell was first exposed or invaded (-1 if never)"),
-              StateVariable(:invaded, Int16(-1);
-                            description="month in which the cell was invaded (-1 if never)")]
-    parameters = [Parameter(:temperature, 22.0;
-                            description="lowest monthly mean temperature for invasion (°C)"),
-                  Parameter(:humidity, 55.0;
-                            description="lowest monthly mean relative humidity for invasion (%)")]
-    return CAModel(rule; name=:tuta_absoluta_asia, states, parameters,
-                   covariates=(:temperature, :humidity),
-                   description="Guimapi et al. (2020) natural spread of Tuta absoluta across Asia")
+    states = [
+        StateVariable(
+            :state, TUTA_S; domain = Int8(0):Int8(2),
+            description = "0 susceptible, 1 exposed, 2 invaded"
+        ),
+        StateVariable(:land, false; description = "the cell is land in the study area"),
+        StateVariable(
+            :reached, Int16(-1);
+            description = "month in which the cell was first exposed or invaded (-1 if never)"
+        ),
+        StateVariable(
+            :invaded, Int16(-1);
+            description = "month in which the cell was invaded (-1 if never)"
+        ),
+    ]
+    parameters = [
+        Parameter(
+            :temperature, 22.0;
+            description = "lowest monthly mean temperature for invasion (°C)"
+        ),
+        Parameter(
+            :humidity, 55.0;
+            description = "lowest monthly mean relative humidity for invasion (%)"
+        ),
+    ]
+    return CAModel(
+        rule; name = :tuta_absoluta_asia, states, parameters,
+        covariates = (:temperature, :humidity),
+        description = "Guimapi et al. (2020) natural spread of Tuta absoluta across Asia"
+    )
 end
 
 const _TUTA_CLIMATE = Ref{Any}(nothing)
@@ -102,7 +118,7 @@ The cell of [`tuta_climate`](@ref)'s grid holding the point (degrees north and
 east), or the nearest land cell within `within` cells of it if that cell is
 not land.
 """
-function tuta_cell(lat::Real, lon::Real; within::Integer=3)
+function tuta_cell(lat::Real, lon::Real; within::Integer = 3)
     c = tuta_climate()
     i = floor(Int, (78 - lat) * 3) + 1
     j = floor(Int, (lon - 26) * 3) + 1
@@ -111,7 +127,7 @@ function tuta_cell(lat::Real, lon::Real; within::Integer=3)
     c.land[i, j] && return CartesianIndex(i, j)
     best = nothing
     for a in max(1, i - within):min(size(c.land, 1), i + within),
-        b in max(1, j - within):min(size(c.land, 2), j + within)
+            b in max(1, j - within):min(size(c.land, 2), j + within)
         c.land[a, b] || continue
         d = hypot(a - i, b - j)
         (best === nothing || d < best[1]) && (best = (d, CartesianIndex(a, b)))
@@ -131,9 +147,11 @@ default İzmir, near the first record in Turkey, in 2009), which is invaded,
 for `years` years of monthly steps from the month `start_month`. The
 covariates repeat the climatology every 12 steps. The model is deterministic.
 """
-function problem_tuta_absoluta_asia(; radius::Integer=1, origin=(38.4, 27.1),
-                                    start_month::Integer=1, years::Integer=25,
-                                    seed::Integer=0, pmap=(;), kwargs...)
+function problem_tuta_absoluta_asia(;
+        radius::Integer = 1, origin = (38.4, 27.1),
+        start_month::Integer = 1, years::Integer = 25,
+        seed::Integer = 0, pmap = (;), kwargs...
+    )
     1 <= start_month <= 12 ||
         throw(ArgumentError("start_month must lie in 1:12, got $start_month"))
     years >= 1 || throw(ArgumentError("years must be at least 1, got $years"))
@@ -149,10 +167,12 @@ function problem_tuta_absoluta_asia(; radius::Integer=1, origin=(38.4, 27.1),
     invaded = fill(Int16(-1), n1, n2)
     reached[O] = invaded[O] = 0
     model = build_tuta_absoluta_asia(; radius)
-    return CAProblem(model, (; state, land=copy(c.land), reached, invaded), 12 * years,
-                     pmap;
-                     space=Grid(n1, n2), seed, covariates=(; temperature, humidity),
-                     kwargs...)
+    return CAProblem(
+        model, (; state, land = copy(c.land), reached, invaded), 12 * years,
+        pmap;
+        space = Grid(n1, n2), seed, covariates = (; temperature, humidity),
+        kwargs...
+    )
 end
 
 """
@@ -165,8 +185,10 @@ the cell at `(lat, lon)` (see [`tuta_cell`](@ref)) in the state `u`, or
 function tuta_arrival(u, lat::Real, lon::Real)
     I = tuta_cell(lat, lon)
     years(m) = m < 0 ? nothing : m / 12
-    return (; reached=years(u.reached[I]), invaded=years(u.invaded[I]))
+    return (; reached = years(u.reached[I]), invaded = years(u.invaded[I]))
 end
 
-_register!(:tuta_absoluta_asia; build=build_tuta_absoluta_asia,
-           problem=problem_tuta_absoluta_asia)
+_register!(
+    :tuta_absoluta_asia; build = build_tuta_absoluta_asia,
+    problem = problem_tuta_absoluta_asia
+)
