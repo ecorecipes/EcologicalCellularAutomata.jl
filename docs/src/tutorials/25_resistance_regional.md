@@ -227,18 +227,17 @@ foreach(d -> println("- ", d), model_info(:resistance_regional).deviations)
     - The defaults are the values of the source's figures (Fig. 7, with M = 0.05); its Table 2 levels are set through the keywords and pmap. The time to resistance is nothing for a run that never reaches it (the factorial above counts such runs as 250 generations, as the source's Fig. 2 suggests).
     - Spraying every generation (delta = 0) in a single field gives resistance after 37 generations, against about 50 in the source's Fig. 2A; the source's check against May and Dobson's approximation (49) assumes resistance stays rare, which exact selection does not.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Peck1997" class="csl-entry">
+<div id="ref-Peck1997" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Peck, Steven L., and Stephen P. Ellner. 1997. “The Effect of Economic
-Thresholds and Life-History Parameters on the Evolution of Pesticide
-Resistance in a Regional Setting.” *The American Naturalist* 149 (1):
-43–63. <https://doi.org/10.1086/285978>.
+Peck, Steven L., and Stephen P. Ellner. 1997. “The Effect of Economic Thresholds and Life-History Parameters on the Evolution of Pesticide Resistance in a Regional Setting.” *The American Naturalist* 149 (1): 43–63. <https://doi.org/10.1086/285978>.
 
 ```@raw html
 </div>

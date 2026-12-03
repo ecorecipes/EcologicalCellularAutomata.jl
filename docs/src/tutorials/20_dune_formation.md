@@ -361,19 +361,17 @@ foreach(d -> println("- ", d), model_info(:dune_formation).deviations)
     - Beyond the source: three more landforms built from the same profile pieces (an embryo dune and slack seaward of the foredune on the wide beach, a seawall and promenade at the back of the narrow beach, and a breach through the foredune in a fifth of the rows), and a non-erodible layer (hard) for the seawall; the source runs none of them, so they test the model's behaviour, not its fidelity. A breach fills from its flanks rather than growing into a blowout.
     - Beyond the source: an optional wind steered by the topography (speedup > 0; off by default), from the linear theory of turbulent flow over low hills (Kroy et al. 2002 along the wind, Schwammle and Herrmann 2005 across it), computed on the height above the reference surface with the shadow envelope in the lee. The erosion probability scales with the shear along the wind and flying slabs turn alongshore with the shear across it. With A = 4 it narrows the dunes, a little past the source's width on both beaches with hops of 5 cells (144 and 219 m against 150 and 230), but a breach still fills.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Teixeira2023" class="csl-entry">
+<div id="ref-Teixeira2023" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Teixeira, Manuel, Erik M. Horstman, and Kathelijne M. Wijnberg. 2023.
-“Conceptualizing Aeolian Sediment Transport in a Cellular Automata Model
-to Simulate the Bio-Geomorphological Evolution of Beach–Dune Systems.”
-*Journal of Marine Science and Engineering* 11 (7): 1278.
-<https://doi.org/10.3390/jmse11071278>.
+Teixeira, Manuel, Erik M. Horstman, and Kathelijne M. Wijnberg. 2023. “Conceptualizing Aeolian Sediment Transport in a Cellular Automata Model to Simulate the Bio-Geomorphological Evolution of Beach–Dune Systems.” *Journal of Marine Science and Engineering* 11 (7): 1278. <https://doi.org/10.3390/jmse11071278>.
 
 ```@raw html
 </div>

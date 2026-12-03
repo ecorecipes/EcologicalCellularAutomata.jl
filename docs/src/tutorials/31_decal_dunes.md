@@ -325,41 +325,34 @@ foreach(d -> println("- ", d), model_info(:decal_dunes).deviations)
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Baas2007" class="csl-entry">
+<div id="ref-Baas2007" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Baas, Andreas C. W., and Joanna M. Nield. 2007. “Modelling Vegetated
-Dune Landscapes.” *Geophysical Research Letters* 34 (6): L06405.
-<https://doi.org/10.1029/2006GL029152>.
+Baas, Andreas C. W., and Joanna M. Nield. 2007. “Modelling Vegetated Dune Landscapes.” *Geophysical Research Letters* 34 (6): L06405. <https://doi.org/10.1029/2006GL029152>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Nield2008" class="csl-entry">
+<div id="ref-Nield2008" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Nield, Joanna M., and Andreas C. W. Baas. 2008. “Investigating Parabolic
-and Nebkha Dune Formation Using a Cellular Automaton Modelling
-Approach.” *Earth Surface Processes and Landforms* 33 (5): 724–40.
-<https://doi.org/10.1002/esp.1571>.
+Nield, Joanna M., and Andreas C. W. Baas. 2008. “Investigating Parabolic and Nebkha Dune Formation Using a Cellular Automaton Modelling Approach.” *Earth Surface Processes and Landforms* 33 (5): 724–40. <https://doi.org/10.1002/esp.1571>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Werner1995" class="csl-entry">
+<div id="ref-Werner1995" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Werner, B. T. 1995. “Eolian Dunes: Computer Simulations and Attractor
-Interpretation.” *Geology* 23 (12): 1107–10.
-[https://doi.org/10.1130/0091-7613(1995)023\<1107:EDCSAA\>2.3.CO;2](https://doi.org/10.1130/0091-7613(1995)023<1107:EDCSAA>2.3.CO;2).
+Werner, B. T. 1995. “Eolian Dunes: Computer Simulations and Attractor Interpretation.” *Geology* 23 (12): 1107–10. [https://doi.org/10.1130/0091-7613(1995)023\<1107:EDCSAA\>2.3.CO;2](https://doi.org/10.1130/0091-7613(1995)023<1107:EDCSAA>2.3.CO;2).
 
 ```@raw html
 </div>

@@ -187,19 +187,17 @@ foreach(d -> println("- ", d), model_info(:pine_wilt_casim).deviations)
     - Density-priority felling is not implemented: its threshold is not defined in the source and no experiment used it.
     - The source ran single runs; replicate runs and their spread are shown here.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Huang2012" class="csl-entry">
+<div id="ref-Huang2012" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Huang, Mingxiang, Chaohui Yu, Dali Zhou, and Fang Bei. 2012. “A Cellular
-Automata Model of Pine Wilt Disease Spread and Its Simulation Tool for
-Application.” *Proceedings of the 2012 National Conference on
-Information Technology and Computer Science*, Advances in intelligent
-systems research, 974–78. <https://doi.org/10.2991/citcs.2012.248>.
+Huang, Mingxiang, Chaohui Yu, Dali Zhou, and Fang Bei. 2012. “A Cellular Automata Model of Pine Wilt Disease Spread and Its Simulation Tool for Application.” *Proceedings of the 2012 National Conference on Information Technology and Computer Science*, Advances in intelligent systems research, 974–78. <https://doi.org/10.2991/citcs.2012.248>.
 
 ```@raw html
 </div>

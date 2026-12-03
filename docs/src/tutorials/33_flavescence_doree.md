@@ -251,19 +251,14 @@ foreach(d -> println("- ", d), model_info(:flavescence_doree).deviations)
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Adrakey2023" class="csl-entry">
+<div id="ref-Adrakey2023" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Adrakey, Hola K., Gavin J. Gibson, Sandrine Eveillard, Sylvie
-Malembic-Maher, and Frederic Fabre. 2023. “Bayesian Inference for
-Spatio-Temporal Stochastic Transmission of Plant Disease in the Presence
-of Roguing: A Case Study to Characterise the Dispersal of Flavescence
-Dorée.” *PLOS Computational Biology* 19 (9): e1011399.
-<https://doi.org/10.1371/journal.pcbi.1011399>.
+Adrakey, Hola K., Gavin J. Gibson, Sandrine Eveillard, Sylvie Malembic-Maher, and Frederic Fabre. 2023. “Bayesian Inference for Spatio-Temporal Stochastic Transmission of Plant Disease in the Presence of Roguing: A Case Study to Characterise the Dispersal of Flavescence Dorée.” *PLOS Computational Biology* 19 (9): e1011399. <https://doi.org/10.1371/journal.pcbi.1011399>.
 
 ```@raw html
 </div>

@@ -98,8 +98,7 @@ column(rs, k) = reduce(hcat, [getfield.(r, k) for r in rs])
 The source says only that saplings land “in a certain radius” and “not
 too close to other trees”, and that its authors tuned the radii by
 experiment. Its forest grows along an S-shaped curve: about 4000 to 5000
-trees after 100 to 120 years, and about 9900 (1100 a hectare) from year
-250. How far saplings land sets how fast the forest spreads; how close
+trees after 100 to 120 years, and about 9900 (1100 a hectare) from year 250. How far saplings land sets how fast the forest spreads; how close
 they may grow, with the limit of 50 neighbours, sets how dense it
 becomes:
 
@@ -350,18 +349,17 @@ foreach(d -> println("- ", d), model_info(:bark_beetle_forest).deviations)
     - The contaminated patch (rows 90-120, columns 120-180) and the beetles' patch (rows and columns 100-120) are read from the source's figures; trees die on contaminated ground when older than 3 years (the source also says 'after two years').
     - Whether beetles find trees in their patch depends on how far the forest has spread: their first outbreak comes before year 40 in some runs and after year 50 in others, against year 40 in the source. Outbreaks leave tens of survivors, and in a few runs too few to regrow the forest.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Konigswieser2020" class="csl-entry">
+<div id="ref-Konigswieser2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Königswieser, C., and A. Jahn. 2020. “MATLAB-Based Modelling and
-Simulation of Forest Development: Growth – Harvesting – Draught – Bark
-Beetle – Biomass Plant Usage.” *SNE Simulation Notes Europe* 30 (2):
-77–84. <https://doi.org/10.11128/sne.30.stn.10517>.
+Königswieser, C., and A. Jahn. 2020. “MATLAB-Based Modelling and Simulation of Forest Development: Growth – Harvesting – Draught – Bark Beetle – Biomass Plant Usage.” *SNE Simulation Notes Europe* 30 (2): 77–84. <https://doi.org/10.11128/sne.30.stn.10517>.
 
 ```@raw html
 </div>

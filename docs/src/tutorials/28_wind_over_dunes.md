@@ -229,43 +229,37 @@ are those of a real foredune, the computed shear is only indicative;
 | What does it do to the source’s dunes? | Narrows them (a little past the source’s width on both beaches) and cuts their gains in volume |
 | Does a breach become a blowout? | No: it fills about as fast at first, from its walls and from the funnelled sand, and ends 1 to 2 m lower; in a straight wind the land behind a bare breach is scoured, much less when steered |
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Kroy2002" class="csl-entry">
+<div id="ref-Kroy2002" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Kroy, Klaus, Gerd Sauermann, and Hans J. Herrmann. 2002. “Minimal Model
-for Aeolian Sand Dunes.” *Physical Review E* 66 (3): 031302.
-<https://doi.org/10.1103/PhysRevE.66.031302>.
-
-```@raw html
-</div>
-```
-
-```@raw html
-<div id="ref-Schwammle2005" class="csl-entry">
-```
-
-Schwämmle, Veit, and Hans J. Herrmann. 2005. “A Model of Barchan Dunes
-Including Lateral Shear Stress.” *The European Physical Journal E* 16:
-57–65. <https://doi.org/10.1140/epje/e2005-00007-0>.
+Kroy, Klaus, Gerd Sauermann, and Hans J. Herrmann. 2002. “Minimal Model for Aeolian Sand Dunes.” *Physical Review E* 66 (3): 031302. <https://doi.org/10.1103/PhysRevE.66.031302>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Teixeira2023" class="csl-entry">
+<div id="ref-Schwammle2005" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Teixeira, Manuel, Erik M. Horstman, and Kathelijne M. Wijnberg. 2023.
-“Conceptualizing Aeolian Sediment Transport in a Cellular Automata Model
-to Simulate the Bio-Geomorphological Evolution of Beach–Dune Systems.”
-*Journal of Marine Science and Engineering* 11 (7): 1278.
-<https://doi.org/10.3390/jmse11071278>.
+Schwämmle, Veit, and Hans J. Herrmann. 2005. “A Model of Barchan Dunes Including Lateral Shear Stress.” *The European Physical Journal E* 16: 57–65. <https://doi.org/10.1140/epje/e2005-00007-0>.
+
+```@raw html
+</div>
+```
+
+```@raw html
+<div id="ref-Teixeira2023" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+```
+
+Teixeira, Manuel, Erik M. Horstman, and Kathelijne M. Wijnberg. 2023. “Conceptualizing Aeolian Sediment Transport in a Cellular Automata Model to Simulate the Bio-Geomorphological Evolution of Beach–Dune Systems.” *Journal of Marine Science and Engineering* 11 (7): 1278. <https://doi.org/10.3390/jmse11071278>.
 
 ```@raw html
 </div>

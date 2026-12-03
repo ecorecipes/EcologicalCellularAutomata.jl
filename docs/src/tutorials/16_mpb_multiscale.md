@@ -382,17 +382,17 @@ foreach(d -> println("- ", d), model_info(:mpb_multiscale).deviations)
     - Wind follows the code: the inclusion probability of cells below the neighbourhood's mean density and upwind of its centre is multiplied by 0.05; the article describes also raising the inclusion of high-density upwind cells and changing downwind ones, without values.
     - The calibration (Figs 25-27), by the BET package against simulated data and an aerial-survey image with no stated licence, is not reproduced.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Liu2025" class="csl-entry">
+<div id="ref-Liu2025" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Liu, Yanjun, and Donald Estep. 2025. “A Multiscale Stochastic Cellular
-Automata Model for Dispersion of Mountain Pine Beetles.” *Royal Society
-Open Science* 12 (6): 241934. <https://doi.org/10.1098/rsos.241934>.
+Liu, Yanjun, and Donald Estep. 2025. “A Multiscale Stochastic Cellular Automata Model for Dispersion of Mountain Pine Beetles.” *Royal Society Open Science* 12 (6): 241934. <https://doi.org/10.1098/rsos.241934>.
 
 ```@raw html
 </div>

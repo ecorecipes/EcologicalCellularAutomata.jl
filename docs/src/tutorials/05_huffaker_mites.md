@@ -221,8 +221,7 @@ against the source’s 65.
 The share of oscillating runs matches the source in experiments 2 and 3.
 In experiment 1 the classifier counts 20 runs as oscillating before
 extinction where the source’s eye counted 9. A few runs in experiments 3
-and 4 end with the prey dead but well-fed predators still alive at step
-500. The source has no such runs. These predators would starve within a
+and 4 end with the prey dead but well-fed predators still alive at step 500. The source has no such runs. These predators would starve within a
 few steps, so the source may have counted them as runs in which both
 species died.
 
@@ -266,29 +265,27 @@ foreach(d -> println("- ", d), model_info(:huffaker_mites).deviations)
     - Initial mites are placed on distinct uniformly random cells, as in the source's code; its text says one prey per orange.
     - In experiment 4 the energy gained per meal stays 1; the source does not say whether it was doubled with the other parameters.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Huffaker1958" class="csl-entry">
+<div id="ref-Huffaker1958" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Huffaker, C. B. 1958. “Experimental Studies on Predation: Dispersion
-Factors and Predator-Prey Oscillations.” *Hilgardia* 27 (14): 343–83.
-<https://doi.org/10.3733/hilg.v27n14p343>.
+Huffaker, C. B. 1958. “Experimental Studies on Predation: Dispersion Factors and Predator-Prey Oscillations.” *Hilgardia* 27 (14): 343–83. <https://doi.org/10.3733/hilg.v27n14p343>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Zsoldos2024" class="csl-entry">
+<div id="ref-Zsoldos2024" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Zsoldos, Hanna, and Isabel Stepler. 2024. “Predator-Prey Oscillations in
-a Cellular Automaton of Huffaker’s Mite Experiment.” *SIAM Undergraduate
-Research Online* 17: 54–67. <https://doi.org/10.1137/22S1529452>.
+Zsoldos, Hanna, and Isabel Stepler. 2024. “Predator-Prey Oscillations in a Cellular Automaton of Huffaker’s Mite Experiment.” *SIAM Undergraduate Research Online* 17: 54–67. <https://doi.org/10.1137/22S1529452>.
 
 ```@raw html
 </div>

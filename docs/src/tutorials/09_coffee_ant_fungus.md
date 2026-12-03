@@ -189,31 +189,27 @@ foreach(d -> println("- ", d), model_info(:coffee_ant_fungus).deviations)
     - An infection probability t0 + t1 F above 1 is clipped to 1; the source does not say.
     - New nests start uninfected; the source does not say.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Jackson2009" class="csl-entry">
+<div id="ref-Jackson2009" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Jackson, Doug, John H. Vandermeer, and Ivette Perfecto. 2009. “Spatial
-and Temporal Dynamics of a Fungal Pathogen Promote Pattern Formation in
-a Tropical Agroecosystem.” *The Open Ecology Journal* 2: 62–73.
-<https://doi.org/10.2174/1874213000902010062>.
+Jackson, Doug, John H. Vandermeer, and Ivette Perfecto. 2009. “Spatial and Temporal Dynamics of a Fungal Pathogen Promote Pattern Formation in a Tropical Agroecosystem.” *The Open Ecology Journal* 2: 62–73. <https://doi.org/10.2174/1874213000902010062>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Vandermeer2008" class="csl-entry">
+<div id="ref-Vandermeer2008" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Vandermeer, John, Ivette Perfecto, and Stacy M. Philpott. 2008.
-“Clusters of Ant Colonies and Robust Criticality in a Tropical
-Agroecosystem.” *Nature* 451: 457–59.
-<https://doi.org/10.1038/nature06477>.
+Vandermeer, John, Ivette Perfecto, and Stacy M. Philpott. 2008. “Clusters of Ant Colonies and Robust Criticality in a Tropical Agroecosystem.” *Nature* 451: 457–59. <https://doi.org/10.1038/nature06477>.
 
 ```@raw html
 </div>

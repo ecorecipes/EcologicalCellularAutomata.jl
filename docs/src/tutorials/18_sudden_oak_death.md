@@ -233,18 +233,17 @@ foreach(d -> println("- ", d), model_info(:sudden_oak_death).deviations)
     - The infection starts from one infected unit in each of three host cells near the landscape's centre; the source's three introduction sites and their initial loads are not given.
     - Management multiplies the long-range share of spore units by a factor from a given year, removing the rest; the source does not say whether they were moved to short range instead.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Meentemeyer2011" class="csl-entry">
+<div id="ref-Meentemeyer2011" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Meentemeyer, Ross K., Nik J. Cunniffe, Alex R. Cook, et al. 2011.
-“Epidemiological Modeling of Invasion in Heterogeneous Landscapes:
-Spread of Sudden Oak Death in California (1990–2030).” *Ecosphere* 2
-(2): art17. <https://doi.org/10.1890/ES10-00192.1>.
+Meentemeyer, Ross K., Nik J. Cunniffe, Alex R. Cook, et al. 2011. “Epidemiological Modeling of Invasion in Heterogeneous Landscapes: Spread of Sudden Oak Death in California (1990–2030).” *Ecosphere* 2 (2): art17. <https://doi.org/10.1890/ES10-00192.1>.
 
 ```@raw html
 </div>

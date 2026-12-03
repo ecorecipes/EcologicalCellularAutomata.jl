@@ -401,17 +401,14 @@ foreach(d -> println("- ", d), model_info(:pitch_canker).deviations)
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Moykkynen2015" class="csl-entry">
+<div id="ref-Moykkynen2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Möykkynen, Timo, Paolo Capretti, and Timo Pukkala. 2015. “Modelling the
-Potential Spread of *Fusarium Circinatum*, the Causal Agent of Pitch
-Canker in Europe.” *Annals of Forest Science* 72 (2): 169–81.
-<https://doi.org/10.1007/s13595-014-0412-2>.
+Möykkynen, Timo, Paolo Capretti, and Timo Pukkala. 2015. “Modelling the Potential Spread of *Fusarium Circinatum*, the Causal Agent of Pitch Canker in Europe.” *Annals of Forest Science* 72 (2): 169–81. <https://doi.org/10.1007/s13595-014-0412-2>.
 
 ```@raw html
 </div>

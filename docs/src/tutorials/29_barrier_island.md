@@ -590,19 +590,14 @@ foreach(d -> println("- ", d), model_info(:barrier_island).deviations)
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Reeves2025" class="csl-entry">
+<div id="ref-Reeves2025" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Reeves, Ian R. B., Andrew D. Ashton, Erika E. Lentz, Christopher R.
-Sherwood, Davina L. Passeri, and Sara L. Zeigler. 2025. “Projecting
-Management-Relevant Change of Undeveloped Coastal Barriers with the
-Mesoscale Explicit Ecogeomorphic Barrier Model (MEEB) V1.0.”
-*Geoscientific Model Development* 18 (23): 9319–48.
-<https://doi.org/10.5194/gmd-18-9319-2025>.
+Reeves, Ian R. B., Andrew D. Ashton, Erika E. Lentz, Christopher R. Sherwood, Davina L. Passeri, and Sara L. Zeigler. 2025. “Projecting Management-Relevant Change of Undeveloped Coastal Barriers with the Mesoscale Explicit Ecogeomorphic Barrier Model (MEEB) V1.0.” *Geoscientific Model Development* 18 (23): 9319–48. <https://doi.org/10.5194/gmd-18-9319-2025>.
 
 ```@raw html
 </div>

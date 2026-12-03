@@ -253,18 +253,17 @@ foreach(d -> println("- ", d), model_info(:fungus_dispersal).deviations)
     - The source does not say how the 50% mixed field of its Figure 3 was laid out; the random layout draws each host independently.
     - Bands are vertical and start with a permissive band at the first column; the source gives the width (15) but not the orientation.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Ferreira2013" class="csl-entry">
+<div id="ref-Ferreira2013" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Ferreira, Iuri Emmanuel de Paula, Rafael de Andrade Moral, Cláudia Pio
-Ferreira, and Wesley Augusto Conde Godoy. 2013. “Modelling Fungus
-Dispersal Scenarios Using Cellular Automata.” *Ecological Informatics*
-14: 53–58. <https://doi.org/10.1016/j.ecoinf.2012.11.005>.
+Ferreira, Iuri Emmanuel de Paula, Rafael de Andrade Moral, Cláudia Pio Ferreira, and Wesley Augusto Conde Godoy. 2013. “Modelling Fungus Dispersal Scenarios Using Cellular Automata.” *Ecological Informatics* 14: 53–58. <https://doi.org/10.1016/j.ecoinf.2012.11.005>.
 
 ```@raw html
 </div>

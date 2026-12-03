@@ -170,20 +170,17 @@ foreach(d -> println("- ", d), model_info(:rootworm_rotation).deviations)
     - The defaults are the most likely values of the article's Table 1 (the script's sample run uses other limits for growth and emigration). With them both the script and this model put the curves of the article's Fig. 5 about 3 to 5 percentage points of rotation further right (e.g. 43% of maize fields above the threshold at 65% rotated without legislation, against about 35% read from the figure), so the figure presumably used other values.
     - The Sobol sensitivity analysis and the metamodels of the article are not reproduced.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Szalai2014" class="csl-entry">
+<div id="ref-Szalai2014" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Szalai, Márk, József Kiss, Szilvia Kövér, and Stefan Toepfer. 2014.
-“Simulating Crop Rotation Strategies with a Spatiotemporal Lattice Model
-to Improve Legislation for the Management of the Maize Pest
-Diabrotica virgifera virgifera.”
-*Agricultural Systems* 124: 39–50.
-<https://doi.org/10.1016/j.agsy.2013.10.009>.
+Szalai, Márk, József Kiss, Szilvia Kövér, and Stefan Toepfer. 2014. “Simulating Crop Rotation Strategies with a Spatiotemporal Lattice Model to Improve Legislation for the Management of the Maize Pest Diabrotica virgifera virgifera.” *Agricultural Systems* 124: 39–50. <https://doi.org/10.1016/j.agsy.2013.10.009>.
 
 ```@raw html
 </div>

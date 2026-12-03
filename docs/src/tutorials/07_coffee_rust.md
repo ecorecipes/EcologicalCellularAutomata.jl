@@ -234,18 +234,17 @@ foreach(d -> println("- ", d), model_info(:coffee_rust).deviations)
     - The rate of spread counts new infections among the farms inside the buffer; the source multiplies the inner prevalence by the coffee count of the whole landscape.
     - Only simulated landscapes are provided; the Costa Rican rasters are not redistributed.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Beasley2022" class="csl-entry">
+<div id="ref-Beasley2022" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Beasley, Emily M., Natalia Aristizábal, Edgar M. Bueno, and Easton R.
-White. 2022. “Spatially Explicit Models Predict Coffee Rust Spread in
-Fragmented Landscapes.” *Landscape Ecology* 37 (8): 2165–78.
-<https://doi.org/10.1007/s10980-022-01473-1>.
+Beasley, Emily M., Natalia Aristizábal, Edgar M. Bueno, and Easton R. White. 2022. “Spatially Explicit Models Predict Coffee Rust Spread in Fragmented Landscapes.” *Landscape Ecology* 37 (8): 2165–78. <https://doi.org/10.1007/s10980-022-01473-1>.
 
 ```@raw html
 </div>

@@ -169,19 +169,17 @@ foreach(d -> println("- ", d), model_info(:ipydisp_dispersal).deviations)
     - Constraint layers are vectors of values per cell; iPyDisp reads them from GeoTIFFs at the cell centroids, clamping out-of-range indices to the last row or column.
     - The example setting (an ellipse in central Kenya with one synthetic constraint) is synthetic; the software ships with no data.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Agboka2024" class="csl-entry">
+<div id="ref-Agboka2024" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Agboka, Komi Mensah, John Odindi, Elfatih M. Abdel-Rahman, Onisimo
-Mutanga, and Henri E. Z. Tonnang. 2024. “A Visual and Spatial Tool for
-Tracking, Mapping and Forecasting the Dispersal of Biological Control
-Agents.” *Software Impacts* 19: 100609.
-<https://doi.org/10.1016/j.simpa.2023.100609>.
+Agboka, Komi Mensah, John Odindi, Elfatih M. Abdel-Rahman, Onisimo Mutanga, and Henri E. Z. Tonnang. 2024. “A Visual and Spatial Tool for Tracking, Mapping and Forecasting the Dispersal of Biological Control Agents.” *Software Impacts* 19: 100609. <https://doi.org/10.1016/j.simpa.2023.100609>.
 
 ```@raw html
 </div>

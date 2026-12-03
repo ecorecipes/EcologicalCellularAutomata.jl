@@ -208,18 +208,17 @@ foreach(d -> println("- ", d), model_info(:rhizoctonia_contact).deviations)
     - The run length is not stated; runs last 152 steps of 0.1 d, to day 20.1, which covers the source's Figure 2.
     - The latent period is 3.89 d, from the source's Table 1; its text gives 3.98 d.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Kleczkowski1997" class="csl-entry">
+<div id="ref-Kleczkowski1997" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Kleczkowski, A., C. A. Gilligan, and D. J. Bailey. 1997. “Scaling and
-Spatial Dynamics in Plant–Pathogen Systems: From Individuals to
-Populations.” *Proceedings of the Royal Society B: Biological Sciences*
-264 (1384): 979–84. <https://doi.org/10.1098/rspb.1997.0135>.
+Kleczkowski, A., C. A. Gilligan, and D. J. Bailey. 1997. “Scaling and Spatial Dynamics in Plant–Pathogen Systems: From Individuals to Populations.” *Proceedings of the Royal Society B: Biological Sciences* 264 (1384): 979–84. <https://doi.org/10.1098/rspb.1997.0135>.
 
 ```@raw html
 </div>

@@ -212,31 +212,27 @@ foreach(d -> println("- ", d), model_info(:bt_crop_three_layer).deviations)
     - In a cycle, pairs move and breed first, then enemies attack the pest in the same cell, then surviving pests feed on the plant in their cell, then individuals age and the survival checks apply, as in the source's three steps; interactions between layers are within a cell only.
     - The source's fixed probabilities are unstated beyond P_DB = P_DC > 0.5 (Fig. 3) and P_BA > P_CA >= 0.5 (Fig. 4); 0.6, 0.6, 0.6 and 0.5 are used. The source runs 500 x 500 cells for 2000 cycles and does not say whether its surfaces are final values, time averages or replicate means; the vignette averages the last 100 of 1000 cycles of one run on 100 x 100 cells.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-He2002" class="csl-entry">
+<div id="ref-He2002" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-He, Mingfeng, Jing Lin, Heng Jiang, and Xin Liu. 2002. “The Two
-Populations’ Cellular Automata Model with Predation Based on the Penna
-Model.” *Physica A* 312: 243–50.
-<https://doi.org/10.1016/S0378-4371(02)00850-6>.
+He, Mingfeng, Jing Lin, Heng Jiang, and Xin Liu. 2002. “The Two Populations’ Cellular Automata Model with Predation Based on the Penna Model.” *Physica A* 312: 243–50. <https://doi.org/10.1016/S0378-4371(02)00850-6>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Yang2009" class="csl-entry">
+<div id="ref-Yang2009" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Yang, Jun, Zhi-Rui Wang, De-Li Yang, Qing Yang, Jun Yan, and Ming-Feng
-He. 2009. “Ecological Risk Assessment of Genetically Modified Crops
-Based on Cellular Automata Modeling.” *Biotechnology Advances* 27 (6):
-1132–36. <https://doi.org/10.1016/j.biotechadv.2009.05.024>.
+Yang, Jun, Zhi-Rui Wang, De-Li Yang, Qing Yang, Jun Yan, and Ming-Feng He. 2009. “Ecological Risk Assessment of Genetically Modified Crops Based on Cellular Automata Modeling.” *Biotechnology Advances* 27 (6): 1132–36. <https://doi.org/10.1016/j.biotechadv.2009.05.024>.
 
 ```@raw html
 </div>

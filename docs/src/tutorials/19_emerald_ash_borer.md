@@ -270,19 +270,17 @@ foreach(d -> println("- ", d), model_info(:emerald_ash_borer).deviations)
     - By default the adults of each cell disperse from that cell. The source's code indexes its row-major vector of beetles column by column, so the beetles of cell (i, j) disperse from cell (j, i); this changes nothing on landscapes symmetric about the diagonal (homogeneous and clumped) and, on the random landscape, about 1% of the larvae after 8 years. transposed = true reproduces it.
     - Under avoidance a cell is without phloem when its phloem is at most bare m² (0 by default, as the code). A cell just eaten out keeps a round-off error of either sign (about 13% of such cells keep a positive one), so which eaten cells count as bare depends on the order of arithmetic and differs between the code and this package; on the 41 x 41 clumped landscape this changes the larvae after 8 years from 0.07 (here) or 0.30 million (the code) to 3.0 million when every eaten cell counts (bare = 1e-9, in both). The default reproduces the article's figures, which came from the code as it is.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Mercader2011" class="csl-entry">
+<div id="ref-Mercader2011" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Mercader, Rodrigo J., Nathan W. Siegert, Andrew M. Liebhold, and Deborah
-G. McCullough. 2011. “Influence of Foraging Behavior and Host Spatial
-Distribution on the Localized Spread of the Emerald Ash Borer, *Agrilus
-Planipennis*.” *Population Ecology* 53 (2): 271–85.
-<https://doi.org/10.1007/s10144-010-0233-6>.
+Mercader, Rodrigo J., Nathan W. Siegert, Andrew M. Liebhold, and Deborah G. McCullough. 2011. “Influence of Foraging Behavior and Host Spatial Distribution on the Localized Spread of the Emerald Ash Borer, *Agrilus Planipennis*.” *Population Ecology* 53 (2): 271–85. <https://doi.org/10.1007/s10144-010-0233-6>.
 
 ```@raw html
 </div>

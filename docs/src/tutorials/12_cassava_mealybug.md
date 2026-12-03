@@ -164,32 +164,27 @@ foreach(d -> println("- ", d), model_info(:cassava_mealybug).deviations)
     - Predation is min(20 Mi, P) for each mealybug stage, the source's min(20, P/Mi) times Mi without division by zero.
     - The yield class of a plant is the worst it has reached: never infested for two weeks, or infested for two weeks in days 1-120, 121-210 or 211-360.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Promrak2015" class="csl-entry">
+<div id="ref-Promrak2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Promrak, Jirapond, and Chontita Rattanakul. 2015. “Simulation Study of
-the Spread of Mealybugs in a Cassava Field: Effect of Release Frequency
-of a Biological Control Agent.” *Kasetsart Journal (Natural Science)* 49
-(6): 963–70.
+Promrak, Jirapond, and Chontita Rattanakul. 2015. “Simulation Study of the Spread of Mealybugs in a Cassava Field: Effect of Release Frequency of a Biological Control Agent.” *Kasetsart Journal (Natural Science)* 49 (6): 963–70.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Promrak2017" class="csl-entry">
+<div id="ref-Promrak2017" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Promrak, Jirapond, and Chontita Rattanakul. 2017. “Effect of Increased
-Global Temperatures on Biological Control of Green Lacewings on the
-Spread of Mealybugs in a Cassava Field: A Simulation Study.” *Advances
-in Difference Equations* 2017: 161.
-<https://doi.org/10.1186/s13662-017-1218-y>.
+Promrak, Jirapond, and Chontita Rattanakul. 2017. “Effect of Increased Global Temperatures on Biological Control of Green Lacewings on the Spread of Mealybugs in a Cassava Field: A Simulation Study.” *Advances in Difference Equations* 2017: 161. <https://doi.org/10.1186/s13662-017-1218-y>.
 
 ```@raw html
 </div>

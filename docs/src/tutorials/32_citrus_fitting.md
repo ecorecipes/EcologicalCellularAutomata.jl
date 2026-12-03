@@ -369,32 +369,24 @@ reason for the wider intervals of $\beta$ and $\rho$.
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Cunniffe2014" class="csl-entry">
+<div id="ref-Cunniffe2014" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Cunniffe, Nik J., Francisco F. Laranjeira, Franco M. Neri, R. Erik
-DeSimone, and Christopher A. Gilligan. 2014. “Cost-Effective Control of
-Plant Disease When Epidemiological Knowledge Is Incomplete: Modelling
-Bahia Bark Scaling of Citrus.” *PLoS Computational Biology* 10 (8):
-e1003753. <https://doi.org/10.1371/journal.pcbi.1003753>.
+Cunniffe, Nik J., Francisco F. Laranjeira, Franco M. Neri, R. Erik DeSimone, and Christopher A. Gilligan. 2014. “Cost-Effective Control of Plant Disease When Epidemiological Knowledge Is Incomplete: Modelling Bahia Bark Scaling of Citrus.” *PLoS Computational Biology* 10 (8): e1003753. <https://doi.org/10.1371/journal.pcbi.1003753>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Laranjeira2006" class="csl-entry">
+<div id="ref-Laranjeira2006" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Laranjeira, Francisco F., Cristiane J. Barbosa, Hermes P. Santos-Filho,
-Tatiana F. Gonçalves, and Osmar Nickel. 2006. “Progress, Spread and
-Natural Transmission of Bahia Bark Scaling of Citrus in Brazil.” *Annals
-of Applied Biology* 148 (3): 187–95.
-<https://doi.org/10.1111/j.1744-7348.2006.00057.x>.
+Laranjeira, Francisco F., Cristiane J. Barbosa, Hermes P. Santos-Filho, Tatiana F. Gonçalves, and Osmar Nickel. 2006. “Progress, Spread and Natural Transmission of Bahia Bark Scaling of Citrus in Brazil.” *Annals of Applied Biology* 148 (3): 187–95. <https://doi.org/10.1111/j.1744-7348.2006.00057.x>.
 
 ```@raw html
 </div>

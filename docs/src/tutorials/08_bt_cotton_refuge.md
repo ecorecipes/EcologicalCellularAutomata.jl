@@ -246,18 +246,17 @@ foreach(d -> println("- ", d), model_info(:bt_cotton_refuge).deviations)
     - The spray decision uses the state at the end of the previous generation.
     - The initial individuals are placed on distinct uniformly random cells; the source does not say where they were placed, nor how many replicates it ran.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Malaquias2021" class="csl-entry">
+<div id="ref-Malaquias2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Malaquias, José Bruno, Daniela R. S. Santana, Paulo E. Degrande, et al.
-2021. “Shifts in Ecological Dominance Between Two Lepidopteran Species
-in Refuge Areas of Bt Cotton.” *Insects* 12 (2): 157.
-<https://doi.org/10.3390/insects12020157>.
+Malaquias, José Bruno, Daniela R. S. Santana, Paulo E. Degrande, et al. 2021. “Shifts in Ecological Dominance Between Two Lepidopteran Species in Refuge Areas of Bt Cotton.” *Insects* 12 (2): 157. <https://doi.org/10.3390/insects12020157>.
 
 ```@raw html
 </div>

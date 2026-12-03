@@ -208,18 +208,17 @@ foreach(d -> println("- ", d), model_info(:cvc_citrus).deviations)
     - The redundant vector label tau of the source (always equal to the disease state) is not kept.
     - Read literally, the source's parameters make the disease spread much faster than its Figure 7; the published parameters are kept as defaults, and the vignette shows the mismatch.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Martins2000" class="csl-entry">
+<div id="ref-Martins2000" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Martins, M. L., G. Ceotto, S. G. Alves, C. C. B. Bufon, J. M. Silva, and
-F. F. Laranjeira. 2000. “Cellular Automata Model for Citrus Variegated
-Chlorosis.” *Physical Review E* 62 (5): 7024–30.
-<https://doi.org/10.1103/PhysRevE.62.7024>.
+Martins, M. L., G. Ceotto, S. G. Alves, C. C. B. Bufon, J. M. Silva, and F. F. Laranjeira. 2000. “Cellular Automata Model for Citrus Variegated Chlorosis.” *Physical Review E* 62 (5): 7024–30. <https://doi.org/10.1103/PhysRevE.62.7024>.
 
 ```@raw html
 </div>

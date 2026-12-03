@@ -294,33 +294,27 @@ foreach(d -> println("- ", d), model_info(:eab_management).deviations)
     - As in the base model, transposed = true reproduces the code's indexing of each cell's beetles (from the cell with row and column swapped; nothing changes on the symmetric landscapes of the source), and bare sets the phloem at or below which a cell counts as without phloem (0 by default, as the code, where round-off decides; 1e-9 makes every eaten cell bare).
     - The extra runs of the source's Appendix S2 (dispersal rates other than 0.037, and landscapes with phloem drawn from a normal distribution) are not included; the parameter b and the phloem keyword allow them.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Mercader2011" class="csl-entry">
+<div id="ref-Mercader2011" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Mercader, Rodrigo J., Nathan W. Siegert, Andrew M. Liebhold, and Deborah
-G. McCullough. 2011a. “Influence of Foraging Behavior and Host Spatial
-Distribution on the Localized Spread of the Emerald Ash Borer, *Agrilus
-Planipennis*.” *Population Ecology* 53 (2): 271–85.
-<https://doi.org/10.1007/s10144-010-0233-6>.
+Mercader, Rodrigo J., Nathan W. Siegert, Andrew M. Liebhold, and Deborah G. McCullough. 2011a. “Influence of Foraging Behavior and Host Spatial Distribution on the Localized Spread of the Emerald Ash Borer, *Agrilus Planipennis*.” *Population Ecology* 53 (2): 271–85. <https://doi.org/10.1007/s10144-010-0233-6>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Mercader2011b" class="csl-entry">
+<div id="ref-Mercader2011b" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Mercader, Rodrigo J., Nathan W. Siegert, Andrew M. Liebhold, and Deborah
-G. McCullough. 2011b. “Simulating the Effectiveness of Three Potential
-Management Options to Slow the Spread of Emerald Ash Borer (*Agrilus
-Planipennis*) Populations in Localized Outlier Sites.” *Canadian Journal
-of Forest Research* 41 (2): 254–64. <https://doi.org/10.1139/X10-201>.
+Mercader, Rodrigo J., Nathan W. Siegert, Andrew M. Liebhold, and Deborah G. McCullough. 2011b. “Simulating the Effectiveness of Three Potential Management Options to Slow the Spread of Emerald Ash Borer (*Agrilus Planipennis*) Populations in Localized Outlier Sites.” *Canadian Journal of Forest Research* 41 (2): 254–64. <https://doi.org/10.1139/X10-201>.
 
 ```@raw html
 </div>

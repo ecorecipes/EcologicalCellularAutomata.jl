@@ -190,45 +190,37 @@ foreach(d -> println("- ", d), model_info(:tuta_absoluta_asia).deviations)
     - The study area is the land of Asia within a rough boundary (no Europe west of the Turkish straits, the Black Sea, the Caucasus and the Ural river and mountains; no Africa west of Suez and the Red Sea, nor the Horn of Africa; no New Guinea); a cell is land if at least two of its four 10' cells are. The invasion starts in January in the cell of Izmir; the source marks a point in western Turkey and gives no month.
     - The source's maps colour every cell the invasion has reached, exposed or invaded, in red; here the two are told apart. Exposure is not limited by the climate, as in the temperature-and-humidity runs of Guimapi et al. (2016), where all of Africa is reached; so here the invasion also crosses northern Asia, Mongolia and Tibet as exposed land, which the source's maps leave untouched. Limiting exposure to months of at least 22 degC matches those maps in pattern on cells of 10' with a reach of about 100 km, but spreads about one and a half times as fast as they do and stalls on the Anatolian plateau on the cells of 1/3 degree bundled here.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Guimapi2020" class="csl-entry">
+<div id="ref-Guimapi2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Guimapi, Ritter A., Ramasamy Srinivasan, Henri E. Tonnang, Paola
-Sotelo-Cardona, and Samira A. Mohamed. 2020. “Exploring the Mechanisms
-of the Spatiotemporal Invasion of Tuta
-absoluta in Asia.” *Agriculture* 10 (4): 124.
-<https://doi.org/10.3390/agriculture10040124>.
+Guimapi, Ritter A., Ramasamy Srinivasan, Henri E. Tonnang, Paola Sotelo-Cardona, and Samira A. Mohamed. 2020. “Exploring the Mechanisms of the Spatiotemporal Invasion of Tuta absoluta in Asia.” *Agriculture* 10 (4): 124. <https://doi.org/10.3390/agriculture10040124>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Guimapi2016" class="csl-entry">
+<div id="ref-Guimapi2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Guimapi, Ritter Y. A., Samira A. Mohamed, George O. Okeyo, Frank T.
-Ndjomatchoua, Sunday Ekesi, and Henri E. Z. Tonnang. 2016. “Modeling the
-Risk of Invasion and Spread of Tuta absoluta
-in Africa.” *Ecological Complexity* 28: 77–93.
-<https://doi.org/10.1016/j.ecocom.2016.08.001>.
+Guimapi, Ritter Y. A., Samira A. Mohamed, George O. Okeyo, Frank T. Ndjomatchoua, Sunday Ekesi, and Henri E. Z. Tonnang. 2016. “Modeling the Risk of Invasion and Spread of Tuta absoluta in Africa.” *Ecological Complexity* 28: 77–93. <https://doi.org/10.1016/j.ecocom.2016.08.001>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-New2002" class="csl-entry">
+<div id="ref-New2002" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-New, Mark, David Lister, Mike Hulme, and Ian Makin. 2002. “A
-High-Resolution Data Set of Surface Climate over Global Land Areas.”
-*Climate Research* 21: 1–25. <https://doi.org/10.3354/cr021001>.
+New, Mark, David Lister, Mike Hulme, and Ian Makin. 2002. “A High-Resolution Data Set of Surface Climate over Global Land Areas.” *Climate Research* 21: 1–25. <https://doi.org/10.3354/cr021001>.
 
 ```@raw html
 </div>

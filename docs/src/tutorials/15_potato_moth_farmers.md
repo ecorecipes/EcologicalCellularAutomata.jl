@@ -289,19 +289,17 @@ foreach(d -> println("- ", d), model_info(:potato_moth_farmers).deviations)
     - Farmers start on a random cell, as the code's random coordinates do, and distances are measured between cell centres; the code measures from the farmer's position, which differs only before its first journey.
     - The article's main text gives a grid of 1600 cells (20 x 20 km); its appendix and code use 6400 (80 x 80 cells of 500 m, 40 x 40 km), as here.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Rebaudo2011" class="csl-entry">
+<div id="ref-Rebaudo2011" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Rebaudo, François, Verónica Crespo-Pérez, Jean-François Silvain, and
-Olivier Dangles. 2011. “Agent-Based Modeling of Human-Induced Spread of
-Invasive Species in Agricultural Landscapes: Insights from the Potato
-Moth in Ecuador.” *Journal of Artificial Societies and Social
-Simulation* 14 (3): 7. <https://doi.org/10.18564/jasss.1802>.
+Rebaudo, François, Verónica Crespo-Pérez, Jean-François Silvain, and Olivier Dangles. 2011. “Agent-Based Modeling of Human-Induced Spread of Invasive Species in Agricultural Landscapes: Insights from the Potato Moth in Ecuador.” *Journal of Artificial Societies and Social Simulation* 14 (3): 7. <https://doi.org/10.18564/jasss.1802>.
 
 ```@raw html
 </div>

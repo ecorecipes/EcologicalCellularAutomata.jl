@@ -252,18 +252,17 @@ threshold, which is what the two indicators measure.
 - **A slow ramp is still a ramp.** The early warnings are measured while
   the resistance changes, so the front never fully settles at any `π`.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Capitan2011" class="csl-entry">
+<div id="ref-Capitan2011" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Capitán, José A., José A. Cuesta, Susanna C. Manrubia, and Jacobo
-Aguirre. 2011. “Severe Hindrance of Viral Infection Propagation in
-Spatially Extended Hosts.” *PLoS ONE* 6 (8): e23358.
-<https://doi.org/10.1371/journal.pone.0023358>.
+Capitán, José A., José A. Cuesta, Susanna C. Manrubia, and Jacobo Aguirre. 2011. “Severe Hindrance of Viral Infection Propagation in Spatially Extended Hosts.” *PLoS ONE* 6 (8): e23358. <https://doi.org/10.1371/journal.pone.0023358>.
 
 ```@raw html
 </div>

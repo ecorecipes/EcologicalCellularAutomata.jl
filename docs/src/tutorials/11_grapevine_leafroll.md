@@ -230,31 +230,27 @@ foreach(d -> println("- ", d), model_info(:grapevine_leafroll).deviations)
     - Vines are productive from 36 months; the source's revenue table leaves 37 to 47 months undefined. This reproduces its no-disease value.
     - The two-vineyard extension of the source's Chapter 3 is not implemented: its long-distance dispersal equations are inconsistent.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Atallah2014" class="csl-entry">
+<div id="ref-Atallah2014" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Atallah, Shady S. 2014. “Plant-Level, Spatial, Bioeconomic Models of
-Plant Disease Diffusion and Control: Grapevine Leafroll Disease.” PhD
-thesis, Cornell University. <https://hdl.handle.net/1813/38920>.
+Atallah, Shady S. 2014. “Plant-Level, Spatial, Bioeconomic Models of Plant Disease Diffusion and Control: Grapevine Leafroll Disease.” PhD thesis, Cornell University. <https://hdl.handle.net/1813/38920>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Atallah2015" class="csl-entry">
+<div id="ref-Atallah2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Atallah, Shady S., Miguel I. Gómez, Jon M. Conrad, and Jan P. Nyrop.
-2015. “A Plant-Level, Spatial, Bioeconomic Model of Plant Disease
-Diffusion and Control: Grapevine Leafroll Disease.” *American Journal of
-Agricultural Economics* 97 (1): 199–218.
-<https://doi.org/10.1093/ajae/aau032>.
+Atallah, Shady S., Miguel I. Gómez, Jon M. Conrad, and Jan P. Nyrop. 2015. “A Plant-Level, Spatial, Bioeconomic Model of Plant Disease Diffusion and Control: Grapevine Leafroll Disease.” *American Journal of Agricultural Economics* 97 (1): 199–218. <https://doi.org/10.1093/ajae/aau032>.
 
 ```@raw html
 </div>

@@ -265,19 +265,17 @@ foreach(d -> println("- ", d), model_info(:telenomus_release).deviations)
     - The state at time t is the field at the start of day t, after that day's colonists and releases, so the source's step s is time s + 1, and the colonists of the next day are included in the first nine steps.
     - As in the source, the economic-threshold measure counts 101 x 101 cells and divides by 100 x 100.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Weber2022" class="csl-entry">
+<div id="ref-Weber2022" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Weber, Igor Daniel, Adriano Gomes Garcia, Adeney de Freitas Bueno,
-Regiane Cristina de Oliveira de Freitas Bueno, and Wesley Augusto Conde
-Godoy. 2022. “Release Strategies of *Telenomus Podisi* for Control of
-*Euschistus Heros*: A Computational Modeling Approach.” *Pest Management
-Science* 78 (11): 4544–56. <https://doi.org/10.1002/ps.7074>.
+Weber, Igor Daniel, Adriano Gomes Garcia, Adeney de Freitas Bueno, Regiane Cristina de Oliveira de Freitas Bueno, and Wesley Augusto Conde Godoy. 2022. “Release Strategies of *Telenomus Podisi* for Control of *Euschistus Heros*: A Computational Modeling Approach.” *Pest Management Science* 78 (11): 4544–56. <https://doi.org/10.1002/ps.7074>.
 
 ```@raw html
 </div>

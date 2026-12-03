@@ -820,172 +820,134 @@ translates directly into surveying and budgeting decisions:
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-ArechavalaLopez2019" class="csl-entry">
+<div id="ref-ArechavalaLopez2019" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Arechavala-Lopez, Pablo et al. 2019. “Common
-Octopus Settled in Human-Altered Mediterranean Coastal Waters: From
-Individual Home Range to Population Dynamics.” *ICES Journal of Marine
-Science* 76 (2): 585–97. <https://doi.org/10.1093/icesjms/fsy182>.
+Arechavala-Lopez, Pablo et al. 2019. “Common Octopus Settled in Human-Altered Mediterranean Coastal Waters: From Individual Home Range to Population Dynamics.” *ICES Journal of Marine Science* 76 (2): 585–97. <https://doi.org/10.1093/icesjms/fsy182>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Falco2025" class="csl-entry">
+<div id="ref-Falco2025" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Falco, Francesca et al. 2025. “Predation by
-Native Mediterranean Species on the Invasive Blue Crab.” *Animals* 15:
-3566. <https://pmc.ncbi.nlm.nih.gov/articles/PMC12729645/>.
+Falco, Francesca et al. 2025. “Predation by Native Mediterranean Species on the Invasive Blue Crab.” *Animals* 15: 3566. <https://pmc.ncbi.nlm.nih.gov/articles/PMC12729645/>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Fernandez2025" class="csl-entry">
+<div id="ref-Fernandez2025" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Fernández, Á. et al. 2025. “First Records of
-Wild *Octopus Vulgaris* Preying on Adult Invasive Blue Crabs.”
-*Mediterranean Marine Science*.
-<https://pmc.ncbi.nlm.nih.gov/articles/PMC11806378/>.
+Fernández, Á. et al. 2025. “First Records of Wild *Octopus Vulgaris* Preying on Adult Invasive Blue Crabs.” *Mediterranean Marine Science*. <https://pmc.ncbi.nlm.nih.gov/articles/PMC11806378/>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Garside2015" class="csl-entry">
+<div id="ref-Garside2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Garside, Christopher J., Tim M. Glasby, Melinda A. Coleman, Brendan P.
-Kelaher, and Melanie J. Bishop. 2015. “Putative Predators of *Carcinus
-Maenas* in Eastern Australia.” *Estuaries and Coasts* 38: 1557–68.
+Garside, Christopher J., Tim M. Glasby, Melinda A. Coleman, Brendan P. Kelaher, and Melanie J. Bishop. 2015. “Putative Predators of *Carcinus Maenas* in Eastern Australia.” *Estuaries and Coasts* 38: 1557–68.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Grosholz2021" class="csl-entry">
+<div id="ref-Grosholz2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Grosholz, Edwin, Gail Ashton, Marko Bradley, et al. 2021.
-“Stage-Specific Overcompensation, the Hydra Effect, and the Failure to
-Eradicate an Invasive Predator.” *Proceedings of the National Academy of
-Sciences* 118 (12): e2003955118.
-<https://doi.org/10.1073/pnas.2003955118>.
+Grosholz, Edwin, Gail Ashton, Marko Bradley, et al. 2021. “Stage-Specific Overcompensation, the Hydra Effect, and the Failure to Eradicate an Invasive Predator.” *Proceedings of the National Academy of Sciences* 118 (12): e2003955118. <https://doi.org/10.1073/pnas.2003955118>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Livore2025" class="csl-entry">
+<div id="ref-Livore2025" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Livore, Juan Pablo et al. 2025.
-“Predator-Prey Interaction Between a Native Octopus and an Invasive
-Crab.” *Estuarine, Coastal and Shelf Science* 319: 109253.
+Livore, Juan Pablo et al. 2025. “Predator-Prey Interaction Between a Native Octopus and an Invasive Crab.” *Estuarine, Coastal and Shelf Science* 319: 109253.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Marchessaux2023" class="csl-entry">
+<div id="ref-Marchessaux2023" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Marchessaux, Guillaume, Vojsava Gjoni, and Gianluca Sarà. 2023.
-“Environmental Drivers of Size-Based Population Structure, Sexual
-Maturity and Fecundity of Invasive Blue Crab in the Mediterranean Sea.”
-*PLoS ONE* 18 (8): e0289611.
-<https://doi.org/10.1371/journal.pone.0289611>.
+Marchessaux, Guillaume, Vojsava Gjoni, and Gianluca Sarà. 2023. “Environmental Drivers of Size-Based Population Structure, Sexual Maturity and Fecundity of Invasive Blue Crab in the Mediterranean Sea.” *PLoS ONE* 18 (8): e0289611. <https://doi.org/10.1371/journal.pone.0289611>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Noe2018" class="csl-entry">
+<div id="ref-Noe2018" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Noè, S. et al. 2018. “Native Predators
-Control the Population of an Invasive Crab in No-Take Marine Protected
-Areas.” *Aquatic Conservation: Marine and Freshwater Ecosystems* 28:
-1229–37. <https://doi.org/10.1002/aqc.2921>.
+Noè, S. et al. 2018. “Native Predators Control the Population of an Invasive Crab in No-Take Marine Protected Areas.” *Aquatic Conservation: Marine and Freshwater Ecosystems* 28: 1229–37. <https://doi.org/10.1002/aqc.2921>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Powell2022" class="csl-entry">
+<div id="ref-Powell2022" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Powell, J. et al. 2022. “Octopus
-Aquaculture: Welfare Practices and Challenges.” *Frontiers in Marine
-Science* 9: 9484201.
-<https://pmc.ncbi.nlm.nih.gov/articles/PMC9484201/>.
+Powell, J. et al. 2022. “Octopus Aquaculture: Welfare Practices and Challenges.” *Frontiers in Marine Science* 9: 9484201. <https://pmc.ncbi.nlm.nih.gov/articles/PMC9484201/>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Raymond2020" class="csl-entry">
+<div id="ref-Raymond2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Raymond, Carolyn V., Li Wen, Neil Mitchell, Luciana Möller, Luciano B.
-Beheregaray, and Ayesha I. T. Tulloch. 2020. “Combining Species
-Distribution Models and Value of Information Analysis for Spatial
-Allocation of Conservation Resources.” *Journal of Applied Ecology* 57
-(4): 819–30. <https://doi.org/10.1111/1365-2664.13580>.
+Raymond, Carolyn V., Li Wen, Neil Mitchell, Luciana Möller, Luciano B. Beheregaray, and Ayesha I. T. Tulloch. 2020. “Combining Species Distribution Models and Value of Information Analysis for Spatial Allocation of Conservation Resources.” *Journal of Applied Ecology* 57 (4): 819–30. <https://doi.org/10.1111/1365-2664.13580>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-RoaUreta2021" class="csl-entry">
+<div id="ref-RoaUreta2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Roa-Ureta, Rubén H. et al. 2021. “Estimation
-of the Spawning Stock and Recruitment Relationship of *Octopus Vulgaris*
-in Asturias with Generalized Depletion Models.” *ICES Journal of Marine
-Science* 78 (6): 2256–70. <https://doi.org/10.1093/icesjms/fsab113>.
+Roa-Ureta, Rubén H. et al. 2021. “Estimation of the Spawning Stock and Recruitment Relationship of *Octopus Vulgaris* in Asturias with Generalized Depletion Models.” *ICES Journal of Marine Science* 78 (6): 2256–70. <https://doi.org/10.1093/icesjms/fsab113>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Shauer2026" class="csl-entry">
+<div id="ref-Shauer2026" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Shauer, M. et al. 2026. “Heterogeneity of
-Atlantic Blue Crab Invasion Stages and Population Structure in the
-Adriatic Sea.” *Frontiers in Marine Science* 13: 1852490.
-<https://doi.org/10.3389/fmars.2026.1852490>.
+Shauer, M. et al. 2026. “Heterogeneity of Atlantic Blue Crab Invasion Stages and Population Structure in the Adriatic Sea.” *Frontiers in Marine Science* 13: 1852490. <https://doi.org/10.3389/fmars.2026.1852490>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Zaragoza2026" class="csl-entry">
+<div id="ref-Zaragoza2026" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Zaragoza, N. et al. 2026. “Life-History
-Traits of the Common Octopus from the Balearic Islands.” *Fishes* 11
-(8): 463. <https://www.mdpi.com/2410-3888/11/8/463>.
+Zaragoza, N. et al. 2026. “Life-History Traits of the Common Octopus from the Balearic Islands.” *Fishes* 11 (8): 463. <https://www.mdpi.com/2410-3888/11/8/463>.
 
 ```@raw html
 </div>

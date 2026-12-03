@@ -348,19 +348,17 @@ that.
 | seawall | sand piles against it and blows onto the promenade | a dune higher than the wall in front of it, which holds most of the sand; more than 4 m on the promenade against the wall |
 | breached foredune | may heal or grow into a blowout | mostly refilled within a decade by avalanching; no growth, even with the wind steered (vignette 28) |
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Teixeira2023" class="csl-entry">
+<div id="ref-Teixeira2023" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Teixeira, Manuel, Erik M. Horstman, and Kathelijne M. Wijnberg. 2023.
-“Conceptualizing Aeolian Sediment Transport in a Cellular Automata Model
-to Simulate the Bio-Geomorphological Evolution of Beach–Dune Systems.”
-*Journal of Marine Science and Engineering* 11 (7): 1278.
-<https://doi.org/10.3390/jmse11071278>.
+Teixeira, Manuel, Erik M. Horstman, and Kathelijne M. Wijnberg. 2023. “Conceptualizing Aeolian Sediment Transport in a Cellular Automata Model to Simulate the Bio-Geomorphological Evolution of Beach–Dune Systems.” *Journal of Marine Science and Engineering* 11 (7): 1278. <https://doi.org/10.3390/jmse11071278>.
 
 ```@raw html
 </div>

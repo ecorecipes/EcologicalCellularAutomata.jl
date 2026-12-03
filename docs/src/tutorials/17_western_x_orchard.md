@@ -199,19 +199,17 @@ foreach(d -> println("- ", d), model_info(:western_x_orchard).deviations)
     - The disease-free orchard's net present value is $179,758 against $170,046, with monthly discounting at 5% a year; the source's discounting convention is not stated.
     - The grid has 600 trees; the source's table gives 605 trees an acre.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Ghorbani2026" class="csl-entry">
+<div id="ref-Ghorbani2026" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Ghorbani, Khashi, Shady S. Atallah, and R. Karina Gallardo. 2026. “The
-Bioeconomics of Perennial Crop Disease Management Under Partial
-Observability: Evidence from Western X Disease in Cherry Orchards.”
-*Agricultural and Applied Economics Association Annual Meeting* (Kansas
-City, MO). <https://doi.org/10.22004/ag.econ.404852>.
+Ghorbani, Khashi, Shady S. Atallah, and R. Karina Gallardo. 2026. “The Bioeconomics of Perennial Crop Disease Management Under Partial Observability: Evidence from Western X Disease in Cherry Orchards.” *Agricultural and Applied Economics Association Annual Meeting* (Kansas City, MO). <https://doi.org/10.22004/ag.econ.404852>.
 
 ```@raw html
 </div>
