@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Spatial mismatch, artificial reefs, and multi-inlet allocation in a coastal octopus–crab cellular automaton · EcologicalCellularAutomata.jl</title><meta name="title" content="Spatial mismatch, artificial reefs, and multi-inlet allocation in a coastal octopus–crab cellular automaton · EcologicalCellularAutomata.jl"/><meta property="og:title" content="Spatial mismatch, artificial reefs, and multi-inlet allocation in a coastal octopus–crab cellular automaton · EcologicalCellularAutomata.jl"/><meta property="twitter:title" content="Spatial mismatch, artificial reefs, and multi-inlet allocation in a coastal octopus–crab cellular automaton · EcologicalCellularAutomata.jl"/><meta name="description" content="Documentation for EcologicalCellularAutomata.jl."/><meta property="og:description" content="Documentation for EcologicalCellularAutomata.jl."/><meta property="twitter:description" content="Documentation for EcologicalCellularAutomata.jl."/><meta property="og:url" content="https://ecorecipes.github.io/EcologicalCellularAutomata.jl/tutorials/35_octopus_crab_spatial_reef/"/><meta property="twitter:url" content="https://ecorecipes.github.io/EcologicalCellularAutomata.jl/tutorials/35_octopus_crab_spatial_reef/"/><link rel="canonical" href="https://ecorecipes.github.io/EcologicalCellularAutomata.jl/tutorials/35_octopus_crab_spatial_reef/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script><link href="../../assets/documentercitations/citations-hover.css" rel="stylesheet" type="text/css"/><link href="../../assets/documentercitations/citations.css" rel="stylesheet" type="text/css"/><script src="../../assets/documentercitations/citations-data.js"></script><script src="../../assets/documentercitations/citations-hover.js"></script><script src="../../assets/documentercitations/citations-backlinks.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../">EcologicalCellularAutomata.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">Home</a></li><li><span class="tocitem">API Reference</span><ul><li><a class="tocitem" href="../../api/">Registry and exceptions</a></li><li><a class="tocitem" href="../../api_plant_diseases/">Plant diseases</a></li><li><a class="tocitem" href="../../api_plant_diseases_orchards/">Plant diseases: orchards, groves and forests</a></li><li><a class="tocitem" href="../../api_agricultural_pests/">Agricultural pests</a></li><li><a class="tocitem" href="../../api_agricultural_pests_regional/">Agricultural pests: regional</a></li><li><a class="tocitem" href="../../api_forest_pests/">Forest pests</a></li><li><a class="tocitem" href="../../api_bio_geomorphology/">Bio-geomorphology</a></li></ul></li><li><a class="tocitem" href="../../references/">References</a></li><li><span class="tocitem">Tutorials</span><ul><li><a class="tocitem" href="../01_using_the_zoo/">Using the zoo</a></li><li><a class="tocitem" href="../02_rhizoctonia_contact/">Rhizoctonia solani: primary and secondary infection</a></li><li><a class="tocitem" href="../03_domany_kinzel_viral/">Viral fronts in host tissue</a></li><li><a class="tocitem" href="../04_fungus_dispersal/">Fungus dispersal among resistant and permissive hosts</a></li><li><a class="tocitem" href="../05_huffaker_mites/">Huffaker’s mites</a></li><li><a class="tocitem" href="../06_cvc_citrus/">Citrus variegated chlorosis</a></li><li><a class="tocitem" href="../07_coffee_rust/">Coffee leaf rust in fragmented landscapes</a></li><li><a class="tocitem" href="../08_bt_cotton_refuge/">Two pests in a Bt cotton refuge</a></li><li><a class="tocitem" href="../09_coffee_ant_fungus/">Ant nests and a fungus on a coffee farm</a></li><li><a class="tocitem" href="../10_pine_wilt_casim/">Pine wilt disease and felling</a></li><li><a class="tocitem" href="../11_grapevine_leafroll/">Grapevine leafroll: roguing, testing and replanting</a></li><li><a class="tocitem" href="../12_cassava_mealybug/">Cassava mealybugs and green lacewings</a></li><li><a class="tocitem" href="../13_telenomus_release/">Releasing Telenomus podisi against the brown stink bug</a></li><li><a class="tocitem" href="../14_bark_beetle_forest/">Bark beetles in a spruce forest</a></li><li><a class="tocitem" href="../15_potato_moth_farmers/">Potato moths and farmers</a></li><li><a class="tocitem" href="../16_mpb_multiscale/">Mountain pine beetles across scales</a></li><li><a class="tocitem" href="../17_western_x_orchard/">Western X disease in a cherry orchard</a></li><li><a class="tocitem" href="../18_sudden_oak_death/">Sudden oak death</a></li><li><a class="tocitem" href="../19_emerald_ash_borer/">Emerald ash borer</a></li><li><a class="tocitem" href="../20_dune_formation/">Coastal dunes</a></li><li><a class="tocitem" href="../21_eab_management/">Managing emerald ash borer outliers</a></li><li><a class="tocitem" href="../22_ipydisp_dispersal/">Dispersal of biological control agents</a></li><li><a class="tocitem" href="../23_tuta_absoluta_asia/">The tomato leafminer across Asia</a></li><li><a class="tocitem" href="../24_rootworm_rotation/">Crop rotation against the western corn rootworm</a></li><li><a class="tocitem" href="../25_resistance_regional/">Pesticide resistance across a region</a></li><li><a class="tocitem" href="../26_bt_crop_three_layer/">A Bt crop, two pests and their enemy</a></li><li><a class="tocitem" href="../27_dune_landforms/">Dune landforms</a></li><li><a class="tocitem" href="../28_wind_over_dunes/">Wind over dunes</a></li><li><a class="tocitem" href="../29_barrier_island/">A barrier island</a></li><li><a class="tocitem" href="../30_pitch_canker/">Pitch canker in Europe</a></li><li><a class="tocitem" href="../31_decal_dunes/">Vegetated dunes with DECAL</a></li><li><a class="tocitem" href="../32_citrus_fitting/">Fitting Bahia bark scaling of citrus</a></li><li><a class="tocitem" href="../33_flavescence_doree/">Fitting flavescence dorée in a vineyard</a></li><li><a class="tocitem" href="../34_viral_resilience/">Resilience of a viral front near its threshold</a></li><li class="is-active"><a class="tocitem" href>Spatial mismatch, artificial reefs, and multi-inlet allocation in a coastal octopus–crab cellular automaton</a><ul class="internal"><li><a class="tocitem" href="#Overview"><span>Overview</span></a></li><li><a class="tocitem" href="#Setup"><span>Setup</span></a></li><li><a class="tocitem" href="#Part-1:-A-4-6-km-coastal–lagoon-cellular-automaton"><span>Part 1: A 4 × 6 km coastal–lagoon cellular automaton</span></a></li><li><a class="tocitem" href="#Part-2:-Quantifying-the-spatial-mismatch-penalty"><span>Part 2: Quantifying the spatial mismatch penalty</span></a></li><li><a class="tocitem" href="#Part-3:-Stochastic-ensembles-and-variance-decomposition-(variance_components)"><span>Part 3: Stochastic ensembles and variance decomposition (<code>variance_components</code>)</span></a></li><li><a class="tocitem" href="#Part-4:-Multi-inlet-Adriatic-portfolio-optimisation-(survey_or_act-HiGHS)"><span>Part 4: Multi-inlet Adriatic portfolio optimisation (<code>survey_or_act</code> + <code>HiGHS</code>)</span></a></li><li><a class="tocitem" href="#Management-takeaways"><span>Management takeaways</span></a></li><li><a class="tocitem" href="#References"><span>References</span></a></li></ul></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Tutorials</a></li><li class="is-active"><a href>Spatial mismatch, artificial reefs, and multi-inlet allocation in a coastal octopus–crab cellular automaton</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Spatial mismatch, artificial reefs, and multi-inlet allocation in a coastal octopus–crab cellular automaton</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/ecorecipes/EcologicalCellularAutomata.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/ecorecipes/EcologicalCellularAutomata.jl/blob/main/docs/src/tutorials/35_octopus_crab_spatial_reef.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Spatial-mismatch,-artificial-reefs,-and-multi-inlet-allocation-in-a-coastal-octopus–crab-cellular-automaton"><a class="docs-heading-anchor" href="#Spatial-mismatch,-artificial-reefs,-and-multi-inlet-allocation-in-a-coastal-octopus–crab-cellular-automaton">Spatial mismatch, artificial reefs, and multi-inlet allocation in a coastal octopus–crab cellular automaton</a><a id="Spatial-mismatch,-artificial-reefs,-and-multi-inlet-allocation-in-a-coastal-octopus–crab-cellular-automaton-1"></a><a class="docs-heading-anchor-permalink" href="#Spatial-mismatch,-artificial-reefs,-and-multi-inlet-allocation-in-a-coastal-octopus–crab-cellular-automaton" title="Permalink"></a></h1><p>Simon Frost</p><ul><li><a href="#overview">Overview</a><ul><li><a href="#what-this-is-and-is-not">What this is and is not</a></li></ul></li><li><a href="#setup">Setup</a></li><li><a href="#part-1-a-4--6-km-coastallagoon-cellular-automaton">Part 1: A 4 × 6 km coastal–lagoon cellular automaton</a></li><li><a href="#part-2-quantifying-the-spatial-mismatch-penalty">Part 2: Quantifying the spatial mismatch penalty</a></li><li><a href="#part-3-stochastic-ensembles-and-variance-decomposition-variance_components">Part 3: Stochastic ensembles and variance decomposition (<code>variance_components</code>)</a></li><li><a href="#part-4-multi-inlet-adriatic-portfolio-optimisation-survey_or_act--highs">Part 4: Multi-inlet Adriatic portfolio optimisation (<code>survey_or_act</code> + <code>HiGHS</code>)</a></li><li><a href="#management-takeaways">Management takeaways</a></li><li><a href="#references">References</a></li></ul><h2 id="Overview"><a class="docs-heading-anchor" href="#Overview">Overview</a><a id="Overview-1"></a><a class="docs-heading-anchor-permalink" href="#Overview" title="Permalink"></a></h2><p>Even if native common octopuses (<em>Octopus vulgaris</em>) readily consume invasive Atlantic blue crabs (<em>Callinectes sapidus</em>) in tanks (<a href="#ref-Falco2025">Falco et al. 2025</a>) and encounter mature females on coastal reefs (<a href="#ref-Fernandez2025">Fernández et al. 2025</a>), field biocontrol faces a fundamental <strong>spatial mismatch</strong>. In the northern and central Adriatic — including Emilia-Romagna, where the 2026 <strong>Octo-Blu</strong> pilot proposed releasing ~150,000 paralarvae onto nearshore artificial barriers — juvenile and foraging blue crabs concentrate inside warm, shallow, brackish lagoons that are physiologically unsuitable for <em>O. vulgaris</em> (<a href="#ref-Marchessaux2023">Marchessaux et al. 2023</a>; <a href="#ref-Garside2015">Garside et al. 2015</a>). Meanwhile, settled coastal octopuses occupy compact home ranges around rocky or artificial dens (median activity radius <strong>121.8 m</strong>, ~4.6 ha; Arechavala-Lopez et al. (<a href="#ref-ArechavalaLopez2019">2019</a>)), and blue crabs crossing sandy buffers gain a burial refuge from octopus predation (<a href="#ref-Livore2025">Livore et al. 2025</a>).</p><p>The key spatial bridge between the two species is seasonal: in September–October, ovigerous female blue crabs (each carrying 0.99M–2.16M eggs; Marchessaux et al. (<a href="#ref-Marchessaux2023">2023</a>)) migrate outward through narrow <strong>tidal inlet channels</strong> to spawn in marine salinities, where concentrated coastal octopuses can intercept them. Whether reef placement around those inlet bottlenecks suppresses inner-lagoon clam-bed predation then depends critically on <strong>Adriatic larval openness</strong>: whether local winter recruitment comes from those migrating females or from external coastal advection (<a href="#ref-Shauer2026">Shauer et al. 2026</a>).</p><p>This vignette — the spatial pillar of the six-vignette octopus–blue-crab assessment series — builds a 2D coastal–lagoon stochastic cellular automaton in <code>CellularAutomataCore.jl</code> and couples it to <code>DecisionAnalysis.jl</code> and <code>HiGHS</code>:</p><ol><li><strong>A 4 × 6 km coastal–lagoon automaton  (<code>Grid((40, 60); boundary = Reflecting())</code>):</strong> each cell represents  <strong>100 m × 100 m (1 ha)</strong>, resolving  Arechavala-Lopez et al.  (<a href="#ref-ArechavalaLopez2019">2019</a>)’s 121.8 m octopus activity radius  natively via a <code>GaussianKernel(1.22; radius = 2)</code> <code>KernelField</code>  across four coastal habitats (brackish lagoon nursery, barrier-spit  tidal inlet, sandy burial buffer, and offshore reef corridor).</li><li><strong>Spatial strategy comparison and variance decomposition:</strong>  comparing five spatial strategies (including <code>:no_intervention</code> as  baseline) via native <code>EnsembleProblem</code> and common-random-numbers  <code>DecisionAnalysis.outcomes</code>, quantifying the untouched lagoonal  refuge share and separating structural parameter variance from  coherent Adriatic hydrographic stochasticity via  <code>variance_components</code>.</li><li><strong>Multi-inlet Adriatic allocation (<a href="#ref-Shauer2026">Shauer et  al. 2026</a>; <a href="#ref-Raymond2020">Raymond et al.  2020</a>):</strong> combining <code>survey_or_act</code>, exact  branch-and-bound <code>select_under_budget(; method = :exact)</code>, and  <code>budget_selection_model</code> solved with <code>HiGHS.Optimizer</code> across six  heterogeneous Adriatic coastal–lagoon sites.</li></ol><h3 id="What-this-is-and-is-not"><a class="docs-heading-anchor" href="#What-this-is-and-is-not">What this is and is not</a><a id="What-this-is-and-is-not-1"></a><a class="docs-heading-anchor-permalink" href="#What-this-is-and-is-not" title="Permalink"></a></h3><table><tr><th style="text-align: right">Element</th><th style="text-align: right">Provenance</th><th style="text-align: right">Scope &amp; caveats</th></tr><tr><td style="text-align: right">Octopus home range (121.8 m median activity radius, 94.3–152.7 m; settled density 8.0 → 2.5 ind/ha)</td><td style="text-align: right">Published empirical anchor (<a href="#ref-ArechavalaLopez2019">Arechavala-Lopez et al. 2019</a>)</td><td style="text-align: right">Mallorca PIT-tag open SCR over 6 mo; loss confounds mortality and emigration; sets our 100 m grid and <code>GaussianKernel(1.22)</code> scale.</td></tr><tr><td style="text-align: right">Semelparous lifespan (12–20 mo), Shepherd shelter overcompensation, and aquaculture welfare risks</td><td style="text-align: right">Published empirical anchors (<a href="#ref-Zaragoza2026">Zaragoza et al. 2026</a>; <a href="#ref-RoaUreta2021">Roa-Ureta et al. 2021</a>; <a href="#ref-Powell2022">Powell et al. 2022</a>)</td><td style="text-align: right">Fecundity is not settler count; Octo-Blu (~150k paralarvae) has no published release-to-settlement survival curve or BACI crab decline.</td></tr><tr><td style="text-align: right">Blue crab winter juvenile pulses (15 ± 8 m⁻²), Sept–Oct ovigerous channel migration, and Adriatic spatial heterogeneity</td><td style="text-align: right">Published empirical anchors (<a href="#ref-Marchessaux2023">Marchessaux et al. 2023</a>; <a href="#ref-Shauer2026">Shauer et al. 2026</a>)</td><td style="text-align: right">Shauer et al. (1,394 crabs, 882 traps) document adult-dominated northern vs. juvenile/female-rich central-west and southern sites.</td></tr><tr><td style="text-align: right">Wild predation on migrating females, sandy burial refuge, estuarine refuge, MPA biotic resistance, &amp; Hydra cannibalism</td><td style="text-align: right">Published empirical &amp; comparative anchors (<a href="#ref-Fernandez2025">Fernández et al. 2025</a>; <a href="#ref-Livore2025">Livore et al. 2025</a>; <a href="#ref-Garside2015">Garside et al. 2015</a>; <a href="#ref-Noe2018">Noè et al. 2018</a>; <a href="#ref-Grosholz2021">Grosholz et al. 2021</a>)</td><td style="text-align: right"><em>O. tehuelchus</em>–<em>C. maenas</em> sand refuge, Australian mangrove refuges, and Seadrift Hydra dynamics are comparative mechanisms, not Adriatic field fits.</td></tr><tr><td style="text-align: right">Coastal–lagoon bathymetry, biweekly movement/predation coefficients, clam biomass curve, and site effort-day costs</td><td style="text-align: right"><strong>Illustrative spatial decision model</strong></td><td style="text-align: right">Expressed strictly in ecological and operational units (crabs/ha, kg/ha preserved clams, ha-eq gain, operational effort-days; no fabricated €/crab prices).</td></tr></table><h2 id="Setup"><a class="docs-heading-anchor" href="#Setup">Setup</a><a id="Setup-1"></a><a class="docs-heading-anchor-permalink" href="#Setup" title="Permalink"></a></h2><pre><code class="language-julia hljs">ENV[&quot;GKSwstype&quot;] = &quot;100&quot;
+
+using Random
+using Statistics
+using CellularAutomataCore
+using EcologicalCellularAutomata
+using DecisionAnalysis
+using HiGHS
+using Plots
+
+gr()</code></pre><h2 id="Part-1:-A-4-6-km-coastal–lagoon-cellular-automaton"><a class="docs-heading-anchor" href="#Part-1:-A-4-6-km-coastal–lagoon-cellular-automaton">Part 1: A 4 × 6 km coastal–lagoon cellular automaton</a><a id="Part-1:-A-4-6-km-coastal–lagoon-cellular-automaton-1"></a><a class="docs-heading-anchor-permalink" href="#Part-1:-A-4-6-km-coastal–lagoon-cellular-automaton" title="Permalink"></a></h2><p>We represent a 4 km × 6 km Adriatic coastal–lagoon stretch on a <code>40 × 60</code> reflecting grid where each cell is <strong>100 m × 100 m (1 ha)</strong>:</p><ul><li><code>habitat = 1</code> (columns 1–16): <strong>warm brackish inner lagoon nursery</strong> containing native clam beds (<em>Ruditapes</em>); physiologically unsuitable for <em>O. vulgaris</em> (<code>octo = 0</code>), high winter blue-crab settlement.</li><li><code>habitat = 0</code> (<code>mask = false</code>, columns 17–20 outside rows 15–26): <strong>barrier spit</strong> separating the lagoon from the open Adriatic Sea.</li><li><code>habitat = 2</code> (columns 17–20, rows 15–26): <strong>1.2 km tidal inlet migration bottleneck</strong> connecting the lagoon to the sea.</li><li><code>habitat = 3</code> (columns 21–34): <strong>nearshore sandy buffer</strong> where crabs gain a burial refuge (<code>burial_refuge ∈ [0.30, 0.75]</code>; Livore et al. (<a href="#ref-Livore2025">2025</a>)).</li><li><code>habitat = 4</code> (columns 35–60): <strong>offshore hard-bottom / coastal corridor</strong> with natural rocky ledges and open marine advection.</li></ul><p>Five spatial management strategies are defined purely through covariate layers (<code>reef</code>, <code>trap</code>, <code>mpa</code>) and the stocking toggle — holding the total artificial reef footprint constant (<strong>~60 reef cells = 60 ha</strong>) between <code>:dispersed_offshore_reefs</code> and <code>:inlet_bottleneck_reefs</code> so any difference comes strictly from <strong>where</strong> dens are sited:</p><pre><code class="language-julia hljs">const NY = 40
+const NX = 60
+
+function make_coast_geometry()
+    habitat = fill(Int8(4), NY, NX)
+    mask    = trues(NY, NX)
+    for y in 1:NY, x in 1:NX
+        if x &lt;= 16
+            habitat[y, x] = 1
+        elseif x &lt;= 20
+            if 15 &lt;= y &lt;= 26
+                habitat[y, x] = 2
+            else
+                habitat[y, x] = 0
+                mask[y, x] = false
+            end
+        elseif x &lt;= 34
+            habitat[y, x] = 3
+        else
+            habitat[y, x] = 4
+        end
+    end
+    return habitat, mask
+end
+
+const HABITAT, WATER_MASK = make_coast_geometry()
+const SPACE = Grid((NY, NX); boundary = Reflecting())
+const OFFS_VEC = collect(neighbourhood_offsets(Moore(1), SPACE))
+const IDX_WEST = findfirst(o -&gt; o == CartesianIndex(0, -1), OFFS_VEC)
+const SEA_SPAWN_IDX = (HABITAT .== 3) .| (HABITAT .== 4)
+const LAG_IDX = HABITAT .== 1
+const INLET_IDX = HABITAT .== 2
+
+function strategy_covariates(strategy::Symbol)
+    reef = zeros(Float64, NY, NX)
+    trap = zeros(Float64, NY, NX)
+    mpa  = zeros(Float64, NY, NX)
+
+    # Natural rocky ledges offshore
+    for y in 4:4:NY-3, x in 42:5:56
+        reef[y, x] = 0.65
+        reef[y + 1, x] = 0.65
+    end
+
+    if strategy == :dispersed_offshore_reefs
+        # 60 artificial reef/den cells dispersed far offshore
+        added = 0
+        for y in 3:3:NY-2, x in 36:4:58
+            if HABITAT[y, x] == 4 &amp;&amp; added &lt; 60
+                reef[y, x] = 1.0
+                added += 1
+            end
+        end
+    elseif strategy in (:inlet_bottleneck_reefs, :octo_blu_stocking_inlet,
+                        :integrated_mpa_inlet_trapping)
+        # Same ~60 artificial reef/den cells concentrated at the tidal inlet &amp; seaward apron
+        for y in 14:27, x in 19:24
+            if WATER_MASK[y, x] &amp;&amp; (HABITAT[y, x] in (2, 3))
+                reef[y, x] = 1.0
+            end
+        end
+    end
+
+    if strategy == :integrated_mpa_inlet_trapping
+        for y in 1:NY, x in 18:NX
+            WATER_MASK[y, x] &amp;&amp; (mpa[y, x] = 1.0)
+        end
+        for y in 3:NY-2, x in 3:22
+            if WATER_MASK[y, x] &amp;&amp; HABITAT[y, x] in (1, 2)
+                trap[y, x] = 1.0
+            end
+        end
+    end
+    return (; habitat = HABITAT, reef, trap, mpa)
+end</code></pre><pre><code class="nohighlight hljs">strategy_covariates (generic function with 1 method)</code></pre><p>Each water cell carries four continuous density layers (<code>juv</code>, <code>adult</code>, <code>ovig</code>, <code>octo</code> in ind/ha) updated synchronously at biweekly steps (24 steps/yr × 4 yr = 96 steps). Octopus foraging pressure is read from a <code>KernelField</code> with <code>GaussianKernel(1.22; radius = 2)</code> — matching Arechavala-Lopez et al. (<a href="#ref-ArechavalaLopez2019">2019</a>)’s 121.8 m activity radius on a 100 m lattice — while a thread-safe <code>DiscreteCallback</code> couples surviving offshore ovigerous spawners back into the winter coastal larval pool alongside external Adriatic advection and coherent quarterly hydrographic shocks:</p><pre><code class="language-julia hljs">const OCTO_CRAB_RULE = LocalRule(Moore(1)) do cell, nbrs, ctx
+    hab = covariate(ctx, :habitat)
+    hab == 0 &amp;&amp; return (juv = 0.0, adult = 0.0, ovig = 0.0, octo = 0.0)
+
+    p = ctx.p
+    step_in_yr = mod(ctx.t, 24)
+
+    reef_v = covariate(ctx, :reef)
+    trap_v = covariate(ctx, :trap)
+    mpa_v  = covariate(ctx, :mpa)
+    O_eff  = field(ctx, :octo_forage)
+
+    m_juv = 0.0; m_ad = 0.0; m_ov = 0.0; m_oc = 0.0
+    @inbounds for nb in nbrs
+        m_juv += nb.juv
+        m_ad  += nb.adult
+        m_ov  += nb.ovig
+        m_oc  += nb.octo
+    end
+    m_juv *= 0.125; m_ad *= 0.125; m_ov *= 0.125; m_oc *= 0.125
+
+    eps_rec  = 0.70 + 0.60 * uniform(ctx, 1)
+    eps_pred = 0.80 + 0.40 * uniform(ctx, 2)
+
+    # Spatial refuges: brackish lagoon excludes O. vulgaris; sand gives burial refuge
+    pred_eff = hab == 1 ? 0.0 :
+               hab == 2 ? p.inlet_overlap :
+               hab == 3 ? (1.0 - p.burial_refuge) : 0.85
+
+    total_prey = cell.juv + cell.adult + cell.ovig
+    denom = 1.0 + 0.014 * total_prey + 0.30
+    pred_rate_ad = eps_pred * pred_eff * p.attack_rate * O_eff / denom
+    pred_rate_jv = 0.65 * pred_rate_ad
+
+    f_trap_ad = trap_v &gt; 0.0 ? p.trap_rate_ad : 0.0
+    f_trap_jv = trap_v &gt; 0.0 ? p.trap_rate_jv : 0.0
+
+    # 1. Juvenile blue crabs: winter settlement from external advection + local coastal spawners
+    winter = (step_in_yr &gt;= 20 || step_in_yr &lt;= 3) ? 1.0 : 0.08
+    local_larvae = p.local_spawn_gain * p.larval_pool[]
+    total_larval_supply = p.env_shock[] * (p.larval_advection + local_larvae) * winter * eps_rec
+    settling = hab == 1 ? total_larval_supply :
+               hab == 2 ? 0.45 * total_larval_supply : 0.03 * total_larval_supply
+
+    cannib_mort = p.cannibalism * cell.adult
+    juv_diff = cell.juv + 0.12 * (m_juv - cell.juv)
+    juv_surv = exp(-(0.08 + 0.07 + cannib_mort + pred_rate_jv + f_trap_jv))
+    new_juv = max(0.0, juv_diff * juv_surv + settling)
+
+    # 2. Resident adult blue crabs: maturation + Sept-Oct ovigerous emigration from lagoon
+    mat_in = 0.075 * cell.juv * exp(-0.45 * cannib_mort)
+    mig_season = (16 &lt;= step_in_yr &lt;= 19) ? 1.0 : 0.0
+    to_ovig = (hab == 1 &amp;&amp; mig_season &gt; 0.0) ? 0.28 * cell.adult : 0.0
+    ad_diff = (cell.adult - to_ovig) + (hab == 1 ? 0.14 : 0.10) * (m_ad - cell.adult)
+    ad_surv = exp(-(0.035 + 0.0008 * cell.adult + pred_rate_ad + f_trap_ad))
+    new_adult = max(0.0, ad_diff * ad_surv + mat_in)
+
+    # 3. Migrating ovigerous females advecting seaward through the tidal inlet bottleneck
+    west_ov = nbrs[IDX_WEST].ovig
+    ov_in = to_ovig + (hab == 2 ? 0.62 * west_ov + 0.16 * m_ov :
+                       hab == 3 ? 0.56 * west_ov + 0.12 * m_ov :
+                       hab == 4 ? 0.42 * west_ov : 0.28 * west_ov + 0.15 * m_ov)
+    ov_stay = 0.28 * cell.ovig
+    ov_surv = exp(-(0.07 + 2.2 * pred_rate_ad + 1.3 * f_trap_ad))
+    new_ovig = max(0.0, (ov_stay + ov_in) * ov_surv)
+
+    # 4. Settled benthic O. vulgaris (semelparous, Shepherd shelter-limited)
+    if hab == 1
+        new_octo = 0.0
+    else
+        K_octo = 0.35 + 8.5 * reef_v + (hab == 4 ? 1.6 : 0.0)
+        octo_mort = (mpa_v &gt; 0.0 ? 0.030 : 0.056) + 0.014 * (cell.octo / max(K_octo, 0.5))
+        rec_pulse = (6 &lt;= step_in_yr &lt;= 11) ? 1.0 : 0.15
+        wild_rec = rec_pulse * (0.25 + 1.15 * reef_v) * (1.0 + 0.30 * mpa_v) /
+                   (1.0 + (cell.octo / max(K_octo, 0.5))^1.8)
+        stock_step = (step_in_yr in (10, 11, 14, 15)) &amp;&amp; (reef_v &gt;= 0.95) &amp;&amp; (hab in (2, 3))
+        stock_in = (p.stocking_on &amp;&amp; stock_step) ?
+                   (625.0 * p.paralarval_survival) / (1.0 + (cell.octo / max(K_octo, 0.5))^1.6) : 0.0
+        octo_diff = cell.octo + 0.08 * (m_oc - cell.octo)
+        new_octo = max(0.0, octo_diff * exp(-octo_mort) + wild_rec + stock_in)
+    end
+
+    return (juv = new_juv, adult = new_adult, ovig = new_ovig, octo = new_octo)
+end
+
+const OCTO_FIELDS = (; octo_forage = KernelField(GaussianKernel(1.22; radius = 2),
+                                                 cell -&gt; cell.octo))
+
+function make_u0(covs)
+    juv   = zeros(Float64, NY, NX)
+    adult = zeros(Float64, NY, NX)
+    ovig  = zeros(Float64, NY, NX)
+    octo  = zeros(Float64, NY, NX)
+    for y in 1:NY, x in 1:NX
+        h = covs.habitat[y, x]
+        h == 0 &amp;&amp; continue
+        if h == 1
+            juv[y, x] = 18.0; adult[y, x] = 14.0
+        elseif h == 2
+            juv[y, x] = 10.0; adult[y, x] = 8.0; octo[y, x] = 1.0 + 4.0 * covs.reef[y, x]
+        elseif h == 3
+            juv[y, x] = 3.0; adult[y, x] = 5.0; octo[y, x] = 0.5 + 3.0 * covs.reef[y, x]
+        else
+            adult[y, x] = 3.0; octo[y, x] = 1.4 + 4.0 * covs.reef[y, x]
+        end
+    end
+    return (; juv, adult, ovig, octo)
+end
+
+function make_spawner_callback(seed::Integer)
+    cb_rng = Xoshiro(UInt64(seed) ⊻ 0x9e3779b97f4a7c15)
+    DiscreteCallback((u, t, int) -&gt; true,
+                     int -&gt; begin
+                         offshore_ov = mean(int.u.ovig[SEA_SPAWN_IDX])
+                         int.p.larval_pool[] = 0.82 * int.p.larval_pool[] + 1.8 * offshore_ov
+                         if mod(int.t, 6) == 0
+                             int.p.env_shock[] = exp(0.32 * randn(cb_rng) - 0.5 * 0.32^2)
+                         end
+                     end; save_positions = (false, false))
+end
+
+function make_ca_prob(strategy::Symbol; p = nothing, seed = 1)
+    covs = strategy_covariates(strategy)
+    u0 = make_u0(covs)
+    base = p === nothing ? (
+        larval_advection = 2.4, local_spawn_gain = 16.0, burial_refuge = 0.55,
+        inlet_overlap = 0.82, paralarval_survival = 0.002, attack_rate = 0.085,
+        cannibalism = 0.011, trap_rate_ad = 0.14, trap_rate_jv = 0.09,
+    ) : p
+    p_eff = merge(base, (; stocking_on = (strategy == :octo_blu_stocking_inlet),
+                           larval_pool = Ref(0.45), env_shock = Ref(1.0)))
+    return CAProblem(OCTO_CRAB_RULE, u0, 96, p_eff;
+                     space = SPACE, seed = seed, covariates = covs,
+                     fields = OCTO_FIELDS, mask = WATER_MASK,
+                     callback = make_spawner_callback(seed))
+end
+
+function summarize_sol(sol)
+    us = sol.u[end-23:end]
+    lag_crabs  = mean(mean(u.juv[LAG_IDX] .+ u.adult[LAG_IDX]) for u in us)
+    sea_ovig   = mean(mean(u.ovig[SEA_SPAWN_IDX]) for u in us)
+    lag_mass   = mean(sum(u.juv[LAG_IDX] .+ u.adult[LAG_IDX]) for u in us)
+    tot_mass   = mean(sum((u.juv .+ u.adult .+ u.ovig)[WATER_MASK]) for u in us)
+    lag_share  = lag_mass / max(tot_mass, 1e-9)
+    octo_inlet = mean(mean(u.octo[INLET_IDX]) for u in us)
+    clam_kg_ha = 420.0 / (1.0 + 0.022 * lag_crabs)
+    return (; lag_crabs, sea_ovig, lag_share, octo_inlet, clam_kg_ha)
+end
+
+const STRATEGIES = [:no_intervention, :dispersed_offshore_reefs,
+                    :inlet_bottleneck_reefs, :octo_blu_stocking_inlet,
+                    :integrated_mpa_inlet_trapping]</code></pre><pre><code class="nohighlight hljs">5-element Vector{Symbol}:
+ :no_intervention
+ :dispersed_offshore_reefs
+ :inlet_bottleneck_reefs
+ :octo_blu_stocking_inlet
+ :integrated_mpa_inlet_trapping</code></pre><h2 id="Part-2:-Quantifying-the-spatial-mismatch-penalty"><a class="docs-heading-anchor" href="#Part-2:-Quantifying-the-spatial-mismatch-penalty">Part 2: Quantifying the spatial mismatch penalty</a><a id="Part-2:-Quantifying-the-spatial-mismatch-penalty-1"></a><a class="docs-heading-anchor-permalink" href="#Part-2:-Quantifying-the-spatial-mismatch-penalty" title="Permalink"></a></h2><p>We contrast all five strategies under two contrasting Adriatic hydrographic regimes — a <strong>semi-closed lagoon</strong> (<code>larval_advection = 1.0</code>) versus an <strong>open-advection coast</strong> (<code>larval_advection = 4.5</code>) — holding the stochastic seed fixed across strategies:</p><pre><code class="language-julia hljs">semi_p = (larval_advection = 1.0, local_spawn_gain = 16.0, burial_refuge = 0.55,
+          inlet_overlap = 0.82, paralarval_survival = 0.004, attack_rate = 0.085,
+          cannibalism = 0.011, trap_rate_ad = 0.14, trap_rate_jv = 0.09)
+open_p = merge(semi_p, (; larval_advection = 4.5))
+
+semi_sols = Dict(s =&gt; solve(make_ca_prob(s; p = semi_p, seed = 42), Synchronous(); saveat = 1)
+                 for s in STRATEGIES)
+open_sols = Dict(s =&gt; solve(make_ca_prob(s; p = open_p, seed = 42), Synchronous(); saveat = 1)
+                 for s in STRATEGIES)
+
+for (label, sols) in [(&quot;Semi-closed lagoon (larval_advection = 1.0)&quot;, semi_sols),
+                      (&quot;Open-advection coast (larval_advection = 4.5)&quot;, open_sols)]
+    println(&quot;\n&quot;, label)
+    println(rpad(&quot;Strategy&quot;, 30), rpad(&quot;Lag. crabs&quot;, 12), rpad(&quot;Lag. share&quot;, 12),
+            rpad(&quot;Inlet octo&quot;, 12), &quot;Clams (kg/ha)&quot;)
+    println(&quot;-&quot;^78)
+    for s in STRATEGIES
+        st = summarize_sol(sols[s])
+        println(rpad(String(s), 30),
+                rpad(round(st.lag_crabs; digits = 1), 12),
+                rpad(string(round(100 * st.lag_share; digits = 1), &quot;%&quot;), 12),
+                rpad(round(st.octo_inlet; digits = 2), 12),
+                round(st.clam_kg_ha; digits = 1))
+    end
+end</code></pre><pre><code class="nohighlight hljs">Semi-closed lagoon (larval_advection = 1.0)
+Strategy                      Lag. crabs  Lag. share  Inlet octo  Clams (kg/ha)
+------------------------------------------------------------------------------
+no_intervention               9.2         83.2%       0.53        349.5
+dispersed_offshore_reefs      9.2         83.6%       0.53        349.5
+inlet_bottleneck_reefs        5.2         85.4%       2.88        377.0
+octo_blu_stocking_inlet       5.0         85.7%       3.96        378.5
+integrated_mpa_inlet_trapping 3.1         86.0%       4.16        393.5
+
+Open-advection coast (larval_advection = 4.5)
+Strategy                      Lag. crabs  Lag. share  Inlet octo  Clams (kg/ha)
+------------------------------------------------------------------------------
+no_intervention               22.2        82.7%       0.53        282.2
+dispersed_offshore_reefs      22.2        83.1%       0.53        282.3
+inlet_bottleneck_reefs        17.2        84.6%       2.88        304.7
+octo_blu_stocking_inlet       16.9        84.9%       3.96        306.4
+integrated_mpa_inlet_trapping 12.0        85.8%       4.16        332.5</code></pre><pre><code class="language-julia hljs"># Figure 1: 2D habitat &amp; Year-4 spatial snapshots (step 90 = autumn migration peak)
+snap_t = 91 # step 90 (t=90 in 0:96) = Sept-Oct Year 4 migration peak
+cov_inlet = strategy_covariates(:inlet_bottleneck_reefs)
+
+hab_map = Float64.(HABITAT) .+ 0.45 .* (cov_inlet.reef .&gt;= 0.95)
+p_hab = heatmap(hab_map; aspect_ratio = :equal, colorbar = false,
+                c = cgrad([:tan, :lightskyblue, :teal, :wheat, :navy, :darkorange]),
+                title = &quot;Coastal–lagoon zones + inlet reefs (1 cell = 1 ha)&quot;,
+                titlefontsize = 9, xlabel = &quot;east–west (×100 m)&quot;, ylabel = &quot;north–south&quot;)
+
+crab_disp = semi_sols[:dispersed_offshore_reefs].u[snap_t].juv .+
+            semi_sols[:dispersed_offshore_reefs].u[snap_t].adult
+crab_inl  = semi_sols[:inlet_bottleneck_reefs].u[snap_t].juv .+
+            semi_sols[:inlet_bottleneck_reefs].u[snap_t].adult
+cmax = max(maximum(crab_disp), maximum(crab_inl))
+
+p_disp = heatmap(crab_disp; aspect_ratio = :equal, clims = (0, cmax), c = :inferno,
+                 title = &quot;Crabs: dispersed offshore reefs (lagoon untouched)&quot;,
+                 titlefontsize = 9, xlabel = &quot;east–west (×100 m)&quot;, ylabel = &quot;north–south&quot;)
+p_inl  = heatmap(crab_inl; aspect_ratio = :equal, clims = (0, cmax), c = :inferno,
+                 title = &quot;Crabs: inlet-bottleneck reefs (semi-closed)&quot;,
+                 titlefontsize = 9, xlabel = &quot;east–west (×100 m)&quot;, ylabel = &quot;north–south&quot;)
+
+octo_inl = semi_sols[:inlet_bottleneck_reefs].u[snap_t].octo
+p_oct = heatmap(octo_inl; aspect_ratio = :equal, c = :viridis,
+                title = &quot;Settled O. vulgaris around inlet dens (ind/ha)&quot;,
+                titlefontsize = 9, xlabel = &quot;east–west (×100 m)&quot;, ylabel = &quot;north–south&quot;)
+
+plot(p_hab, p_oct, p_disp, p_inl; layout = (2, 2), size = (960, 620),
+     left_margin = 3Plots.mm, bottom_margin = 3Plots.mm)</code></pre><p><img src="../35_octopus_crab_spatial_reef_files/figure-commonmark/cell-6-output-1.svg" alt/></p><p>Three spatial findings stand out sharply:</p><ul><li><strong>83%–86% of total blue crab biomass sits inside the warm brackish lagoon refuge</strong> where <em>O. vulgaris</em> cannot persist.</li><li><strong>Dispersing 60 ha of artificial reefs offshore (<code>:dispersed_offshore_reefs</code>) delivers effectively zero benefit</strong> (<code>+0.0</code> to <code>+0.1 kg/ha</code> preserved clams): settled octopuses with a 121.8 m foraging radius never intersect lagoonal nurseries or concentrated migration channels.</li><li><strong>Concentrating the exact same 60 ha of reefs at the tidal inlet bottleneck</strong> intercepts migrating Sept–Oct ovigerous females, cutting lagoon crab density by <strong>43%</strong> in a semi-closed lagoon (<code>9.2 → 5.2 ind/ha</code>, <code>+27.5 kg/ha</code> clams), but by only <strong>23%</strong> on an open-advection coast (<code>22.2 → 17.2 ind/ha</code>) because external Adriatic larvae continually refill the nursery. Adding Octo-Blu paralarval stocking adds only <code>+1.5–1.7 kg/ha</code> above unstocked inlet reefs once shelter crowding sets in, whereas <code>:integrated_mpa_inlet_trapping</code> directly suppresses inner-lagoon crabs in both regimes.</li></ul><h2 id="Part-3:-Stochastic-ensembles-and-variance-decomposition-(variance_components)"><a class="docs-heading-anchor" href="#Part-3:-Stochastic-ensembles-and-variance-decomposition-(variance_components)">Part 3: Stochastic ensembles and variance decomposition (<code>variance_components</code>)</a><a id="Part-3:-Stochastic-ensembles-and-variance-decomposition-(variance_components)-1"></a><a class="docs-heading-anchor-permalink" href="#Part-3:-Stochastic-ensembles-and-variance-decomposition-(variance_components)" title="Permalink"></a></h2><p>We first check spatial stochastic variability with a native <code>CellularAutomataCore</code> <code>EnsembleProblem</code> across 8 replicate hydrographic trajectories, then run a 32-draw × 4-replicate common-random-numbers (CRN) <code>DecisionAnalysis.outcomes</code> ensemble (640 full 40×60×96 CA trajectories) over uncertain <code>(larval_advection, burial_refuge, inlet_overlap, paralarval_survival)</code>:</p><pre><code class="language-julia hljs">ep = EnsembleProblem(make_ca_prob(:inlet_bottleneck_reefs; seed = 1);
+                     prob_func = (prob, ctx) -&gt; make_ca_prob(:inlet_bottleneck_reefs;
+                                                             seed = 100 + ctx.sim_id))
+esol = solve(ep, Synchronous(), EnsembleThreads(); trajectories = 8, saveat = 72:96)
+rep_clams = [summarize_sol(s).clam_kg_ha for s in esol.u]
+println(&quot;EnsembleProblem (8 hydrographic replicates of :inlet_bottleneck_reefs):&quot;)
+println(&quot;  Preserved clams = &quot;, round(mean(rep_clams); digits = 2),
+        &quot; ± &quot;, round(std(rep_clams); digits = 2), &quot; kg/ha\n&quot;)
+
+struct SpatialCrabModel
+    strategy::Symbol
+    params::NamedTuple
+end
+DecisionAnalysis.with_parameters(m::SpatialCrabModel, θ) =
+    SpatialCrabModel(m.strategy, merge(m.params, θ))
+DecisionAnalysis.apply_action(m::SpatialCrabModel, a::Symbol) =
+    SpatialCrabModel(a, m.params)
+function DecisionAnalysis.simulate(m::SpatialCrabModel; rng)
+    sd = Int(rand(rng, UInt32))
+    prob = make_ca_prob(m.strategy; p = m.params, seed = sd)
+    return solve(prob, Synchronous(); saveat = 72:96)
+end
+function DecisionAnalysis.outcome(::SpatialCrabModel, sol)
+    st = summarize_sol(sol)
+    return (; clam_kg_ha = st.clam_kg_ha, lag_crabs = st.lag_crabs,
+            sea_ovig = st.sea_ovig, lag_share = st.lag_share)
+end
+
+rng = Xoshiro(20261128)
+N_draws = 32
+draws = (
+    larval_advection    = 0.8 .+ 4.2 .* rand(rng, N_draws),
+    burial_refuge       = 0.30 .+ 0.45 .* rand(rng, N_draws),
+    inlet_overlap       = 0.55 .+ 0.38 .* rand(rng, N_draws),
+    paralarval_survival = 10.0 .^ (-4.0 .+ 2.0 .* rand(rng, N_draws)),
+)
+base_p = (
+    larval_advection = 2.4, local_spawn_gain = 16.0, burial_refuge = 0.55,
+    inlet_overlap = 0.82, paralarval_survival = 0.002, attack_rate = 0.085,
+    cannibalism = 0.011, trap_rate_ad = 0.14, trap_rate_jv = 0.09,
+)
+
+ot = DecisionAnalysis.outcomes(SpatialCrabModel(:no_intervention, base_p),
+                               STRATEGIES, draws;
+                               replicates = 4, seed = 20261128, threaded = true)
+pt_clam   = payoff_table(ot, o -&gt; o.clam_kg_ha)
+prob_clam = DecisionProblem(pt_clam, SampleBelief(ot); baseline = :no_intervention)
+eu_clam   = decide(prob_clam, MaxExpectedUtility()).scores
+vc        = variance_components(prob_clam)
+
+println(rpad(&quot;Strategy&quot;, 30), rpad(&quot;E[clam]&quot;, 10), rpad(&quot;Total Var&quot;, 11),
+        rpad(&quot;Param Var&quot;, 11), rpad(&quot;Sim Var&quot;, 10), &quot;Param share&quot;)
+println(&quot;-&quot;^84)
+for (i, r) in enumerate(vc)
+    println(rpad(String(r.action), 30),
+            rpad(round(eu_clam[i]; digits = 1), 10),
+            rpad(round(r.total; digits = 1), 11),
+            rpad(round(r.parameter; digits = 1), 11),
+            rpad(round(r.simulation; digits = 1), 10),
+            string(round(100 * r.parameter_share; digits = 1), &quot;%&quot;))
+end</code></pre><pre><code class="nohighlight hljs">EnsembleProblem (8 hydrographic replicates of :inlet_bottleneck_reefs):
+  Preserved clams = 344.6 ± 8.63 kg/ha
+
+Strategy                      E[clam]   Total Var  Param Var  Sim Var   Param share
+------------------------------------------------------------------------------------
+no_intervention               316.2     447.6      423.1      24.5      94.5%
+dispersed_offshore_reefs      316.2     447.7      423.2      24.5      94.5%
+inlet_bottleneck_reefs        338.9     502.7      483.8      19.0      96.2%
+octo_blu_stocking_inlet       339.8     515.0      496.3      18.7      96.4%
+integrated_mpa_inlet_trapping 363.3     357.6      343.8      13.7      96.2%</code></pre><pre><code class="language-julia hljs"># Figure 2: Seasonal trajectories + parameter vs spatial-stochastic variance decomposition
+ts = (0:96) ./ 24.0
+lag_traj(sol) = [mean(u.juv[LAG_IDX] .+ u.adult[LAG_IDX]) for u in sol.u]
+
+cols_s = [:gray45, :darkorange, :steelblue, :purple, :teal]
+short_s = [&quot;no_int&quot;, &quot;disp_reef&quot;, &quot;inlet_reef&quot;, &quot;octo_blu&quot;, &quot;integrated&quot;]
+
+p_traj = plot(; xlabel = &quot;year&quot;, ylabel = &quot;mean inner-lagoon crabs (ind/ha)&quot;,
+              title = &quot;Lagoon crab density: semi-closed (solid) vs. open (dash)&quot;,
+              titlefontsize = 9, legend = :topleft)
+for (i, s) in enumerate(STRATEGIES)
+    plot!(p_traj, ts, lag_traj(semi_sols[s]); color = cols_s[i], lw = 2.0, label = short_s[i])
+    plot!(p_traj, ts, lag_traj(open_sols[s]); color = cols_s[i], lw = 1.4, ls = :dash, label = &quot;&quot;)
+end
+
+p_vc = plot(; xticks = (1:length(STRATEGIES), short_s), xrotation = 18,
+            ylabel = &quot;variance of Year-4 clams (kg/ha)²&quot;,
+            title = &quot;Structural parameter vs. hydrographic-shock variance&quot;,
+            titlefontsize = 9, legend = :topright)
+p_var = [r.parameter for r in vc]
+s_var = [r.simulation for r in vc]
+bar!(p_vc, 1:length(STRATEGIES), p_var; color = :steelblue, label = &quot;parameter variance (94–96%)&quot;)
+bar!(p_vc, 1:length(STRATEGIES), s_var; bottom = p_var, color = :crimson,
+     label = &quot;stochastic shock variance (4–6%)&quot;)
+
+plot(p_traj, p_vc; layout = (1, 2), size = (960, 390),
+     left_margin = 5Plots.mm, bottom_margin = 7Plots.mm)</code></pre><p><img src="../35_octopus_crab_spatial_reef_files/figure-commonmark/cell-8-output-1.svg" alt/></p><p><code>variance_components</code> reveals that <strong>94.5%–96.4%</strong> of total payoff variance stems from structural ecological parameters (above all coastal larval advection and inlet overlap) rather than residual hydrographic stochasticity (3.6%–5.5% across 4 replicates). That points directly to the regional allocation problem: before deploying artificial reefs or trapping across heterogeneous Adriatic lagoons, <strong>where does pre-siting habitat and connectivity surveying pay for itself?</strong></p><h2 id="Part-4:-Multi-inlet-Adriatic-portfolio-optimisation-(survey_or_act-HiGHS)"><a class="docs-heading-anchor" href="#Part-4:-Multi-inlet-Adriatic-portfolio-optimisation-(survey_or_act-HiGHS)">Part 4: Multi-inlet Adriatic portfolio optimisation (<code>survey_or_act</code> + <code>HiGHS</code>)</a><a id="Part-4:-Multi-inlet-Adriatic-portfolio-optimisation-(survey_or_act-HiGHS)-1"></a><a class="docs-heading-anchor-permalink" href="#Part-4:-Multi-inlet-Adriatic-portfolio-optimisation-(survey_or_act-HiGHS)" title="Permalink"></a></h2><p>Shauer et al. (<a href="#ref-Shauer2026">2026</a>) documented stark spatial heterogeneity in <em>C. sapidus</em> invasion structure across the Adriatic (1,394 crabs across 882 traps: adult-dominated northern sites versus juvenile- and female-rich central-west and southern lagoons). We stylise six Adriatic coastal–lagoon management units (<code>Po_Delta_North</code>, <code>Comacchio_Lagoon</code>, <code>Cesenatico_Barrier</code>, <code>Riccione_Reefs</code>, <code>Lesina_Lagoon</code>, <code>Varano_Lagoon</code>) with site priors over four spatial regimes (<code>open_low_ov</code>, <code>open_high_ov</code>, <code>semi_low_ov</code>, <code>semi_high_ov</code>) calibrated to our 2D CA findings. Payoffs are <strong>preserved native clam-bed hectares-equivalent (ha-eq)</strong> over <code>:no_intervention</code>, and costs are <strong>annual operational effort-days</strong> (for <code>:inlet_reefs</code>, <code>:integrated_trapping</code>, and a pre-siting connectivity &amp; overlap survey costing 16–18 effort-days).</p><p>We apply <code>DecisionAnalysis.survey_or_act</code> (<a href="#ref-Raymond2020">Raymond et al. 2020</a>) to each inlet individually, then optimise the multi-inlet portfolio across a sweep of regional effort budgets using both exact branch-and-bound (<code>select_under_budget(; method = :exact)</code>) and the integer programme <code>budget_selection_model(...; integer = true)</code> solved with <code>HiGHS.Optimizer</code>:</p><pre><code class="language-julia hljs">st_adr  = [:open_low_ov, :open_high_ov, :semi_low_ov, :semi_high_ov]
+act_adr = [:no_intervention, :inlet_reefs, :integrated_trapping]
+
+sites = [
+    (name = :Po_Delta_North,     area = 1.35, prior = [35//100, 35//100, 15//100, 15//100],
+     reef_cost = 65, integ_cost = 145, surv_cost = 18),
+    (name = :Comacchio_Lagoon,   area = 1.25, prior = [20//100, 20//100, 30//100, 30//100],
+     reef_cost = 60, integ_cost = 135, surv_cost = 18),
+    (name = :Cesenatico_Barrier, area = 0.90, prior = [30//100, 45//100, 10//100, 15//100],
+     reef_cost = 52, integ_cost = 120, surv_cost = 16),
+    (name = :Riccione_Reefs,     area = 0.85, prior = [25//100, 45//100, 10//100, 20//100],
+     reef_cost = 50, integ_cost = 115, surv_cost = 16),
+    (name = :Lesina_Lagoon,      area = 1.15, prior = [15//100, 15//100, 40//100, 30//100],
+     reef_cost = 58, integ_cost = 130, surv_cost = 18),
+    (name = :Varano_Lagoon,      area = 1.05, prior = [40//100, 20//100, 25//100, 15//100],
+     reef_cost = 56, integ_cost = 125, surv_cost = 18),
+]
+
+L_site = Rational{Int}[
+    76//100 10//100 10//100  4//100;
+    10//100 76//100  4//100 10//100;
+    10//100  4//100 76//100 10//100;
+     4//100 10//100 10//100 76//100;
+]
+exp_site = Experiment(L_site; signals = [:z_ol, :z_oh, :z_sl, :z_sh], states = st_adr)
+
+# Calibrated ha-eq clam-bed preservation gain per unit area over :no_intervention
+Q_unit = Float64[
+     0.0   0.0   0.0   0.0;   # :no_intervention
+     4.0  28.0  10.0  46.0;   # :inlet_reefs
+    32.0  46.0  74.0  88.0;   # :integrated_trapping
+]
+
+units = map(sites) do s
+    pt = PayoffTable(act_adr, st_adr, s.area .* Q_unit)
+    dp = DecisionProblem(pt, Float64.(s.prior); baseline = :no_intervention)
+    survey_or_act(dp, exp_site;
+                  action_costs = [:no_intervention =&gt; 0.0,
+                                  :inlet_reefs =&gt; Float64(s.reef_cost),
+                                  :integrated_trapping =&gt; Float64(s.integ_cost)],
+                  survey_cost = Float64(s.surv_cost))
+end
+
+println(rpad(&quot;Adriatic site&quot;, 20), rpad(&quot;Choice&quot;, 10), rpad(&quot;Act-now action&quot;, 21),
+        rpad(&quot;CE(now)&quot;, 9), rpad(&quot;CE(surv)&quot;, 10), rpad(&quot;E[cost]&quot;, 9), &quot;E[gain]&quot;)
+println(&quot;-&quot;^88)
+for (s, u) in zip(sites, units)
+    println(rpad(String(s.name), 20),
+            rpad(String(u.choice), 10),
+            rpad(String(u.act_now.action), 21),
+            rpad(round(u.act_now.cost_effectiveness; digits = 3), 9),
+            rpad(round(u.survey.cost_effectiveness; digits = 3), 10),
+            rpad(round(u.cost; digits = 1), 9),
+            round(u.value; digits = 1))
+end</code></pre><pre><code class="nohighlight hljs">Adriatic site       Choice    Act-now action       CE(now)  CE(surv)  E[cost]  E[gain]
+----------------------------------------------------------------------------------------
+Po_Delta_North      survey    integrated_trapping  0.48     0.493     90.6     44.6
+Comacchio_Lagoon    act_now   integrated_trapping  0.594    0.577     135.0    80.2
+Cesenatico_Barrier  survey    integrated_trapping  0.382    0.39      74.7     29.1
+Riccione_Reefs      act_now   inlet_reefs          0.405    0.402     50.0     20.2
+Lesina_Lagoon       act_now   integrated_trapping  0.599    0.563     130.0    77.9
+Varano_Lagoon       act_now   integrated_trapping  0.451    0.446     125.0    56.4</code></pre><pre><code class="language-julia hljs">println(&quot;\nRegional portfolio allocation across effort-day budgets:&quot;)
+println(rpad(&quot;Budget&quot;, 8), rpad(&quot;Greedy&quot;, 9), rpad(&quot;Exact&quot;, 9), rpad(&quot;HiGHS&quot;, 9),
+        rpad(&quot;Act-now&quot;, 10), &quot;Exact (:chosen) selected inlets&quot;)
+println(&quot;-&quot;^88)
+for B in [180.0, 280.0, 360.0, 460.0]
+    sel_g   = select_under_budget(units, B; option = :chosen, method = :greedy)
+    sel_e   = select_under_budget(units, B; option = :chosen, method = :exact)
+    sel_now = select_under_budget(units, B; option = :act_now, method = :exact)
+    prog    = budget_selection_model(units, B; option = :chosen, integer = true)
+    sol_mip = solve_program(prog; optimizer = HiGHS.Optimizer)
+    @assert isapprox(sol_mip.objective, sel_e.value; atol = 1e-6)
+    println(rpad(Int(B), 8),
+            rpad(round(sel_g.value; digits = 2), 9),
+            rpad(round(sel_e.value; digits = 2), 9),
+            rpad(round(sol_mip.objective; digits = 2), 9),
+            rpad(round(sel_now.value; digits = 2), 10),
+            join([String(sites[i].name) for i in sel_e.selected], &quot;, &quot;))
+end</code></pre><pre><code class="nohighlight hljs">Regional portfolio allocation across effort-day budgets:
+Budget  Greedy   Exact    HiGHS    Act-now   Exact (:chosen) selected inlets
+----------------------------------------------------------------------------------------
+180     98.08    98.08    98.08    98.08     Riccione_Reefs, Lesina_Lagoon
+280     158.1    158.1    158.1    158.1     Comacchio_Lagoon, Lesina_Lagoon
+360     202.73   202.73   202.73   178.33    Po_Delta_North, Comacchio_Lagoon, Lesina_Lagoon
+460     222.96   234.72   234.72   247.99    Comacchio_Lagoon, Riccione_Reefs, Lesina_Lagoon, Varano_Lagoon</code></pre><pre><code class="language-julia hljs"># Figure 3: Per-site survey_or_act cost-effectiveness + multi-inlet budget frontier
+s_names = [&quot;Po Delta&quot;, &quot;Comacchio&quot;, &quot;Cesenatico&quot;, &quot;Riccione&quot;, &quot;Lesina&quot;, &quot;Varano&quot;]
+ce_now  = [u.act_now.cost_effectiveness for u in units]
+ce_surv = [u.survey.cost_effectiveness for u in units]
+
+p_ce = plot(; xticks = (1:6, s_names), xrotation = 20,
+            ylabel = &quot;expected clam gain / effort-day&quot;,
+            title = &quot;Per-inlet survey-first vs. act-now cost-effectiveness&quot;,
+            titlefontsize = 9, legend = :topright)
+bar!(p_ce, (1:6) .- 0.18, ce_now; bar_width = 0.34, color = :steelblue, label = &quot;act now&quot;)
+bar!(p_ce, (1:6) .+ 0.18, ce_surv; bar_width = 0.34, color = :darkorange, label = &quot;survey first&quot;)
+
+budgets = collect(100.0:20.0:540.0)
+v_exact_ch = [select_under_budget(units, B; option = :chosen, method = :exact).value for B in budgets]
+v_greed_ch = [select_under_budget(units, B; option = :chosen, method = :greedy).value for B in budgets]
+v_exact_nw = [select_under_budget(units, B; option = :act_now, method = :exact).value for B in budgets]
+v_exact_sv = [select_under_budget(units, B; option = :survey, method = :exact).value for B in budgets]
+
+p_bud = plot(budgets, v_exact_ch; lw = 2.4, color = :teal, label = &quot;chosen (exact / HiGHS)&quot;,
+             xlabel = &quot;regional effort budget (effort-days)&quot;,
+             ylabel = &quot;expected preserved clams (ha-eq)&quot;,
+             title = &quot;Multi-inlet Adriatic allocation frontier&quot;,
+             titlefontsize = 9, legend = :bottomright)
+plot!(p_bud, budgets, v_greed_ch; lw = 1.8, ls = :dash, color = :crimson, label = &quot;chosen (greedy)&quot;)
+plot!(p_bud, budgets, v_exact_nw; lw = 1.8, ls = :dot, color = :steelblue, label = &quot;never survey (exact)&quot;)
+plot!(p_bud, budgets, v_exact_sv; lw = 1.8, ls = :dashdot, color = :darkorange, label = &quot;always survey (exact)&quot;)
+
+plot(p_ce, p_bud; layout = (1, 2), size = (960, 390),
+     left_margin = 5Plots.mm, bottom_margin = 7Plots.mm)</code></pre><p><img src="../35_octopus_crab_spatial_reef_files/figure-commonmark/cell-11-output-1.svg" alt/></p><p>The regional allocation results show how spatial heterogeneity translates directly into surveying and budgeting decisions:</p><ul><li><strong>Three distinct per-inlet prescriptions emerge from <code>survey_or_act</code>:</strong><ul><li><strong>Survey first (<code>:survey</code>):</strong> <code>Po_Delta_North</code> (<code>CE = 0.493</code> vs. <code>0.480</code>, lowering expected effort from <code>145</code> to <code>90.6</code> effort-days) and <code>Cesenatico_Barrier</code> (<code>0.390</code> vs. <code>0.382</code>, expected effort <code>120 → 74.7</code>), where high uncertainty over overlap and larval openness means pre-siting monitoring avoids wasted heavy deployments.</li><li><strong>Immediate <code>:inlet_reefs</code>:</strong> <code>Riccione_Reefs</code> (<code>CE = 0.405</code>, cost <code>50</code> effort-days), a compact reef-rich corridor where inlet dens are immediately cost-effective.</li><li><strong>Immediate <code>:integrated_trapping</code>:</strong> <code>Comacchio_Lagoon</code> (<code>0.594</code>), <code>Lesina_Lagoon</code> (<code>0.599</code>), and <code>Varano_Lagoon</code> (<code>0.451</code>), large semi-closed/nursery lagoons where waiting delays high-return clam-bed protection.</li></ul></li><li><strong>Surveys expand regional reach at intermediate budgets, and exact MILP beats greedy:</strong> at a <strong>360 effort-day</strong> budget, allowing pre-siting surveys (<code>:chosen</code>, <code>202.73 ha-eq</code>) outperforms never surveying (<code>:act_now</code>, <code>178.33 ha-eq</code>) by <strong>+24.4 ha-eq (+13.7%)</strong> because surveying <code>Po_Delta_North</code> frees enough budget to fund <code>Po_Delta_North</code>, <code>Comacchio_Lagoon</code>, and <code>Lesina_Lagoon</code> together. At <strong>460 effort-days</strong>, exact 0–1 optimisation (<code>select_under_budget(; method = :exact)</code> = <code>234.72</code>, matching <code>HiGHS</code> MILP identically) beats Raymond et al.’s greedy ratio heuristic (<code>222.96</code>) by <strong>+11.76 ha-eq (+5.3%)</strong>.</li></ul><h2 id="Management-takeaways"><a class="docs-heading-anchor" href="#Management-takeaways">Management takeaways</a><a id="Management-takeaways-1"></a><a class="docs-heading-anchor-permalink" href="#Management-takeaways" title="Permalink"></a></h2><ol><li><strong>Spatial reef placement matters as much as total reef area:</strong>  because ~83%–86% of lagoonal blue crabs occupy warm brackish  nurseries beyond <em>O. vulgaris</em>’s 121.8 m reef foraging radius, 60 ha  of dispersed offshore reefs deliver negligible clam-bed protection  (<code>+0.0</code> to <code>+0.1 kg/ha</code>), whereas concentrating the same footprint  at the tidal inlet bottleneck intercepts migrating ovigerous females  (<code>+27.5 kg/ha</code> in semi-closed lagoons, dropping to <code>+22.5 kg/ha</code>  under open coastal advection).</li><li><strong>Structural ecological uncertainty overwhelms spatial  stochasticity:</strong> 94.5%–96.4% of clam-bed payoff variance arises from  uncertain larval advection, inlet overlap, and burial refuges rather  than interannual hydrographic shocks.</li><li><strong>Target pre-siting surveys to uncertain mixed-regime inlets and  optimise globally:</strong> pairing <code>survey_or_act</code> with exact 0–1 budget  optimisation (<code>HiGHS</code>) selectively surveys uncertain open-coast  inlets (<code>Po_Delta_North</code>, <code>Cesenatico_Barrier</code>) while funding  immediate integrated trapping in high-return nursery lagoons  (<code>Comacchio_Lagoon</code>, <code>Lesina_Lagoon</code>), outperforming both naive  “never survey” rules and greedy budget heuristics.</li></ol><h2 id="References"><a class="docs-heading-anchor" href="#References">References</a><a id="References-1"></a><a class="docs-heading-anchor-permalink" href="#References" title="Permalink"></a></h2><div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;"><div id="ref-ArechavalaLopez2019" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;"><p>Arechavala-Lopez, Pablo et al. 2019. “Common Octopus Settled in Human-Altered Mediterranean Coastal Waters: From Individual Home Range to Population Dynamics.” <em>ICES Journal of Marine Science</em> 76 (2): 585–97. <a href="https://doi.org/10.1093/icesjms/fsy182">https://doi.org/10.1093/icesjms/fsy182</a>.</p></div><div id="ref-Falco2025" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;"><p>Falco, Francesca et al. 2025. “Predation by Native Mediterranean Species on the Invasive Blue Crab.” <em>Animals</em> 15: 3566. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12729645/">https://pmc.ncbi.nlm.nih.gov/articles/PMC12729645/</a>.</p></div><div id="ref-Fernandez2025" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;"><p>Fernández, Á. et al. 2025. “First Records of Wild <em>Octopus Vulgaris</em> Preying on Adult Invasive Blue Crabs.” <em>Mediterranean Marine Science</em>. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11806378/">https://pmc.ncbi.nlm.nih.gov/articles/PMC11806378/</a>.</p></div><div id="ref-Garside2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;"><p>Garside, Christopher J., Tim M. Glasby, Melinda A. Coleman, Brendan P. Kelaher, and Melanie J. Bishop. 2015. “Putative Predators of <em>Carcinus Maenas</em> in Eastern Australia.” <em>Estuaries and Coasts</em> 38: 1557–68.</p></div><div id="ref-Grosholz2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;"><p>Grosholz, Edwin, Gail Ashton, Marko Bradley, et al. 2021. “Stage-Specific Overcompensation, the Hydra Effect, and the Failure to Eradicate an Invasive Predator.” <em>Proceedings of the National Academy of Sciences</em> 118 (12): e2003955118. <a href="https://doi.org/10.1073/pnas.2003955118">https://doi.org/10.1073/pnas.2003955118</a>.</p></div><div id="ref-Livore2025" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;"><p>Livore, Juan Pablo et al. 2025. “Predator-Prey Interaction Between a Native Octopus and an Invasive Crab.” <em>Estuarine, Coastal and Shelf Science</em> 319: 109253.</p></div><div id="ref-Marchessaux2023" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;"><p>Marchessaux, Guillaume, Vojsava Gjoni, and Gianluca Sarà. 2023. “Environmental Drivers of Size-Based Population Structure, Sexual Maturity and Fecundity of Invasive Blue Crab in the Mediterranean Sea.” <em>PLoS ONE</em> 18 (8): e0289611. <a href="https://doi.org/10.1371/journal.pone.0289611">https://doi.org/10.1371/journal.pone.0289611</a>.</p></div><div id="ref-Noe2018" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;"><p>Noè, S. et al. 2018. “Native Predators Control the Population of an Invasive Crab in No-Take Marine Protected Areas.” <em>Aquatic Conservation: Marine and Freshwater Ecosystems</em> 28: 1229–37. <a href="https://doi.org/10.1002/aqc.2921">https://doi.org/10.1002/aqc.2921</a>.</p></div><div id="ref-Powell2022" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;"><p>Powell, J. et al. 2022. “Octopus Aquaculture: Welfare Practices and Challenges.” <em>Frontiers in Marine Science</em> 9: 9484201. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9484201/">https://pmc.ncbi.nlm.nih.gov/articles/PMC9484201/</a>.</p></div><div id="ref-Raymond2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;"><p>Raymond, Carolyn V., Li Wen, Neil Mitchell, Luciana Möller, Luciano B. Beheregaray, and Ayesha I. T. Tulloch. 2020. “Combining Species Distribution Models and Value of Information Analysis for Spatial Allocation of Conservation Resources.” <em>Journal of Applied Ecology</em> 57 (4): 819–30. <a href="https://doi.org/10.1111/1365-2664.13580">https://doi.org/10.1111/1365-2664.13580</a>.</p></div><div id="ref-RoaUreta2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;"><p>Roa-Ureta, Rubén H. et al. 2021. “Estimation of the Spawning Stock and Recruitment Relationship of <em>Octopus Vulgaris</em> in Asturias with Generalized Depletion Models.” <em>ICES Journal of Marine Science</em> 78 (6): 2256–70. <a href="https://doi.org/10.1093/icesjms/fsab113">https://doi.org/10.1093/icesjms/fsab113</a>.</p></div><div id="ref-Shauer2026" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;"><p>Shauer, M. et al. 2026. “Heterogeneity of Atlantic Blue Crab Invasion Stages and Population Structure in the Adriatic Sea.” <em>Frontiers in Marine Science</em> 13: 1852490. <a href="https://doi.org/10.3389/fmars.2026.1852490">https://doi.org/10.3389/fmars.2026.1852490</a>.</p></div><div id="ref-Zaragoza2026" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;"><p>Zaragoza, N. et al. 2026. “Life-History Traits of the Common Octopus from the Balearic Islands.” <em>Fishes</em> 11 (8): 463. <a href="https://www.mdpi.com/2410-3888/11/8/463">https://www.mdpi.com/2410-3888/11/8/463</a>.</p></div></div></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../34_viral_resilience/">« Resilience of a viral front near its threshold</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Thursday 3 December 2026 21:55">Thursday 3 December 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
