@@ -359,9 +359,18 @@ function citrus_latent_step!(rng, z::CitrusLatent, θ, fit::CitrusFit)
     for k in 1:n
         tE, tI = z.infected[k], z.symptomatic[k]
         if fit.upper[k] == CITRUS_NEVER
-            tE′ = (rand(rng) < 0.5 || tmin > T) ? CITRUS_NEVER : rand(rng, tmin:T)
+            n_cand = T - tmin + 1
+            tE′ = (rand(rng) < 0.5 || n_cand <= 0) ? CITRUS_NEVER : rand(rng, tmin:T)
             tI′ = CITRUS_NEVER
-            logq = 0.0
+            # Independence proposal has q(NEVER) = 1/2 and q(t) = 1/(2*n_cand), so
+            # log(q(old)/q(new)) is +log(n_cand) for NEVER -> t and -log(n_cand) for t -> NEVER.
+            logq = if n_cand <= 0 || (tE == CITRUS_NEVER) == (tE′ == CITRUS_NEVER)
+                0.0
+            elseif tE == CITRUS_NEVER
+                log(n_cand)
+            else
+                -log(n_cand)
+            end
         else
             tI′ = rand(rng, (fit.lower[k] + 1):(fit.upper[k]))
             tI′ - 1 >= tmin || continue

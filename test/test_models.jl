@@ -3307,6 +3307,31 @@ end
     end
     @test isfinite(citrus_loglik(θ, z, fit))
     @test_throws ArgumentError citrus_latent(fit; δ = 27.5)
+
+    # EcologicalCellularAutomata-001: single never-symptomatic tree MH stationary distribution
+    # must match exact conditional law (verifying ±log(T - tmin + 1) Hastings ratio)
+    fit1 = CBS.CitrusFit(
+        [0.0 2.0], 1, [0], [CBS.CITRUS_NEVER], 32
+    )
+    θ1 = (α = 3.0, β = 1.5, ρ = 0.05, δ = 22.0) # tmin = 23, T = 32 => 10 candidate months
+    cand_states = vcat([CBS.CITRUS_NEVER], collect(23:32))
+    lps = [citrus_loglik(θ1, CBS.CitrusLatent([s], [CBS.CITRUS_NEVER]), fit1) for s in cand_states]
+    m_lp = maximum(lps)
+    weights = exp.(lps .- m_lp)
+    exact_p_never = weights[1] / sum(weights)
+    z1 = CBS.CitrusLatent([CBS.CITRUS_NEVER], [CBS.CITRUS_NEVER])
+    rng_mh = Random.Xoshiro(2026)
+    n_burn = 500
+    n_samp = 15_000
+    for _ in 1:n_burn
+        citrus_latent_step!(rng_mh, z1, θ1, fit1)
+    end
+    n_never = 0
+    for _ in 1:n_samp
+        citrus_latent_step!(rng_mh, z1, θ1, fit1)
+        n_never += (z1.infected[1] == CBS.CITRUS_NEVER)
+    end
+    @test isapprox(n_never / n_samp, exact_p_never; atol = 0.03)
 end
 
 @testset "decal_dunes" begin
