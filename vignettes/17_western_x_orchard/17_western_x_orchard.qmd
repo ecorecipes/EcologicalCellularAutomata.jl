@@ -55,17 +55,22 @@ The orchard is 20 × 30 trees, planted together. Each month:
 Between 2 and 8% of the trees start visited.
 
 ```{julia}
+#| label: fig-western-x-orchard
+#| fig-cap: "Progression of Western X-disease across a 20 × 30 cherry orchard at years 0, 4, 7, and 10 using a colour-blind-safe six-state key (white removed, sky blue unvisited, yellow visited, amber infected, vermillion visible, indigo high)."
+#| fig-alt: "Four side-by-side 20 by 30 orchard maps at years 0, 4, 7, and 10 with a labelled six-state colour bar showing infection spreading from a few initially visited trees to engulf nearly the entire orchard by year 10."
 prob = problem(:western_x_orchard; seed=1)
 sol = solve(prob; saveat=12)
-colours = cgrad([:white, :forestgreen, :khaki, :orange, :red, :darkred], 6; categorical=true)
+colours = cgrad(["#FFFFFF", "#56B4E9", "#F0E442", "#E69F00", "#D55E00", "#332288"], 6; categorical=true)
+wx_labels = ["removed", "unvisited", "visited", "infected", "visible", "high"]
 plot([heatmap(sol.u[y + 1].state; c=colours, clims=(-0.5, 5.5), aspect_ratio=1,
-              colorbar=y == 10, xticks=false, yticks=false, title="year $y",
+              colorbar=y == 10, colorbar_ticks=(0:5, wx_labels),
+              xticks=false, yticks=false, title="year $y",
               titlefontsize=10) for y in (0, 4, 7, 10)]...;
-     layout=grid(1, 4; widths=[0.22, 0.22, 0.22, 0.34]), size=(900, 210))
+     layout=grid(1, 4; widths=[0.21, 0.21, 0.21, 0.37]), size=(980, 230))
 ```
 
-States from green (unvisited) through yellow (visited), orange (infected) and
-red (visible) to dark red (high). Infection spreads from the first trees to
+States from sky blue (unvisited) through yellow (visited), amber (infected) and
+vermillion (visible) to indigo (high). Infection spreads from the first trees to
 their neighbours, and the orchard is largely diseased within a decade.
 
 ## Calibrating the unknowns
@@ -98,6 +103,9 @@ against the source's 103,516 lb and -$166,765 for the baseline, and 424,959 lb
 and $170,046 for an orchard without disease.
 
 ```{julia}
+#| label: fig-western-x-yield
+#| fig-cap: "Annual cherry yield (lb per acre) over 25 years comparing a disease-free orchard against an unmanaged diseased orchard and published source points (black crosses)."
+#| fig-alt: "Two-curve plot with circular markers showing yield plateauing high without disease while collapsing to zero around year 15 without management, matching the source cross markers."
 plot(1:25, [healthy.yearly baseline.yearly]; marker=:circle, ms=3, lw=1.5,
      label=["no disease" "no management"], xlabel="year", ylabel="yield (lb an acre)",
      size=(650, 340), legend=:topright)
@@ -146,6 +154,9 @@ removal against the share of symptomatic trees at which it starts. Forty runs
 each:
 
 ```{julia}
+#| label: fig-western-x-thresholds
+#| fig-cap: "Orchard net present value (thousands of dollars, mean of 40 runs) versus symptomatic action threshold for cutting alone versus cutting and replanting, overlaid with source benchmarks (crosses)."
+#| fig-alt: "Two-curve plot declining as the intervention threshold rises from 1% to 30% symptomatic trees, showing cut-and-replant maintaining positive NPV up to higher thresholds than cutting alone."
 thresholds = (0.01, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3)
 sweep = Dict((s, θ) => summarise(runs(; n=40, strategy=s, pmap=(; threshold=θ))).npv
              for s in (:threshold_cut, :threshold_replant) for θ in thresholds)

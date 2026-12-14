@@ -54,19 +54,34 @@ Between 2 and 8% of the trees start visited.
 ``` julia
 prob = problem(:western_x_orchard; seed=1)
 sol = solve(prob; saveat=12)
-colours = cgrad([:white, :forestgreen, :khaki, :orange, :red, :darkred], 6; categorical=true)
+colours = cgrad(["#FFFFFF", "#56B4E9", "#F0E442", "#E69F00", "#D55E00", "#332288"], 6; categorical=true)
+wx_labels = ["removed", "unvisited", "visited", "infected", "visible", "high"]
 plot([heatmap(sol.u[y + 1].state; c=colours, clims=(-0.5, 5.5), aspect_ratio=1,
-              colorbar=y == 10, xticks=false, yticks=false, title="year $y",
+              colorbar=y == 10, colorbar_ticks=(0:5, wx_labels),
+              xticks=false, yticks=false, title="year $y",
               titlefontsize=10) for y in (0, 4, 7, 10)]...;
-     layout=grid(1, 4; widths=[0.22, 0.22, 0.22, 0.34]), size=(900, 210))
+     layout=grid(1, 4; widths=[0.21, 0.21, 0.21, 0.37]), size=(980, 230))
 ```
 
-![](17_western_x_orchard_files/figure-commonmark/cell-3-output-1.svg)
+```@raw html
+<div id="fig-western-x-orchard">
+```
 
-States from green (unvisited) through yellow (visited), orange
-(infected) and red (visible) to dark red (high). Infection spreads from
-the first trees to their neighbours, and the orchard is largely diseased
-within a decade.
+![Four side-by-side 20 by 30 orchard maps at years 0, 4, 7, and 10 with a labelled six-state colour bar showing infection spreading from a few initially visited trees to engulf nearly the entire orchard by year 10.](17_western_x_orchard_files/figure-commonmark/fig-western-x-orchard-output-1.svg)
+
+Figure 1: Progression of Western X-disease across a 20 × 30 cherry
+orchard at years 0, 4, 7, and 10 using a colour-blind-safe six-state key
+(white removed, sky blue unvisited, yellow visited, amber infected,
+vermillion visible, indigo high).
+
+```@raw html
+</div>
+```
+
+States from sky blue (unvisited) through yellow (visited), amber
+(infected) and vermillion (visible) to indigo (high). Infection spreads
+from the first trees to their neighbours, and the orchard is largely
+diseased within a decade.
 
 ## Calibrating the unknowns
 
@@ -95,7 +110,7 @@ healthy = summarise(runs(; n=1, disease=false))
 (baseline=(baseline.yield, baseline.npv), healthy=(healthy.yield, healthy.npv))
 ```
 
-    (baseline = (101315, -169013), healthy = (425700, 179758))
+    (baseline = (101012, -169467), healthy = (425700, 179758))
 
 against the source’s 103,516 lb and -\$166,765 for the baseline, and
 424,959 lb and \$170,046 for an orchard without disease.
@@ -109,7 +124,19 @@ scatter!([4, 6, 7, 8, 9, 10, 11, 12, 13, 15],
          marker=:x, ms=6, label="source, no management")
 ```
 
-![](17_western_x_orchard_files/figure-commonmark/cell-5-output-1.svg)
+```@raw html
+<div id="fig-western-x-yield">
+```
+
+![Two-curve plot with circular markers showing yield plateauing high without disease while collapsing to zero around year 15 without management, matching the source cross markers.](17_western_x_orchard_files/figure-commonmark/fig-western-x-yield-output-1.svg)
+
+Figure 2: Annual cherry yield (lb per acre) over 25 years comparing a
+disease-free orchard against an unmanaged diseased orchard and published
+source points (black crosses).
+
+```@raw html
+</div>
+```
 
 The crosses are read from the source’s Fig. 5. The yield here holds up a
 little longer and then falls more steeply, but the totals agree. The
@@ -139,10 +166,10 @@ results = Dict(s => summarise(runs(; strategy=s)) for (s, _, _) in strategies)
 ```
 
     4-element Vector{@NamedTuple{strategy::Symbol, yield::Int64, source_yield::Int64, npv::Int64, source_npv::Int64}}:
-     (strategy = :threshold_cut, yield = 278663, source_yield = 270564, npv = 104541, source_npv = 67291)
-     (strategy = :threshold_replant, yield = 349930, source_yield = 399438, npv = 108824, source_npv = 105225)
-     (strategy = :test_cut, yield = 269034, source_yield = 257196, npv = 76434, source_npv = 55867)
-     (strategy = :test_replant, yield = 349445, source_yield = 405732, npv = 66294, source_npv = 116763)
+     (strategy = :threshold_cut, yield = 279022, source_yield = 270564, npv = 104747, source_npv = 67291)
+     (strategy = :threshold_replant, yield = 350228, source_yield = 399438, npv = 109094, source_npv = 105225)
+     (strategy = :test_cut, yield = 268954, source_yield = 257196, npv = 76544, source_npv = 55867)
+     (strategy = :test_replant, yield = 349224, source_yield = 405732, npv = 66388, source_npv = 116763)
 
 Every strategy is worth more than \$220,000 an acre over doing nothing,
 here as in the source, and replanting adds yield. The agreement is
@@ -174,7 +201,19 @@ scatter!(100 .* collect(thresholds), [105, 97, 48, 30, 10, -15, -15]; color=2, m
 hline!([0]; color=:gray, ls=:dash, label="")
 ```
 
-![](17_western_x_orchard_files/figure-commonmark/cell-7-output-1.svg)
+```@raw html
+<div id="fig-western-x-thresholds">
+```
+
+![Two-curve plot declining as the intervention threshold rises from 1% to 30% symptomatic trees, showing cut-and-replant maintaining positive NPV up to higher thresholds than cutting alone.](17_western_x_orchard_files/figure-commonmark/fig-western-x-thresholds-output-1.svg)
+
+Figure 3: Orchard net present value (thousands of dollars, mean of 40
+runs) versus symptomatic action threshold for cutting alone versus
+cutting and replanting, overlaid with source benchmarks (crosses).
+
+```@raw html
+</div>
+```
 
 As in the source, waiting costs money, and replanting keeps removal
 paying at higher thresholds: cutting and replanting stops paying at

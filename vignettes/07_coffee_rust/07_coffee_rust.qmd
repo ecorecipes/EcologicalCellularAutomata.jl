@@ -50,16 +50,22 @@ uniform on 0.6 to 1, and deforested canopy on 0 to 0.3. More deforestation
 `dispersion` means more, smaller deforested patches:
 
 ```{julia}
-showland(coffee, canopy; title="") = heatmap(ifelse.(coffee .> 0, -0.5, canopy);
-                                             c=cgrad([:saddlebrown, :wheat, :forestgreen]),
-                                             clims=(-0.5, 1), aspect_ratio=:equal,
-                                             framestyle=:none, colorbar=false, title)
+#| label: fig-coffee-landscapes
+#| fig-cap: "Synthetic coffee-forest landscapes under three clustering and deforestation-dispersion settings, shaded with a colour-blind-safe key (vermillion coffee, yellow deforested matrix, blue forest canopy)."
+#| fig-alt: "Three side-by-side 120 by 120 landscape maps with a labelled colour bar contrasting coffee patches (vermillion), deforested clearings (yellow), and forest canopy (blue) across clustering and dispersion settings."
+land_colours = cgrad(["#D55E00", "#F0E442", "#0072B2"])
+showland(coffee, canopy; title="", colorbar=false) =
+    heatmap(ifelse.(coffee .> 0, -0.5, canopy); c=land_colours, clims=(-0.5, 1),
+            aspect_ratio=:equal, framestyle=:none, colorbar,
+            colorbar_ticks=([-0.5, 0.15, 0.8], ["coffee", "deforested", "forest"]), title)
 plot([showland(coffee_rust_landscape(Xoshiro(2); clustering=c, deforestation=0.45,
-                                     dispersion=d)...; title="clustering $c, dispersion $d")
-      for (c, d) in ((0.1, 1), (0.3, 1), (0.3, 5))]...; layout=(1, 3), size=(900, 320))
+                                     dispersion=d)...; title="clustering $c, dispersion $d",
+               colorbar=(c, d) == (0.3, 5))
+      for (c, d) in ((0.1, 1), (0.3, 1), (0.3, 5))]...;
+     layout=grid(1, 3; widths=[0.29, 0.29, 0.42]), size=(960, 320))
 ```
 
-Coffee is dark brown. The matrix shades from pale (deforested) to green
+Coffee is vermillion. The matrix shades from yellow (deforested) to blue
 (forest).
 
 ## The model
@@ -82,17 +88,23 @@ prob = problem(:coffee_rust; clustering=0.3, seed=3)
 One run, with and without spores:
 
 ```{julia}
+#| label: fig-coffee-rust-spread
+#| fig-cap: "Coffee rust spread at step 1,000 without spores (far left) versus steps 250 to 1,000 with windborne spores (sky blue healthy farms, vermillion infected farms, white non-coffee matrix)."
+#| fig-alt: "Five side-by-side spatial maps with a labelled two-state colour bar showing rust confined to its initial patch without spores on the left, but jumping across the matrix to infect distant patches when spores are active."
 withspores = solve(prob; saveat=250)
 nospores = solve(problem(:coffee_rust; clustering=0.3, seed=3, spores=false); saveat=250)
-rustmap(u, title) = heatmap(ifelse.(u.coffee .== 0, NaN, Float64.(u.coffee));
-                            c=[:tan, :firebrick], clims=(1, 2), aspect_ratio=:equal,
-                            framestyle=:none, colorbar=false, title)
+rust_colours = cgrad(["#56B4E9", "#D55E00"], 2; categorical=true)
+rustmap(u, title; colorbar=false) = heatmap(ifelse.(u.coffee .== 0, NaN, Float64.(u.coffee));
+                                            c=rust_colours, clims=(0.5, 2.5), aspect_ratio=:equal,
+                                            framestyle=:none, colorbar,
+                                            colorbar_ticks=([1, 2], ["healthy", "infected"]), title)
 plot(rustmap(nospores.u[end], "no spores, step 1000"),
-     [rustmap(u, "spores, step $t") for (t, u) in zip(withspores.t[2:end], withspores.u[2:end])]...;
-     layout=(1, 5), size=(1100, 240))
+     [rustmap(u, "spores, step $t"; colorbar=t == withspores.t[end])
+      for (t, u) in zip(withspores.t[2:end], withspores.u[2:end])]...;
+     layout=grid(1, 5; widths=[0.18, 0.18, 0.18, 0.18, 0.28]), size=(1140, 250))
 ```
 
-Healthy farms are tan and infected farms red. Without spores the rust stays in
+Healthy farms are sky blue and infected farms vermillion. Without spores the rust stays in
 the patch where it started. With spores it reaches patches across the
 landscape within a few hundred steps.
 
@@ -114,6 +126,9 @@ ca_only = Dict(c => rates(c; spores=false) for c in (0.1, 0.2, 0.3))
 ```
 
 ```{julia}
+#| label: fig-coffee-clustering
+#| fig-cap: "New infections per step in CA-only runs (15 runs each) versus coffee patch clustering (0.1, 0.2, 0.3) with mean trend line."
+#| fig-alt: "Scatter plot of individual runs overlaid with a mean line showing new infections per step rising with patch clustering."
 scatter(repeat([0.1, 0.2, 0.3]; inner=15), vcat(ca_only[0.1], ca_only[0.2], ca_only[0.3]);
         alpha=0.6, label="runs", xlabel="clustering", ylabel="new infections per step",
         xticks=[0.1, 0.2, 0.3], size=(600, 350))
@@ -149,6 +164,9 @@ in how soon that happens. Here is the share of farms infected over time, for
 little and much deforestation:
 
 ```{julia}
+#| label: fig-coffee-deforestation
+#| fig-cap: "Mean share of coffee farms infected over 1,000 steps (5 runs each) comparing 15% versus 75% matrix deforestation."
+#| fig-alt: "Two-curve time-series plot showing faster and earlier infection spread across coffee farms under 75% deforestation than 15% deforestation."
 fig = plot(; xlabel="step", ylabel="share of farms infected", legend=:bottomright,
            size=(650, 360))
 for (d, label) in ((0.15, "15% deforested"), (0.75, "75% deforested"))

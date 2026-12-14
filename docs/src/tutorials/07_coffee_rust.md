@@ -48,18 +48,33 @@ canopy cover is uniform on 0.6 to 1, and deforested canopy on 0 to 0.3.
 More deforestation `dispersion` means more, smaller deforested patches:
 
 ``` julia
-showland(coffee, canopy; title="") = heatmap(ifelse.(coffee .> 0, -0.5, canopy);
-                                             c=cgrad([:saddlebrown, :wheat, :forestgreen]),
-                                             clims=(-0.5, 1), aspect_ratio=:equal,
-                                             framestyle=:none, colorbar=false, title)
+land_colours = cgrad(["#D55E00", "#F0E442", "#0072B2"])
+showland(coffee, canopy; title="", colorbar=false) =
+    heatmap(ifelse.(coffee .> 0, -0.5, canopy); c=land_colours, clims=(-0.5, 1),
+            aspect_ratio=:equal, framestyle=:none, colorbar,
+            colorbar_ticks=([-0.5, 0.15, 0.8], ["coffee", "deforested", "forest"]), title)
 plot([showland(coffee_rust_landscape(Xoshiro(2); clustering=c, deforestation=0.45,
-                                     dispersion=d)...; title="clustering $c, dispersion $d")
-      for (c, d) in ((0.1, 1), (0.3, 1), (0.3, 5))]...; layout=(1, 3), size=(900, 320))
+                                     dispersion=d)...; title="clustering $c, dispersion $d",
+               colorbar=(c, d) == (0.3, 5))
+      for (c, d) in ((0.1, 1), (0.3, 1), (0.3, 5))]...;
+     layout=grid(1, 3; widths=[0.29, 0.29, 0.42]), size=(960, 320))
 ```
 
-![](07_coffee_rust_files/figure-commonmark/cell-3-output-1.svg)
+```@raw html
+<div id="fig-coffee-landscapes">
+```
 
-Coffee is dark brown. The matrix shades from pale (deforested) to green
+![Three side-by-side 120 by 120 landscape maps with a labelled colour bar contrasting coffee patches (vermillion), deforested clearings (yellow), and forest canopy (blue) across clustering and dispersion settings.](07_coffee_rust_files/figure-commonmark/fig-coffee-landscapes-output-1.svg)
+
+Figure 1: Synthetic coffee-forest landscapes under three clustering and
+deforestation-dispersion settings, shaded with a colour-blind-safe key
+(vermillion coffee, yellow deforested matrix, blue forest canopy).
+
+```@raw html
+</div>
+```
+
+Coffee is vermillion. The matrix shades from yellow (deforested) to blue
 (forest).
 
 ## The model
@@ -87,19 +102,34 @@ One run, with and without spores:
 ``` julia
 withspores = solve(prob; saveat=250)
 nospores = solve(problem(:coffee_rust; clustering=0.3, seed=3, spores=false); saveat=250)
-rustmap(u, title) = heatmap(ifelse.(u.coffee .== 0, NaN, Float64.(u.coffee));
-                            c=[:tan, :firebrick], clims=(1, 2), aspect_ratio=:equal,
-                            framestyle=:none, colorbar=false, title)
+rust_colours = cgrad(["#56B4E9", "#D55E00"], 2; categorical=true)
+rustmap(u, title; colorbar=false) = heatmap(ifelse.(u.coffee .== 0, NaN, Float64.(u.coffee));
+                                            c=rust_colours, clims=(0.5, 2.5), aspect_ratio=:equal,
+                                            framestyle=:none, colorbar,
+                                            colorbar_ticks=([1, 2], ["healthy", "infected"]), title)
 plot(rustmap(nospores.u[end], "no spores, step 1000"),
-     [rustmap(u, "spores, step $t") for (t, u) in zip(withspores.t[2:end], withspores.u[2:end])]...;
-     layout=(1, 5), size=(1100, 240))
+     [rustmap(u, "spores, step $t"; colorbar=t == withspores.t[end])
+      for (t, u) in zip(withspores.t[2:end], withspores.u[2:end])]...;
+     layout=grid(1, 5; widths=[0.18, 0.18, 0.18, 0.18, 0.28]), size=(1140, 250))
 ```
 
-![](07_coffee_rust_files/figure-commonmark/cell-5-output-1.svg)
+```@raw html
+<div id="fig-coffee-rust-spread">
+```
 
-Healthy farms are tan and infected farms red. Without spores the rust
-stays in the patch where it started. With spores it reaches patches
-across the landscape within a few hundred steps.
+![Five side-by-side spatial maps with a labelled two-state colour bar showing rust confined to its initial patch without spores on the left, but jumping across the matrix to infect distant patches when spores are active.](07_coffee_rust_files/figure-commonmark/fig-coffee-rust-spread-output-1.svg)
+
+Figure 2: Coffee rust spread at step 1,000 without spores (far left)
+versus steps 250 to 1,000 with windborne spores (sky blue healthy farms,
+vermillion infected farms, white non-coffee matrix).
+
+```@raw html
+</div>
+```
+
+Healthy farms are sky blue and infected farms vermillion. Without spores
+the rust stays in the patch where it started. With spores it reaches
+patches across the landscape within a few hundred steps.
 
 ## Clustering, without spores
 
@@ -120,9 +150,9 @@ ca_only = Dict(c => rates(c; spores=false) for c in (0.1, 0.2, 0.3))
 ```
 
     3-element Vector{@NamedTuple{clustering::Float64, mean::Float64, max::Float64}}:
-     (clustering = 0.1, mean = 0.067, max = 0.164)
-     (clustering = 0.2, mean = 0.122, max = 0.352)
-     (clustering = 0.3, mean = 0.25, max = 1.095)
+     (clustering = 0.1, mean = 0.072, max = 0.298)
+     (clustering = 0.2, mean = 0.085, max = 0.255)
+     (clustering = 0.3, mean = 0.214, max = 1.095)
 
 ``` julia
 scatter(repeat([0.1, 0.2, 0.3]; inner=15), vcat(ca_only[0.1], ca_only[0.2], ca_only[0.3]);
@@ -131,7 +161,18 @@ scatter(repeat([0.1, 0.2, 0.3]; inner=15), vcat(ca_only[0.1], ca_only[0.2], ca_o
 plot!([0.1, 0.2, 0.3], [mean(ca_only[c]) for c in (0.1, 0.2, 0.3)]; lw=2, label="mean")
 ```
 
-![](07_coffee_rust_files/figure-commonmark/cell-7-output-1.svg)
+```@raw html
+<div id="fig-coffee-clustering">
+```
+
+![Scatter plot of individual runs overlaid with a mean line showing new infections per step rising with patch clustering.](07_coffee_rust_files/figure-commonmark/fig-coffee-clustering-output-1.svg)
+
+Figure 3: New infections per step in CA-only runs (15 runs each) versus
+coffee patch clustering (0.1, 0.2, 0.3) with mean trend line.
+
+```@raw html
+</div>
+```
 
 As in the source, larger patches spread rust faster, with the highest
 mean and maximum rates at clustering 0.3. The rates are skewed: most
@@ -157,7 +198,7 @@ spore = Dict(c => rates(c; spores=true, runs=5) for c in (0.1, 0.3))
 
     2-element Vector{@NamedTuple{clustering::Float64, ca_only::Float64, with_spores::Float64}}:
      (clustering = 0.1, ca_only = 0.07, with_spores = 2.51)
-     (clustering = 0.3, ca_only = 0.25, with_spores = 2.56)
+     (clustering = 0.3, ca_only = 0.21, with_spores = 2.56)
 
 With intact spores the rate is ten times or more that of the automaton
 alone, and clustering no longer matters. Every farm inside the buffer is
@@ -176,7 +217,18 @@ end
 fig
 ```
 
-![](07_coffee_rust_files/figure-commonmark/cell-9-output-1.svg)
+```@raw html
+<div id="fig-coffee-deforestation">
+```
+
+![Two-curve time-series plot showing faster and earlier infection spread across coffee farms under 75% deforestation than 15% deforestation.](07_coffee_rust_files/figure-commonmark/fig-coffee-deforestation-output-1.svg)
+
+Figure 4: Mean share of coffee farms infected over 1,000 steps (5 runs
+each) comparing 15% versus 75% matrix deforestation.
+
+```@raw html
+</div>
+```
 
 Deforested land lets spores travel farther before they land, so rust
 spreads through the landscape sooner. The source’s conclusion that
@@ -201,8 +253,8 @@ archived = [coffee_rust_prevalence(solve(problem(:coffee_rust; clustering=c, see
 ```
 
     2-element Vector{@NamedTuple{clustering::Float64, median_share_infected::Float64, largest::Float64}}:
-     (clustering = 0.1, median_share_infected = 0.009, largest = 0.056)
-     (clustering = 0.3, median_share_infected = 0.06, largest = 0.425)
+     (clustering = 0.1, median_share_infected = 0.045, largest = 0.129)
+     (clustering = 0.3, median_share_infected = 0.022, largest = 0.312)
 
 The authors’ repository holds the outputs of their simulated landscapes:
 50 runs for each of 75 settings of deforestation, its dispersion and the

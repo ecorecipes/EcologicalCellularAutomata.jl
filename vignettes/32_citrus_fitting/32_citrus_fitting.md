@@ -74,7 +74,7 @@ plot(heatmap(1:15, 1:16, grid; yflip=true, color=:viridis, xlabel="column", ylab
 
 <div id="fig-survey">
 
-![](32_citrus_fitting_files/figure-commonmark/fig-survey-output-1.svg)
+![Two-panel figure: left viridis grid heatmap with colour bar showing earlier symptom onset in rows nearest the diseased edge; right black scatter plot showing cumulative symptomatic trees rising across inspections.](32_citrus_fitting_files/figure-commonmark/fig-survey-output-1.svg)
 
 Figure 1: The survey. Left: the month at which each tree was first seen
 with symptoms (row 1 nearest the diseased adult trees; white, never).
@@ -115,7 +115,7 @@ progress_plot(runs, "at the source's estimates")
 
 <div id="fig-source">
 
-![](32_citrus_fitting_files/figure-commonmark/fig-source-output-1.svg)
+![Line plot with shaded 90% simulation interval overlaid with black survey dots showing simulated symptomatic tree counts tracking the observed trajectory.](32_citrus_fitting_files/figure-commonmark/fig-source-output-1.svg)
 
 Figure 2: Two hundred simulations at the source’s posterior medians
 (median and 90% band) against the survey.
@@ -144,7 +144,7 @@ println("milliseconds: ", round(1000t1 / 20; digits=2), " against ", round(1000t
 ```
 
     citrus_loglik -1572.5311951135523  path_logpdf -1572.5311951135577
-    milliseconds: 0.25 against 6.4
+    milliseconds: 0.14 against 3.8
 
 ## Data augmentation
 
@@ -184,10 +184,10 @@ end
 ```
 
     parameter  here: median [95%]          source: median [95%]     R-hat   ESS
-    α                  2.87 [2.14, 4.04]       2.51 [1.96, 3.21]   1.009    935
-    β                  5.82 [1.95, 10.9]       4.42 [2.79, 7.31]    1.01    701
-    ρ               0.147 [0.115, 0.397]     0.17 [0.135, 0.235]   1.016    414
-    δ                  22.3 [17.5, 25.0]       22.7 [17.9, 25.4]     1.0   6824
+    α                   2.78 [2.12, 3.6]       2.51 [1.96, 3.21]   1.001   8308
+    β                  6.27 [3.75, 11.3]       4.42 [2.79, 7.31]   1.001   4130
+    ρ               0.142 [0.114, 0.187]     0.17 [0.135, 0.235]   1.001   5615
+    δ                  22.3 [17.8, 25.1]       22.7 [17.9, 25.4]     1.0   9356
 
 ``` julia
 draws = reduce(vcat, [c.values for c in chains])
@@ -200,7 +200,7 @@ plot(scatter(d[:, 2], d[:, 3]; xlabel="β (m² per month)", ylabel="ρ (per mont
 
 <div id="fig-pairs">
 
-![](32_citrus_fitting_files/figure-commonmark/fig-pairs-output-1.svg)
+![Two side-by-side posterior scatter plots showing correlation structure between transmission parameter β and latency rate ρ (left) and dispersal scale α (right).](32_citrus_fitting_files/figure-commonmark/fig-pairs-output-1.svg)
 
 Figure 3: The joint posterior: β against ρ and against α (every 20th
 draw of the four chains).
@@ -242,7 +242,7 @@ scatter!(1:16, obs_row; color=:black, label="survey", subplot=2)
 
 <div id="fig-predictive">
 
-![](32_citrus_fitting_files/figure-commonmark/fig-predictive-output-1.svg)
+![Two side-by-side posterior predictive ribbon plots overlaid with black survey dots confirming close agreement for both cumulative disease progress (left) and row-by-row arrival timing (right).](32_citrus_fitting_files/figure-commonmark/fig-predictive-output-1.svg)
 
 Figure 4: Posterior predictive check: simulations from 200 posterior
 draws (median and 90% band) against the survey; left, symptomatic trees
@@ -292,11 +292,11 @@ for k in keys(abc)
 end
 ```
 
-    ABCPosterior: 295 live particles of 300 for α, β, ρ, δ; tolerance 0.0887, log evidence -7.206
-    α   ABC 1.4 [0.779, 16.4]   data augmentation 2.87 [2.14, 4.04]
-    β   ABC 18.3 [2.86, 47.9]   data augmentation 5.82 [1.95, 10.9]
-    ρ   ABC 0.145 [0.0725, 0.301]   data augmentation 0.147 [0.115, 0.397]
-    δ   ABC 20.0 [7.97, 25.7]   data augmentation 22.3 [17.5, 25.0]
+    ABCPosterior: 300 live particles of 300 for α, β, ρ, δ; tolerance 0.07, log evidence -8.623
+    α   ABC 1.34 [0.829, 3.32]   data augmentation 2.78 [2.12, 3.6]
+    β   ABC 19.2 [4.01, 48.7]   data augmentation 6.27 [3.75, 11.3]
+    ρ   ABC 0.146 [0.0729, 0.258]   data augmentation 0.142 [0.114, 0.187]
+    δ   ABC 21.1 [12.4, 25.7]   data augmentation 22.3 [17.8, 25.1]
 
 Within its budget of 150,000 simulations the tolerance fell to about
 0.09, not the 0.07 asked for. ABC then places $\rho$ where the
@@ -326,10 +326,10 @@ for k in keys(s25)
 end
 ```
 
-    α   25 sources 2.88 [2.11, 4.1]   30 sources 2.87
-    β   25 sources 5.77 [1.91, 11.8]   30 sources 5.82
-    ρ   25 sources 0.147 [0.113, 0.418]   30 sources 0.147
-    δ   25 sources 22.2 [17.2, 25.1]   30 sources 22.3
+    α   25 sources 2.78 [2.12, 3.6]   30 sources 2.78
+    β   25 sources 6.15 [3.67, 11.0]   30 sources 6.27
+    ρ   25 sources 0.143 [0.115, 0.189]   30 sources 0.142
+    δ   25 sources 22.3 [17.4, 25.1]   30 sources 22.3
 
 The posterior hardly moves: the number of source trees is not why the
 fit’s intervals differ from the source’s.

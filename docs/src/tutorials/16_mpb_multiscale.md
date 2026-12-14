@@ -81,9 +81,10 @@ function hexmap(density; title="", colorbar=false)
     shapes = [Shape(HEX.x .+ 1.5 * (j - 1), HEX.y .+ sqrt(3) * (i - 1 + 0.5 * iseven(j)))
               for j in 1:n for i in 1:m]
     values = [density[i, j] for j in 1:n for i in 1:m]
-    return plot(shapes; fill_z=permutedims(values), c=cgrad(:RdYlGn; rev=true),
+    return plot(shapes; fill_z=permutedims(values), c=:viridis,
                 clims=(0, 1), linecolor=:match, linewidth=0, aspect_ratio=1,
-                axis=false, ticks=false, legend=false, colorbar, title,
+                axis=false, ticks=false, legend=false, colorbar,
+                colorbar_title=colorbar ? "density" : "", title,
                 titlefontsize=9)
 end
 function track(prob; snapshots=())
@@ -110,11 +111,23 @@ of 45 cells, with a death rate of 0.4 (from the source’s code):
 ``` julia
 stats, maps = track(problem(:mpb_multiscale; seed=1, pmap=(; death=0.4));
                     snapshots=(50, 100, 150))
-plot([hexmap(maps[t]; title="step $t") for t in (0, 50, 100, 150)]...; layout=(1, 4),
-     size=(900, 250))
+plot([hexmap(maps[t]; title="step $t", colorbar=t == 150) for t in (0, 50, 100, 150)]...;
+     layout=grid(1, 4; widths=[0.22, 0.22, 0.22, 0.34]), size=(960, 260))
 ```
 
-![](16_mpb_multiscale_files/figure-commonmark/cell-5-output-1.svg)
+```@raw html
+<div id="fig-mpb-spread">
+```
+
+![Four side-by-side hexagonal spatial maps with a shared viridis density colour bar on the right showing the infestation expanding from a central cluster toward the grid edges over 150 steps.](16_mpb_multiscale_files/figure-commonmark/fig-mpb-spread-output-1.svg)
+
+Figure 1: Mountain pine beetle infestation density on a hexagonal
+lattice at steps 0, 50, 100, and 150 with death rate 0.4, shaded with
+the colour-blind-safe viridis scale.
+
+```@raw html
+</div>
+```
 
 The infestation spreads as a ragged blob with holes, at a density near
 the microscale’s equilibrium `1 - d/b = 0.6`, and reaches the edges of
@@ -132,7 +145,19 @@ plot(p1, p2; layout=(1, 2), size=(800, 300), left_margin=4Plots.mm,
      bottom_margin=4Plots.mm)
 ```
 
-![](16_mpb_multiscale_files/figure-commonmark/cell-6-output-1.svg)
+```@raw html
+<div id="fig-mpb-complexity-rate">
+```
+
+![Two side-by-side plots: left shows complexity decaying along an exponential curve; right shows dispersion rate fluctuating around a constant positive mean.](16_mpb_multiscale_files/figure-commonmark/fig-mpb-complexity-rate-output-1.svg)
+
+Figure 2: Spatial pattern complexity with exponential log-linear fit
+(left) and step-to-step radius dispersion rate with mean line (right)
+over 150 steps.
+
+```@raw html
+</div>
+```
 
 ``` julia
 fits = [logfit(getfield.(first(track(problem(:mpb_multiscale; seed=s,
@@ -142,7 +167,7 @@ fits = [logfit(getfield.(first(track(problem(:mpb_multiscale; seed=s,
  rate_lag1=round(cor(rate[1:(end - 1)], rate[2:end]); digits=2))
 ```
 
-    (fits = [[0.348, -0.008], [0.356, -0.008], [0.306, -0.008]], early = [1.24, 1.39, 1.4, 1.58, 1.6, 1.5], rate_mean = 0.41, rate_lag1 = -0.06)
+    (fits = [[0.31, -0.008], [0.36, -0.009], [0.372, -0.009]], early = [1.24, 1.56, 1.24, 1.26, 1.49, 1.39], rate_mean = 0.4, rate_lag1 = -0.2)
 
 The rate of dispersion fluctuates about a constant mean (0.45 in the
 article’s Fig. 8) with little memory from step to step, as the article
@@ -169,11 +194,23 @@ regimes = [("growth", (; death=0.2, gamma1=0.8, gamma2=0.8)),
 ends = [track(problem(:mpb_multiscale; pattern=:endings, steps=40, seed=1, pmap=kw);
               snapshots=(40,))[2][40] for (_, kw) in regimes]
 plot(hexmap(mpb_pattern(:endings); title="start"),
-     [hexmap(e; title=name) for (e, (name, _)) in zip(ends, regimes)]...;
-     layout=(1, 4), size=(900, 250))
+     [hexmap(e; title=name, colorbar=name == "fading") for (e, (name, _)) in zip(ends, regimes)]...;
+     layout=grid(1, 4; widths=[0.22, 0.22, 0.22, 0.34]), size=(960, 260))
 ```
 
-![](16_mpb_multiscale_files/figure-commonmark/cell-8-output-1.svg)
+```@raw html
+<div id="fig-mpb-regimes">
+```
+
+![Four side-by-side hexagonal maps with a viridis density colour bar contrasting an expanding growth cluster, a compact steady patch, and a nearly vanished fading infestation.](16_mpb_multiscale_files/figure-commonmark/fig-mpb-regimes-output-1.svg)
+
+Figure 3: Hexagonal infestation maps comparing the initial 53-cell
+cluster (left) with three dynamic regimes after 40 steps: growth,
+steady, and fading (shared viridis density colour bar).
+
+```@raw html
+</div>
+```
 
 ``` julia
 [(regime=name, affected=count(>(0), e),
@@ -182,9 +219,9 @@ plot(hexmap(mpb_pattern(:endings); title="start"),
 ```
 
     3-element Vector{@NamedTuple{regime::String, affected::Int64, mean_density::Float64}}:
-     (regime = "growth", affected = 347, mean_density = 0.67)
-     (regime = "steady", affected = 56, mean_density = 0.33)
-     (regime = "fading", affected = 51, mean_density = 0.17)
+     (regime = "growth", affected = 434, mean_density = 0.68)
+     (regime = "steady", affected = 52, mean_density = 0.36)
+     (regime = "fading", affected = 51, mean_density = 0.18)
 
 As in the article, the first grows, the second keeps its size, and the
 third keeps its cells at a low density, as its high death rate holds the
@@ -211,7 +248,19 @@ plot([plot(0:100, [results[(key, v)] for v in vs]; lw=1.5, ylims=(0, 2.5),
       for (label, key, vs) in sweeps]...; layout=(2, 2), size=(800, 560))
 ```
 
-![](16_mpb_multiscale_files/figure-commonmark/cell-10-output-1.svg)
+```@raw html
+<div id="fig-mpb-sweeps">
+```
+
+![Two-by-two grid of three-curve plots tracking complexity decay over 100 steps across three parameter levels for each of γ1, γ2, φ = ρ, and d.](16_mpb_multiscale_files/figure-commonmark/fig-mpb-sweeps-output-1.svg)
+
+Figure 4: One-at-a-time sensitivity of spatial complexity over 100 steps
+to dispersal couplings γ1, γ2, threshold parameters φ = ρ, and death
+rate d.
+
+```@raw html
+</div>
+```
 
 ``` julia
 [(parameter=label, value=round(v; digits=2), fit=logfit(results[(key, v)]))
@@ -219,18 +268,18 @@ plot([plot(0:100, [results[(key, v)] for v in vs]; lw=1.5, ylims=(0, 2.5),
 ```
 
     12-element Vector{@NamedTuple{parameter::String, value::Float64, fit::Vector{Float64}}}:
-     (parameter = "γ₁", value = 0.8, fit = [0.415, -0.012])
-     (parameter = "γ₁", value = 0.4, fit = [0.432, -0.009])
-     (parameter = "γ₁", value = 0.2, fit = [0.476, -0.005])
-     (parameter = "γ₂", value = 0.8, fit = [0.415, -0.012])
-     (parameter = "γ₂", value = 0.4, fit = [0.463, -0.008])
-     (parameter = "γ₂", value = 0.2, fit = [0.464, -0.006])
-     (parameter = "φ = ρ", value = 0.33, fit = [0.415, -0.012])
-     (parameter = "φ = ρ", value = 0.17, fit = [0.708, -0.009])
-     (parameter = "φ = ρ", value = 0.11, fit = [0.664, -0.003])
-     (parameter = "d", value = 0.2, fit = [0.415, -0.012])
-     (parameter = "d", value = 0.5, fit = [0.613, -0.01])
-     (parameter = "d", value = 0.8, fit = [0.714, -0.004])
+     (parameter = "γ₁", value = 0.8, fit = [0.409, -0.013])
+     (parameter = "γ₁", value = 0.4, fit = [0.476, -0.01])
+     (parameter = "γ₁", value = 0.2, fit = [0.638, -0.007])
+     (parameter = "γ₂", value = 0.8, fit = [0.409, -0.013])
+     (parameter = "γ₂", value = 0.4, fit = [0.432, -0.008])
+     (parameter = "γ₂", value = 0.2, fit = [0.457, -0.005])
+     (parameter = "φ = ρ", value = 0.33, fit = [0.409, -0.013])
+     (parameter = "φ = ρ", value = 0.17, fit = [0.569, -0.007])
+     (parameter = "φ = ρ", value = 0.11, fit = [0.585, -0.005])
+     (parameter = "d", value = 0.2, fit = [0.409, -0.013])
+     (parameter = "d", value = 0.5, fit = [0.504, -0.009])
+     (parameter = "d", value = 0.8, fit = [0.419, -0.003])
 
 The article’s fits of `ln c` are `0.42 - 0.01 t` for the common
 baseline; `0.53 - 0.01 t` for `γ₁ = 0.4`; `0.5 - 0.01 t` and
@@ -275,7 +324,19 @@ plot(p1, p2; layout=(1, 2), size=(800, 300), left_margin=4Plots.mm,
      bottom_margin=4Plots.mm)
 ```
 
-![](16_mpb_multiscale_files/figure-commonmark/cell-12-output-1.svg)
+```@raw html
+<div id="fig-mpb-seasonal">
+```
+
+![Two side-by-side line plots showing oscillating single-cell beetle counts on the left and stepped seasonal radius growth on the right.](16_mpb_multiscale_files/figure-commonmark/fig-mpb-seasonal-output-1.svg)
+
+Figure 5: Periodic seasonal forcing: isolated single-cell beetle density
+for amplitudes a = 1 and a = 2/3 (left) and infestation radius over 60
+steps across three runs (right).
+
+```@raw html
+</div>
+```
 
 ``` julia
 (range_a1=round.(extrema(cells[1.0][21:end]); digits=0),
@@ -283,7 +344,7 @@ plot(p1, p2; layout=(1, 2), size=(800, 300), left_margin=4Plots.mm,
  radius_at_60=round.([s[end] for s in spread]; digits=1))
 ```
 
-    (range_a1 = (31.0, 91.0), range_a23 = (55.0, 89.0), radius_at_60 = [13.4, 14.4, 13.5])
+    (range_a1 = (31.0, 91.0), range_a23 = (55.0, 89.0), radius_at_60 = [14.3, 13.1, 12.7])
 
 With the article’s amplitude the cell’s beetles swing between about 31
 and 91, as in its Fig. 21a (30 to 85); the code’s amplitude gives a
@@ -307,11 +368,24 @@ p1 = plot(0:120, [getfield.(r[1], :radius) for r in runs]; lw=1.5, label="",
           xlabel="step", ylabel="radius")
 vline!(p1, [60]; ls=:dash, color=:gray, label="")
 plot(p1, hexmap(runs[1][2][60]; title="step 60"),
-     hexmap(runs[1][2][120]; title="step 120"); layout=grid(1, 3; widths=[0.4, 0.3, 0.3]),
-     size=(900, 280), left_margin=4Plots.mm, bottom_margin=4Plots.mm)
+     hexmap(runs[1][2][120]; title="step 120", colorbar=true);
+     layout=grid(1, 3; widths=[0.36, 0.27, 0.37]),
+     size=(960, 290), left_margin=4Plots.mm, bottom_margin=4Plots.mm)
 ```
 
-![](16_mpb_multiscale_files/figure-commonmark/cell-14-output-1.svg)
+```@raw html
+<div id="fig-mpb-outbreak">
+```
+
+![Three-panel figure combining radius trajectories accelerating after step 60 on the left with hexagonal viridis density maps at steps 60 and 120 showing sudden rapid expansion.](16_mpb_multiscale_files/figure-commonmark/fig-mpb-outbreak-output-1.svg)
+
+Figure 6: Endemic-to-epidemic shift at step 60 (dashed line):
+infestation radius across three runs (left) and hexagonal density maps
+at steps 60 and 120 (middle and right, viridis density colour bar).
+
+```@raw html
+</div>
+```
 
 ``` julia
 [(radius_60=round(r[1][61].radius; digits=1), radius_120=round(r[1][121].radius; digits=1))
@@ -319,9 +393,9 @@ plot(p1, hexmap(runs[1][2][60]; title="step 60"),
 ```
 
     3-element Vector{@NamedTuple{radius_60::Float64, radius_120::Float64}}:
-     (radius_60 = 12.6, radius_120 = 18.2)
-     (radius_60 = 13.5, radius_120 = 19.2)
-     (radius_60 = 13.0, radius_120 = 18.8)
+     (radius_60 = 12.9, radius_120 = 20.7)
+     (radius_60 = 12.3, radius_120 = 17.9)
+     (radius_60 = 13.7, radius_120 = 17.9)
 
 The radius creeps from 11 in the endemic phase and then grows faster, as
 in the article (about 13 at step 60 and 20 at step 120).
@@ -348,10 +422,23 @@ windy = track(problem(:mpb_multiscale; pattern=:sweep, steps=120, seed=1,
 shade(d) = ifelse.(barrier, NaN, d)
 plot(hexmap(shade(wall[150]); title="barrier, step 150"),
      hexmap(shade(wall[300]); title="barrier, step 300"),
-     hexmap(windy[120]; title="wind to the east, step 120"); layout=(1, 3), size=(900, 290))
+     hexmap(windy[120]; title="wind to the east, step 120", colorbar=true);
+     layout=grid(1, 3; widths=[0.29, 0.29, 0.42]), size=(960, 290))
 ```
 
-![](16_mpb_multiscale_files/figure-commonmark/cell-16-output-1.svg)
+```@raw html
+<div id="fig-mpb-barrier-wind">
+```
+
+![Three side-by-side hexagonal viridis density maps with a colour bar showing infestation squeezing through the central corridor in the barrier and stretching eastward under wind.](16_mpb_multiscale_files/figure-commonmark/fig-mpb-barrier-wind-output-1.svg)
+
+Figure 7: Effects of a landscape barrier with a central gap at steps 150
+and 300 (left and middle, barrier masked blank) and eastward wind
+advection at step 120 (right, shared viridis density colour bar).
+
+```@raw html
+</div>
+```
 
 The barrier (blank) leaves the infestation only the bridge to cross. The
 wind towards the east keeps low-density cells upwind out of the
@@ -365,7 +452,7 @@ calm = track(problem(:mpb_multiscale; pattern=:sweep, steps=120, seed=1,
 (wind=centre(windy[120]), calm=centre(calm[120]))
 ```
 
-    (wind = 33.9, calm = 24.8)
+    (wind = 33.5, calm = 24.6)
 
 ## Deviations from the source
 

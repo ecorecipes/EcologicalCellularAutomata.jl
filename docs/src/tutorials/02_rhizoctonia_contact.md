@@ -80,10 +80,22 @@ Cs = p.a_s * p.d_s * exp(p.d_s * p.τ_s)
 days = 4.9:0.1:20
 plot(days, [Cp * exp.(-p.d_p .* days) Cs * exp(-p.σ_s * p.x_d^2) * exp.(-p.d_s .* days)];
      label=["primary, unit at the plant" "secondary, per infectious neighbour"],
+     color=["#0072B2" "#D55E00"], ls=[:solid :dash],
      xlabel="day", ylabel="rate (per day)", lw=2, size=(650, 330))
 ```
 
-![](02_rhizoctonia_contact_files/figure-commonmark/cell-4-output-1.svg)
+```@raw html
+<div id="fig-rhizoctonia-rates">
+```
+
+![Two-curve line plot showing both primary (solid blue) and secondary (dashed vermillion) infection rates decaying exponentially with time.](02_rhizoctonia_contact_files/figure-commonmark/fig-rhizoctonia-rates-output-1.svg)
+
+Figure 1: Decay of primary (inoculum) and secondary
+(neighbour-to-neighbour) infection rates over days 5 to 20.
+
+```@raw html
+</div>
+```
 
 ## One microcosm
 
@@ -94,21 +106,36 @@ its square of `(1 + η_p x) exp(−σ_p x)`:
 ``` julia
 prob = problem(:rhizoctonia_contact; seed=9)
 sol = solve(prob; saveat=40)
-cover = heatmap(prob.covariates.pathozone; c=:Greys, colorbar=false, aspect_ratio=:equal,
+cover = heatmap(prob.covariates.pathozone; c=:Greys, colorbar=true, aspect_ratio=:equal,
                 framestyle=:none, title="inoculum")
-snaps = [heatmap(u; c=[:palegreen, :orange, :darkred], clims=(0, 2), colorbar=false,
+colours = cgrad(["#56B4E9", "#E69F00", "#D55E00"], 3; categorical=true)
+snaps = [heatmap(u; c=colours, clims=(-0.5, 2.5), colorbar=i == length(sol.u),
+                 colorbar_ticks=(0:2, ["healthy", "latent", "infectious"]),
                  aspect_ratio=:equal, framestyle=:none,
                  title="day $(round(d; digits=1))")
-         for (d, u) in zip(rhizoctonia_days(sol), sol.u)]
-plot(cover, snaps...; layout=(2, 3), size=(800, 330))
+         for (i, (d, u)) in enumerate(zip(rhizoctonia_days(sol), sol.u))]
+plot(cover, snaps...; layout=(2, 3), size=(880, 380))
 ```
 
-![](02_rhizoctonia_contact_files/figure-commonmark/cell-5-output-1.svg)
+```@raw html
+<div id="fig-rhizoctonia-microcosm">
+```
+
+![Two-by-three grid with greyscale inoculum heatmap top left and five host-state maps with a labelled discrete colour bar showing damping-off clusters spreading from inoculum patches.](02_rhizoctonia_contact_files/figure-commonmark/fig-rhizoctonia-microcosm-output-1.svg)
+
+Figure 2: One simulated microcosm: initial inoculum pathozone density
+(top left) and five sequential host-state snapshots (sky blue healthy,
+amber latent, vermillion infectious).
+
+```@raw html
+</div>
+```
 
 The first panel shades each plant by the inoculum in its square (darker
-is more). Latent plants are orange and infectious plants dark red.
-Primary infections start the epidemic next to the inoculum, and
-secondary infection then spreads it to neighbouring plants.
+is more). Healthy plants are sky blue, latent plants amber and
+infectious plants vermillion. Primary infections start the epidemic next
+to the inoculum, and secondary infection then spreads it to neighbouring
+plants.
 
 ## Mean and variance
 
@@ -138,7 +165,18 @@ scatter!(data_day, data_mean; subplot=1, label="microcosms (read off the figure)
 scatter!(data_day, data_var; subplot=2, label="microcosms (read off the figure)", c=:black)
 ```
 
-![](02_rhizoctonia_contact_files/figure-commonmark/cell-6-output-1.svg)
+```@raw html
+<div id="fig-rhizoctonia-ensemble">
+```
+
+![Two side-by-side line-and-scatter plots showing simulated 100-run mean and variance curves tracking the black observed microcosm data points across days 4 to 19.](02_rhizoctonia_contact_files/figure-commonmark/fig-rhizoctonia-ensemble-output-1.svg)
+
+Figure 3: Mean (left) and variance (right) of infected seedlings over
+100 stochastic runs compared with observed microcosm measurements.
+
+```@raw html
+</div>
+```
 
 The model follows the source’s model curves closely. The source’s curves
 pass about 7.5, 13, 17, 20 and 21.8 plants at days 8, 10, 12.5, 15.5 and
@@ -172,14 +210,26 @@ infectious neighbour, as independent sources of infection would. With
 
 ``` julia
 d2, m2, v2 = ensemble(:any)
-plot(plot(d, [m m2]; label=["each neighbour" "any neighbour"], lw=2, xlabel="day",
-          ylabel="mean infected", legend=:topleft),
-     plot(d, [v v2]; label=["each neighbour" "any neighbour"], lw=2, xlabel="day",
-          ylabel="variance", legend=:topleft);
+plot(plot(d, [m m2]; label=["each neighbour" "any neighbour"], color=["#0072B2" "#D55E00"],
+          ls=[:solid :dash], lw=2, xlabel="day", ylabel="mean infected", legend=:topleft),
+     plot(d, [v v2]; label=["each neighbour" "any neighbour"], color=["#0072B2" "#D55E00"],
+          ls=[:solid :dash], lw=2, xlabel="day", ylabel="variance", legend=:topleft);
      layout=(1, 2), size=(850, 330), bottom_margin=5Plots.mm, left_margin=4Plots.mm)
 ```
 
-![](02_rhizoctonia_contact_files/figure-commonmark/cell-8-output-1.svg)
+```@raw html
+<div id="fig-rhizoctonia-secondary-rule">
+```
+
+![Two side-by-side two-curve line plots comparing per-neighbour (solid blue) and any-neighbour (dashed vermillion) secondary transmission rules over days 5 to 20.](02_rhizoctonia_contact_files/figure-commonmark/fig-rhizoctonia-secondary-rule-output-1.svg)
+
+Figure 4: Comparison of mean (left) and variance (right) of infected
+seedlings under per-neighbour versus any-neighbour secondary infection
+rules.
+
+```@raw html
+</div>
+```
 
 The two readings agree until about day 10, when plants with several
 infectious neighbours become common. After that the literal reading

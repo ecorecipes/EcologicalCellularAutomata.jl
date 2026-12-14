@@ -92,7 +92,19 @@ plot(heatmap(spacetime(0.2); c=cgrad(:viridis; categorical=true), clims=(0, 6),
      layout=(1, 2), size=(900, 380), left_margin=4Plots.mm, bottom_margin=4Plots.mm)
 ```
 
-![](03_domany_kinzel_viral_files/figure-commonmark/cell-5-output-1.svg)
+```@raw html
+<div id="fig-dkv-spacetime">
+```
+
+![Two side-by-side viridis space-time heatmaps with colorbars over 300 cells and 300 generations downward: viral clusters persist throughout at p = 0.2 on the left, while they die out completely at p = 0.3 on the right.](03_domany_kinzel_viral_files/figure-commonmark/fig-dkv-spacetime-output-1.svg)
+
+Figure 1: Space-time evolution of the Domany–Kinzel viral automaton on a
+300-cell ring over 300 generations coloured by replicative ability (0 to 6) at deleterious mutation rate p = 0.2 (left, persistent) and p = 0.3
+(right, extinction).
+
+```@raw html
+</div>
+```
 
 Within a few generations the ability falls from 6 to between 1 and 3.
 Mutation pushes it down, and competition gives little advantage to the
@@ -125,7 +137,19 @@ end
 fig
 ```
 
-![](03_domany_kinzel_viral_files/figure-commonmark/cell-6-output-1.svg)
+```@raw html
+<div id="fig-dkv-threshold">
+```
+
+![Three-curve line plot with markers showing infected density dropping steeply to zero at the dashed theoretical critical resistance threshold π_c(R) for each R = 2, 3, and 6.](03_domany_kinzel_viral_files/figure-commonmark/fig-dkv-threshold-output-1.svg)
+
+Figure 2: Infected cell density after 3,000 generations across host
+resistance π for replicative capacities R = 2, 3, and 6, with dashed
+vertical lines at theoretical critical thresholds π_c(R).
+
+```@raw html
+</div>
+```
 
 The dashed lines are the exact thresholds, 0.596, 0.708 and 0.842. For
 each `R` the density falls to zero at the first resistance tried beyond
@@ -153,7 +177,19 @@ plot(plot([s.t for s in series], [s.ρ for s in series]; yscale=:log10, lw=2,
      layout=(1, 2), size=(900, 330), left_margin=4Plots.mm, bottom_margin=5Plots.mm)
 ```
 
-![](03_domany_kinzel_viral_files/figure-commonmark/cell-7-output-1.svg)
+```@raw html
+<div id="fig-dkv-timeseries">
+```
+
+![Two side-by-side line plots showing density and mean ability stabilizing at p = 0.2 while collapsing toward extinction at p = 0.3.](03_domany_kinzel_viral_files/figure-commonmark/fig-dkv-timeseries-output-1.svg)
+
+Figure 3: Infected cell density ρ(t) on a log scale (left) and mean
+virion replicative ability ⟨r(t)⟩ (right) over 1,000 generations on a
+100,000-cell ring at mutation rates p = 0.2 and p = 0.3.
+
+```@raw html
+</div>
+```
 
 ``` julia
 [(p=s.p, ρ_at_1000=round(s.ρ[end]; sigdigits=2), r_at_1000=round(s.r[end]; digits=2))
@@ -191,7 +227,19 @@ plot(Rs, [[e.r for e in eq] [e.D for e in eq] [e.ρ for e in eq]]; marker=:circl
      legend=:right, size=(650, 350))
 ```
 
-![](03_domany_kinzel_viral_files/figure-commonmark/cell-9-output-1.svg)
+```@raw html
+<div id="fig-dkv-equilibrium">
+```
+
+![Three-curve line plot with circular markers versus R from 2 to 10 showing mean ability, diversity, and density rising and saturating as R increases.](03_domany_kinzel_viral_files/figure-commonmark/fig-dkv-equilibrium-output-1.svg)
+
+Figure 4: Equilibrium mean replicative ability ⟨r⟩, viral diversity D,
+and infected cell density ρ across maximum replicative ability R from 2
+to 10.
+
+```@raw html
+</div>
+```
 
 The mean ability rises steeply from about 1.3 at `R = 2` to about 1.75
 at `R = 5`, then only slowly, by about 0.1 more up to `R = 10`. The

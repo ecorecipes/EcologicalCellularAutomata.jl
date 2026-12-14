@@ -108,7 +108,7 @@ scatter!([e.j for e in entries], [e.i for e in entries]; subplot=1, label="entry
 
 <div id="fig-landscape">
 
-![](30_pitch_canker_files/figure-commonmark/fig-landscape-output-1.svg)
+![Two side-by-side coastal strip heatmaps with colour bars showing host cover (green) marked with three red entry points on the left and the ecoclimatic suitability index (orange) on the right.](30_pitch_canker_files/figure-commonmark/fig-landscape-output-1.svg)
 
 Figure 1: The synthetic coast: host cover (left) and ecoclimatic index
 (right), with the three entry points.
@@ -126,7 +126,7 @@ u = sol.u[end]
  trees_alive_infected=sum(pitch_canker_infected(u)), trees_dead=sum(u.dead))
 ```
 
-    (infected_area_percent = [21.8, 47.1, 54.5, 56.5], cells_infected = 33814, trees_alive_infected = 324273460, trees_dead = 356202196)
+    (infected_area_percent = [22.7, 47.5, 55.2, 57.5], cells_infected = 34152, trees_alive_infected = 302860350, trees_dead = 399310805)
 
 ``` julia
 year = Float64.(u.infected_year)
@@ -140,7 +140,7 @@ plot(panel(year, "year of infection"; c=:viridis),
 
 <div id="fig-one-run">
 
-![](30_pitch_canker_files/figure-commonmark/fig-one-run-output-1.svg)
+![Two side-by-side coastal heatmaps with colour bars showing infection arrival year (viridis, left) expanding outward from the entry points and surviving infected tree density after 20 years (reds, right).](30_pitch_canker_files/figure-commonmark/fig-one-run-output-1.svg)
 
 Figure 2: One run: the year each cell was first infected (left) and the
 infected trees per hectare still alive after 20 years (right).
@@ -159,7 +159,7 @@ panel(P, "probability of infection"; c=:YlOrRd, size=(400, 650))
 
 <div id="fig-probability">
 
-![](30_pitch_canker_files/figure-commonmark/fig-probability-output-1.svg)
+![Yellow-orange-red coastal heatmap with colour bar showing high infection probability near the three ports of entry and tapering probability inland and along the coast.](30_pitch_canker_files/figure-commonmark/fig-probability-output-1.svg)
 
 Figure 3: The probability that each cell is infected within 20 years,
 over 10 runs on the same landscape.
@@ -213,12 +213,12 @@ curves = [[r.area for r in rs] for rs in results]
 ```
 
     6-element Vector{@NamedTuple{setting::String, at_year_10::Vector{Float64}, at_year_20::Vector{Float64}}}:
-     (setting = "seedling lots a year", at_year_10 = [15.4, 48.2, 57.9], at_year_20 = [43.0, 57.4, 59.2])
-     (setting = "spore dispatches per lot", at_year_10 = [38.8, 48.2, 53.0], at_year_20 = [55.0, 57.4, 58.6])
-     (setting = "insects per infected tree", at_year_10 = [42.5, 48.2, 52.8], at_year_20 = [55.4, 57.4, 58.8])
-     (setting = "years a tree spreads", at_year_10 = [42.3, 48.2, 48.2], at_year_20 = [52.4, 57.4, 57.6])
-     (setting = "spore flight (mean/max, m)", at_year_10 = [47.9, 48.2, 50.1], at_year_20 = [57.3, 57.4, 57.7])
-     (setting = "insect flight (mean/max, m)", at_year_10 = [39.1, 48.2, 53.6], at_year_20 = [55.2, 57.4, 58.4])
+     (setting = "seedling lots a year", at_year_10 = [15.3, 48.1, 58.2], at_year_20 = [42.7, 57.6, 59.4])
+     (setting = "spore dispatches per lot", at_year_10 = [39.1, 48.1, 53.3], at_year_20 = [55.2, 57.6, 58.7])
+     (setting = "insects per infected tree", at_year_10 = [42.5, 48.1, 52.7], at_year_20 = [55.6, 57.6, 59.0])
+     (setting = "years a tree spreads", at_year_10 = [42.4, 48.1, 48.1], at_year_20 = [52.6, 57.6, 57.8])
+     (setting = "spore flight (mean/max, m)", at_year_10 = [47.8, 48.1, 50.2], at_year_20 = [57.6, 57.6, 57.9])
+     (setting = "insect flight (mean/max, m)", at_year_10 = [39.0, 48.1, 53.6], at_year_20 = [55.4, 57.6, 58.6])
 
 ``` julia
 plots = map(zip(settings, curves)) do ((name, _, labels), cs)
@@ -234,7 +234,7 @@ plot(plots...; layout=(3, 2), size=(700, 850))
 
 <div id="fig-sensitivity">
 
-![](30_pitch_canker_files/figure-commonmark/fig-sensitivity-output-1.svg)
+![Three-by-two grid of line plots comparing low (dashed), baseline (solid), and high (dotted) black curves for six model parameters over 20 years.](30_pitch_canker_files/figure-commonmark/fig-sensitivity-output-1.svg)
 
 Figure 4: One-at-a-time sensitivity of the infected host area (mean of
 10 runs), as the source’s Fig. 8: the baseline value of each parameter
@@ -266,12 +266,12 @@ host trees infected or dead, the same runs give:
 ```
 
     6-element Vector{@NamedTuple{setting::String, trees_at_year_10::Vector{Float64}}}:
-     (setting = "seedling lots a year", trees_at_year_10 = [0.5, 4.4, 22.2])
-     (setting = "spore dispatches per lot", trees_at_year_10 = [0.6, 4.4, 15.4])
-     (setting = "insects per infected tree", trees_at_year_10 = [1.1, 4.4, 17.1])
-     (setting = "years a tree spreads", trees_at_year_10 = [0.4, 4.4, 4.4])
-     (setting = "spore flight (mean/max, m)", trees_at_year_10 = [3.9, 4.4, 11.5])
-     (setting = "insect flight (mean/max, m)", trees_at_year_10 = [3.7, 4.4, 4.8])
+     (setting = "seedling lots a year", trees_at_year_10 = [0.5, 4.7, 22.7])
+     (setting = "spore dispatches per lot", trees_at_year_10 = [0.7, 4.7, 15.2])
+     (setting = "insects per infected tree", trees_at_year_10 = [1.2, 4.7, 17.3])
+     (setting = "years a tree spreads", trees_at_year_10 = [0.4, 4.7, 4.7])
+     (setting = "spore flight (mean/max, m)", trees_at_year_10 = [4.0, 4.7, 11.4])
+     (setting = "insect flight (mean/max, m)", trees_at_year_10 = [3.9, 4.7, 5.1])
 
 With that reading the insect flight has almost no effect, as the source
 found, and the longest spore flight a large one, but the number of
@@ -350,7 +350,7 @@ fig9 = [("exponential", (; insect_distribution=:exponential)),
      (distribution = "exponential", cut = 0, at_year_10 = 52.8)
      (distribution = "exponential", cut = 1, at_year_10 = 50.3)
      (distribution = "Weibull, shape 1.5", cut = 0, at_year_10 = 51.3)
-     (distribution = "Weibull, shape 1.5", cut = 1, at_year_10 = 50.7)
+     (distribution = "Weibull, shape 1.5", cut = 1, at_year_10 = 50.6)
 
 As in the source, the shape of the distribution matters little (52.8
 against 51.3% at year 10 without a cut), and cutting flights at 4,500 m

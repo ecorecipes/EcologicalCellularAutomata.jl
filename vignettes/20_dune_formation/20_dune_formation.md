@@ -57,14 +57,22 @@ one of 500 m.
 ``` julia
 plot(; xlabel="cross-shore distance (m)", ylabel="elevation (m)", size=(700, 300),
      legend=:topleft)
-for (beach, c) in ((100, 1), (500, 2))
+for (beach, c, ls) in ((100, "#0072B2", :solid), (500, "#D55E00", :dash))
     prof = dune_profile(; beach, h=0.02)
-    plot!(prof.elevation .* 0.02; lw=2, color=c, label="$beach m beach")
+    plot!(prof.elevation .* 0.02; lw=2, color=c, ls=ls, label="$beach m beach")
 end
-hline!([0]; color=:gray, ls=:dash, label="mean sea level")
+hline!([0]; color=:gray, ls=:dot, label="mean sea level")
 ```
 
-![](20_dune_formation_files/figure-commonmark/cell-3-output-1.svg)
+<div id="fig-dune-initial-profiles">
+
+![Two-curve elevation profile plot versus cross-shore distance showing the foredune rising landward of either a 100 m or 500 m beach above dashed mean sea level.](20_dune_formation_files/figure-commonmark/fig-dune-initial-profiles-output-1.svg)
+
+Figure 1: Initial cross-shore coastal profiles for the 100 m narrow
+beach (solid blue) and 500 m wide beach (dashed vermillion) relative to
+mean sea level.
+
+</div>
 
 ### Water levels
 
@@ -89,7 +97,14 @@ plot((1:length(levels)) ./ 25, levels; lw=0.6, color=:black, legend=false,
      bottom_margin=4Plots.mm)
 ```
 
-![](20_dune_formation_files/figure-commonmark/cell-4-output-1.svg)
+<div id="fig-dune-water-levels">
+
+![Spiky black time-series plot of storm surge water levels fluctuating above 1.4 m with occasional extreme surges reaching over 3 m.](20_dune_formation_files/figure-commonmark/fig-dune-water-levels-output-1.svg)
+
+Figure 2: Scheveningen extreme storm water level time series used to
+drive coastal wave erosion across years.
+
+</div>
 
 ``` julia
 in_year(months...) = [l for (k, l) in enumerate(levels) if mod1(k, 25) in months]
@@ -146,7 +161,15 @@ plot!(profile_heights(dune_landform(; beach=100, offshore=260), 480); color=:bla
       label="the dune at the start")
 ```
 
-![](20_dune_formation_files/figure-commonmark/cell-7-output-1.svg)
+<div id="fig-dune-prograding-reference">
+
+![Seven cross-shore elevation profiles showing the reference beach berm advancing steadily seaward over 50 years in front of the initial black foredune.](20_dune_formation_files/figure-commonmark/fig-dune-prograding-reference-output-1.svg)
+
+Figure 3: Seaward progradation of the sea’s reference profile at 10-year
+intervals from year 0 to year 50 alongside the initial dune profile
+(thick black).
+
+</div>
 
 ## The same potential transport
 
@@ -210,17 +233,25 @@ each step.
 ``` julia
 plot([begin
           r = runs[(s, rep)]
-          plot(r.profiles[1]; color=:black, lw=1.5, label="start",
+          plot(r.profiles[1]; color=:black, lw=1.5, ls=:solid, label="start",
                title="$s beach, hop $(rep === :saltation ? 5 : 1)", titlefontsize=10,
                xlabel="cross-shore (m)", ylabel="elevation (m)", legend=:topleft,
                xlims=s === :wide ? (400, 680) : s === :prograding ? (100, 480) : (0, 280),
                ylims=(-1, 22))
-          plot!(r.profiles[end]; color=2, lw=2, label="after 50 years")
+          plot!(r.profiles[end]; color="#D55E00", lw=2, ls=:dash, label="after 50 years")
       end
       for (s, rep) in cases]...; layout=(3, 2), size=(850, 800))
 ```
 
-![](20_dune_formation_files/figure-commonmark/cell-10-output-1.svg)
+<div id="fig-dune-50yr-profiles">
+
+![Three-by-two grid of elevation profile comparisons showing modest growth on the narrow beach, tall foredune accumulation on the wide beach, and seaward new-ridge formation on the prograding beach.](20_dune_formation_files/figure-commonmark/fig-dune-50yr-profiles-output-1.svg)
+
+Figure 4: Cross-shore mean dune profiles at the start (black) and after
+50 years (vermillion dashed) across narrow, wide, and prograding beaches
+with hop length 1 (left column) and hop length 5 (right column).
+
+</div>
 
 ``` julia
 heatmap(hcat(permutedims(runs[(:wide, :default)].final[:, 400:end]),
@@ -229,7 +260,15 @@ heatmap(hcat(permutedims(runs[(:wide, :default)].final[:, 400:end]),
         title="wide beach after 50 years: hop 1 (left), hop 5 (right)", titlefontsize=10)
 ```
 
-![](20_dune_formation_files/figure-commonmark/cell-11-output-1.svg)
+<div id="fig-dune-wide-terrain">
+
+![Side-by-side terrain heatmap with colour bar showing a taller, slightly more undulating foredune ridge under hop 5 than under hop 1.](20_dune_formation_files/figure-commonmark/fig-dune-wide-terrain-output-1.svg)
+
+Figure 5: Plan-view elevation after 50 years on the wide beach comparing
+hop length 1 (left) and saltation hop length 5 (right) using a terrain
+elevation colour bar.
+
+</div>
 
 ``` julia
 source_volume = Dict((:narrow, :default) => 1500, (:narrow, :saltation) => 1611,
@@ -248,12 +287,12 @@ source_width = Dict((:narrow, :default) => 145, (:narrow, :saltation) => 150,
 ```
 
     6-element Vector{@NamedTuple{beach::Symbol, hop::Int64, toe_flux::Float64, volume_gain::Int64, source_gain::Int64, width::Int64, source_width::Int64}}:
-     (beach = :narrow, hop = 1, toe_flux = 18.2, volume_gain = 371, source_gain = 350, width = 166, source_width = 145)
-     (beach = :narrow, hop = 5, toe_flux = 19.4, volume_gain = 572, source_gain = 461, width = 159, source_width = 150)
-     (beach = :wide, hop = 1, toe_flux = 14.0, volume_gain = 392, source_gain = 413, width = 235, source_width = 220)
-     (beach = :wide, hop = 5, toe_flux = 22.5, volume_gain = 1029, source_gain = 1084, width = 242, source_width = 230)
-     (beach = :prograding, hop = 1, toe_flux = 13.9, volume_gain = 376, source_gain = 390, width = 274, source_width = 304)
-     (beach = :prograding, hop = 5, toe_flux = 23.3, volume_gain = 1045, source_gain = 980, width = 216, source_width = 218)
+     (beach = :narrow, hop = 1, toe_flux = 18.2, volume_gain = 380, source_gain = 350, width = 165, source_width = 145)
+     (beach = :narrow, hop = 5, toe_flux = 19.5, volume_gain = 597, source_gain = 461, width = 159, source_width = 150)
+     (beach = :wide, hop = 1, toe_flux = 13.8, volume_gain = 399, source_gain = 413, width = 243, source_width = 220)
+     (beach = :wide, hop = 5, toe_flux = 23.2, volume_gain = 1063, source_gain = 1084, width = 256, source_width = 230)
+     (beach = :prograding, hop = 1, toe_flux = 14.0, volume_gain = 398, source_gain = 390, width = 289, source_width = 304)
+     (beach = :prograding, hop = 5, toe_flux = 23.3, volume_gain = 1050, source_gain = 980, width = 213, source_width = 218)
 
 The sand crossing the dune toe, in m³ per metre a year, the gain in dune
 volume over 50 years and the dune’s width after them, against the
@@ -267,14 +306,28 @@ with hops of 5 cells on the wide beach, here as in the source; on the
 narrow beach the fluxes differ less.
 
 ``` julia
-plot(1:50, [runs[c].flux for c in cases]; lw=1.5,
-     label=permutedims(["$(c[1]), hop $(c[2] === :saltation ? 5 : 1)" for c in cases]),
-     xlabel="year", ylabel="flux at the dune toe (m³/m/yr)", ylims=(0, 30),
-     size=(650, 340), legend=:bottomright)
-hline!([25]; color=:gray, ls=:dash, label="potential transport")
+beach_col = Dict(:narrow => "#0072B2", :wide => "#D55E00", :prograding => "#009E73")
+beach_mk = Dict(:narrow => :circle, :wide => :square, :prograding => :diamond)
+p = plot(; xlabel="year", ylabel="flux at the dune toe (m³/m/yr)", ylims=(0, 30),
+         size=(720, 360), legend=:bottomright)
+for c in cases
+    s, rep = c
+    plot!(p, 1:50, runs[c].flux; lw=1.8, color=beach_col[s],
+          ls=rep === :saltation ? :dash : :solid, marker=beach_mk[s],
+          markevery=5, ms=3.5, label="$s, hop $(rep === :saltation ? 5 : 1)")
+end
+hline!(p, [25]; color=:gray, ls=:dot, label="potential transport")
 ```
 
-![](20_dune_formation_files/figure-commonmark/cell-13-output-1.svg)
+<div id="fig-dune-toe-flux">
+
+![Six-curve line plot distinguished by Okabe-Ito colours, markers (circles narrow, squares wide, diamonds prograding), and line styles (solid hop 1, dashed hop 5), showing wide-beach hop 5 approaching the 25 m³/m/yr potential transport limit.](20_dune_formation_files/figure-commonmark/fig-dune-toe-flux-output-1.svg)
+
+Figure 6: Annual aeolian sand flux at the dune toe over 50 years across
+narrow, wide, and prograding beaches for hop 1 (solid) and hop 5
+(dashed), compared with potential transport (dotted grey).
+
+</div>
 
 On the prograding beach, with hops of one cell, the beach builds out
 faster than the dune can follow and smaller foredunes form on it,

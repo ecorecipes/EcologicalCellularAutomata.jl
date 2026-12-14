@@ -56,13 +56,16 @@ The beach rises from the shoreline to the foot of a foredune 15 m high and
 500 m.
 
 ```{julia}
+#| label: fig-dune-initial-profiles
+#| fig-cap: "Initial cross-shore coastal profiles for the 100 m narrow beach (solid blue) and 500 m wide beach (dashed vermillion) relative to mean sea level."
+#| fig-alt: "Two-curve elevation profile plot versus cross-shore distance showing the foredune rising landward of either a 100 m or 500 m beach above dashed mean sea level."
 plot(; xlabel="cross-shore distance (m)", ylabel="elevation (m)", size=(700, 300),
      legend=:topleft)
-for (beach, c) in ((100, 1), (500, 2))
+for (beach, c, ls) in ((100, "#0072B2", :solid), (500, "#D55E00", :dash))
     prof = dune_profile(; beach, h=0.02)
-    plot!(prof.elevation .* 0.02; lw=2, color=c, label="$beach m beach")
+    plot!(prof.elevation .* 0.02; lw=2, color=c, ls=ls, label="$beach m beach")
 end
-hline!([0]; color=:gray, ls=:dash, label="mean sea level")
+hline!([0]; color=:gray, ls=:dot, label="mean sea level")
 ```
 
 ### Water levels
@@ -81,6 +84,9 @@ draws a series with much the same distribution from the problem's seed, 1.43 m
 plus a Gumbel-distributed surge of scale 0.24 m (`dune_water_levels`).
 
 ```{julia}
+#| label: fig-dune-water-levels
+#| fig-cap: "Scheveningen extreme storm water level time series used to drive coastal wave erosion across years."
+#| fig-alt: "Spiky black time-series plot of storm surge water levels fluctuating above 1.4 m with occasional extreme surges reaching over 3 m."
 levels = scheveningen_water_levels()
 plot((1:length(levels)) ./ 25, levels; lw=0.6, color=:black, legend=false,
      xlabel="year", ylabel="water level (m)", size=(700, 240), left_margin=4Plots.mm,
@@ -126,6 +132,9 @@ land, and replaces the reference surface with the year's at the end of every
 year; the sea, resetting cells towards it, builds the beach out.
 
 ```{julia}
+#| label: fig-dune-prograding-reference
+#| fig-cap: "Seaward progradation of the sea's reference profile at 10-year intervals from year 0 to year 50 alongside the initial dune profile (thick black)."
+#| fig-alt: "Seven cross-shore elevation profiles showing the reference beach berm advancing steadily seaward over 50 years in front of the initial black foredune."
 plot(; xlabel="cross-shore distance (m)", ylabel="elevation (m)", size=(700, 300),
      legend=:topleft, ylims=(-3, 16))
 for y in 0:10:50
@@ -192,19 +201,25 @@ The same runs drive the integrator: `dune_step!` with the generator seeded
 from the problem's seed and the iteration is what `solve` runs at each step.
 
 ```{julia}
+#| label: fig-dune-50yr-profiles
+#| fig-cap: "Cross-shore mean dune profiles at the start (black) and after 50 years (vermillion dashed) across narrow, wide, and prograding beaches with hop length 1 (left column) and hop length 5 (right column)."
+#| fig-alt: "Three-by-two grid of elevation profile comparisons showing modest growth on the narrow beach, tall foredune accumulation on the wide beach, and seaward new-ridge formation on the prograding beach."
 plot([begin
           r = runs[(s, rep)]
-          plot(r.profiles[1]; color=:black, lw=1.5, label="start",
+          plot(r.profiles[1]; color=:black, lw=1.5, ls=:solid, label="start",
                title="$s beach, hop $(rep === :saltation ? 5 : 1)", titlefontsize=10,
                xlabel="cross-shore (m)", ylabel="elevation (m)", legend=:topleft,
                xlims=s === :wide ? (400, 680) : s === :prograding ? (100, 480) : (0, 280),
                ylims=(-1, 22))
-          plot!(r.profiles[end]; color=2, lw=2, label="after 50 years")
+          plot!(r.profiles[end]; color="#D55E00", lw=2, ls=:dash, label="after 50 years")
       end
       for (s, rep) in cases]...; layout=(3, 2), size=(850, 800))
 ```
 
 ```{julia}
+#| label: fig-dune-wide-terrain
+#| fig-cap: "Plan-view elevation after 50 years on the wide beach comparing hop length 1 (left) and saltation hop length 5 (right) using a terrain elevation colour bar."
+#| fig-alt: "Side-by-side terrain heatmap with colour bar showing a taller, slightly more undulating foredune ridge under hop 5 than under hop 1."
 heatmap(hcat(permutedims(runs[(:wide, :default)].final[:, 400:end]),
              permutedims(runs[(:wide, :saltation)].final[:, 400:end])); c=:terrain,
         clims=(-1, 20), xticks=false, ylabel="cross-shore (m, from 400)", size=(600, 360),
@@ -238,11 +253,20 @@ with hops of 5 cells on the wide beach, here as in the source; on the narrow
 beach the fluxes differ less.
 
 ```{julia}
-plot(1:50, [runs[c].flux for c in cases]; lw=1.5,
-     label=permutedims(["$(c[1]), hop $(c[2] === :saltation ? 5 : 1)" for c in cases]),
-     xlabel="year", ylabel="flux at the dune toe (m³/m/yr)", ylims=(0, 30),
-     size=(650, 340), legend=:bottomright)
-hline!([25]; color=:gray, ls=:dash, label="potential transport")
+#| label: fig-dune-toe-flux
+#| fig-cap: "Annual aeolian sand flux at the dune toe over 50 years across narrow, wide, and prograding beaches for hop 1 (solid) and hop 5 (dashed), compared with potential transport (dotted grey)."
+#| fig-alt: "Six-curve line plot distinguished by Okabe-Ito colours, markers (circles narrow, squares wide, diamonds prograding), and line styles (solid hop 1, dashed hop 5), showing wide-beach hop 5 approaching the 25 m³/m/yr potential transport limit."
+beach_col = Dict(:narrow => "#0072B2", :wide => "#D55E00", :prograding => "#009E73")
+beach_mk = Dict(:narrow => :circle, :wide => :square, :prograding => :diamond)
+p = plot(; xlabel="year", ylabel="flux at the dune toe (m³/m/yr)", ylims=(0, 30),
+         size=(720, 360), legend=:bottomright)
+for c in cases
+    s, rep = c
+    plot!(p, 1:50, runs[c].flux; lw=1.8, color=beach_col[s],
+          ls=rep === :saltation ? :dash : :solid, marker=beach_mk[s],
+          markevery=5, ms=3.5, label="$s, hop $(rep === :saltation ? 5 : 1)")
+end
+hline!(p, [25]; color=:gray, ls=:dot, label="potential transport")
 ```
 
 On the prograding beach, with hops of one cell, the beach builds out faster than

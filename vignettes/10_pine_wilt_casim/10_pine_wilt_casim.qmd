@@ -60,18 +60,25 @@ neutral landscape of 300 × 300 cells, 60% pine, stands in, with 1400
 symptomatic and 200 latent pines placed at random:
 
 ```{julia}
+#| label: fig-pine-wilt-forest
+#| fig-cap: "Spread of pine wilt across a 100 × 100 cell corner of the forest at years 0, 2, 6, and 10 using a colour-blind-safe six-class key."
+#| fig-alt: "Four side-by-side 100 by 100 forest maps with a labelled six-category colour bar distinguishing non-forest, other forest, healthy pine, latent pine, symptomatic pine, and dead pine over ten years."
 prob = problem(:pine_wilt_casim; seed=1)
 sol = solve(prob; saveat=2)
-forestmap(u, title) = heatmap(u.cover[1:100, 1:100]'; aspect_ratio=:equal, framestyle=:none,
-                              colorbar=false, title, clims=(0, 5),
-                              c=[:lightgray, :steelblue, :forestgreen, :orange, :firebrick,
-                                 :black])
-plot([forestmap(u, "year $t") for (t, u) in zip(sol.t[[1, 2, 4, 6]], sol.u[[1, 2, 4, 6]])]...;
-     layout=(1, 4), size=(1000, 260))
+pw_colours = cgrad(["#E0E0E0", "#56B4E9", "#0072B2", "#E69F00", "#D55E00", "#000000"],
+                   6; categorical=true)
+pw_labels = ["non-forest", "other forest", "healthy pine", "latent pine", "symptomatic", "dead pine"]
+forestmap(u, title; colorbar=false) = heatmap(u.cover[1:100, 1:100]'; aspect_ratio=:equal,
+                                              framestyle=:none, colorbar,
+                                              colorbar_ticks=(0:5, pw_labels), title,
+                                              clims=(-0.5, 5.5), c=pw_colours)
+plot([forestmap(u, "year $t"; colorbar=t == sol.t[6])
+      for (t, u) in zip(sol.t[[1, 2, 4, 6]], sol.u[[1, 2, 4, 6]])]...;
+     layout=grid(1, 4; widths=[0.21, 0.21, 0.21, 0.37]), size=(1060, 270))
 ```
 
-A corner of 100 × 100 cells (1 km square). Grey is non-forest, blue other
-forest, green healthy pine, red symptomatic pine and black dead pine. Felled
+A corner of 100 × 100 cells (1 km square). Grey is non-forest, sky blue other
+forest, deep blue healthy pine, amber latent pine, vermillion symptomatic pine and black dead pine. Felled
 pines become other forest.
 
 ## Felling rate
@@ -80,13 +87,24 @@ The source's Figure 4 varies the felling rate from 0 to 90% with the Moore 1
 neighbourhood. Five runs each here:
 
 ```{julia}
+#| label: fig-pine-wilt-felling
+#| fig-cap: "Mean infected pines over 10 years (log scale, 5 runs each) across felling rates α from 0% to 90% under the Moore 1 neighbourhood."
+#| fig-alt: "Ten-curve log-scale line plot over 10 years distinguished by Okabe-Ito colours, line styles, and markers, showing infected pine counts declining monotonically as the felling rate rises from 0% to 90%."
 rates = 0.0:0.1:0.9
 curves = Dict(α => mean([pine_wilt_infected.(solve(problem(:pine_wilt_casim; seed=s,
                                                            pmap=(; α))).u)
                          for s in 1:5]) for α in rates)
-plot(0:10, [curves[α] for α in rates]; lw=2, label=permutedims(["α = $(round(Int, 100α))%" for α in rates]),
-     xlabel="year", ylabel="infected pines", legend=:outerright, size=(850, 400),
-     yscale=:log10, ylims=(10, 3e4), left_margin=5Plots.mm, bottom_margin=5Plots.mm)
+oi_cols = ["#0072B2", "#E69F00", "#009E73", "#D55E00", "#CC79A7"]
+oi_ls = (:solid, :dash)
+oi_mk = (:circle, :square, :diamond, :utriangle, :star5)
+p = plot(; xlabel="year", ylabel="infected pines", legend=:outerright, size=(880, 400),
+         yscale=:log10, ylims=(10, 3e4), left_margin=5Plots.mm, bottom_margin=5Plots.mm)
+for (idx, α) in enumerate(rates)
+    plot!(p, 0:10, curves[α]; lw=2, color=oi_cols[mod1(idx, 5)],
+          ls=oi_ls[idx <= 5 ? 1 : 2], marker=oi_mk[mod1(idx, 5)], ms=3.5,
+          label="α = $(round(Int, 100α))%")
+end
+p
 ```
 
 The source describes three regimes. Below 40% felling, infection grows
@@ -113,11 +131,19 @@ It found little difference between Moore 1 and 3 and a jump at Moore 4
 (radius 40 m, a 9 × 9 window), which it read as the range of the disease:
 
 ```{julia}
+#| label: fig-pine-wilt-moore
+#| fig-cap: "Mean infected pines over 10 years (5 runs each) across Moore neighbourhood radii 1 to 5."
+#| fig-alt: "Five-curve line plot using Okabe-Ito colours, distinct line styles, and markers comparing infected pines under Moore radii 1 through 5."
 moore = Dict(k => mean([pine_wilt_infected.(solve(problem(:pine_wilt_casim; seed=s,
                                                          moore=k)).u)
                         for s in 1:5]) for k in 1:5)
-plot(0:10, [moore[k] for k in 1:5]; lw=2, label=permutedims(["Moore $k" for k in 1:5]),
-     xlabel="year", ylabel="infected pines", size=(650, 360))
+p = plot(; xlabel="year", ylabel="infected pines", size=(680, 360), legend=:topleft)
+for (k, col, ls, mk) in zip(1:5, ("#0072B2", "#56B4E9", "#009E73", "#E69F00", "#D55E00"),
+                            (:solid, :dash, :dashdot, :dot, :solid),
+                            (:circle, :square, :diamond, :utriangle, :star5))
+    plot!(p, 0:10, moore[k]; lw=2, color=col, ls=ls, marker=mk, ms=4, label="Moore $k")
+end
+p
 ```
 
 ```{julia}

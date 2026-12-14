@@ -58,6 +58,7 @@ println("never seen with symptoms: ", count(ismissing, survey.first_symptomatic)
 ```{julia}
 #| label: fig-survey
 #| fig-cap: "The survey. Left: the month at which each tree was first seen with symptoms (row 1 nearest the diseased adult trees; white, never). Right: the number of trees seen with symptoms by each inspection."
+#| fig-alt: "Two-panel figure: left viridis grid heatmap with colour bar showing earlier symptom onset in rows nearest the diseased edge; right black scatter plot showing cumulative symptomatic trees rising across inspections."
 grid = [coalesce(survey.first_symptomatic[15(r - 1) + c], NaN) for r in 1:16, c in 1:15]
 plot(heatmap(1:15, 1:16, grid; yflip=true, color=:viridis, xlabel="column", ylabel="row",
              title="month first symptomatic", aspect_ratio=1),
@@ -86,6 +87,7 @@ band(runs, q) = [quantile(view(runs, k, :), q) for k in axes(runs, 1)]
 ```{julia}
 #| label: fig-source
 #| fig-cap: "Two hundred simulations at the source's posterior medians (median and 90% band) against the survey."
+#| fig-alt: "Line plot with shaded 90% simulation interval overlaid with black survey dots showing simulated symptomatic tree counts tracking the observed trajectory."
 function progress_plot(runs, title)
     plot(insp, band(runs, 0.5); ribbon=(band(runs, 0.5) .- band(runs, 0.05),
                                          band(runs, 0.95) .- band(runs, 0.5)),
@@ -156,6 +158,7 @@ end
 ```{julia}
 #| label: fig-pairs
 #| fig-cap: "The joint posterior: β against ρ and against α (every 20th draw of the four chains)."
+#| fig-alt: "Two side-by-side posterior scatter plots showing correlation structure between transmission parameter β and latency rate ρ (left) and dispersal scale α (right)."
 draws = reduce(vcat, [c.values for c in chains])
 d = draws[1:20:end, :]
 plot(scatter(d[:, 2], d[:, 3]; xlabel="β (m² per month)", ylabel="ρ (per month)",
@@ -177,6 +180,7 @@ Simulations from 200 draws of the posterior, each with its own seed:
 ```{julia}
 #| label: fig-predictive
 #| fig-cap: "Posterior predictive check: simulations from 200 posterior draws (median and 90% band) against the survey; left, symptomatic trees over time; right, the median inspection at which each row first showed symptoms."
+#| fig-alt: "Two side-by-side posterior predictive ribbon plots overlaid with black survey dots confirming close agreement for both cumulative disease progress (left) and row-by-row arrival timing (right)."
 idx = round.(Int, range(1, size(draws, 1); length=200))
 post_runs = Matrix{Int}(undef, length(insp), 200)
 row_first = Matrix{Float64}(undef, 16, 200)

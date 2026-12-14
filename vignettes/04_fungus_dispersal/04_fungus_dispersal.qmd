@@ -51,6 +51,9 @@ core's kernel field: a convolution of the infectious hosts with weights
 the source has no cutoff:
 
 ```{julia}
+#| label: fig-fungus-kernel
+#| fig-cap: "Exponential fungal propagule dispersal kernel: 2D log10 weight footprint (left) and 1D radial decay f(d) on a log scale (right)."
+#| fig-alt: "Two-panel figure: left viridis heatmap with colorbar shows radially symmetric log10 dispersal weights; right log-linear line plot shows straight-line exponential decay with distance."
 w, total = fungus_kernel(3.0; radius=59)
 plot(heatmap(-29:29, -29:29, log10.(w[31:89, 31:89]); aspect_ratio=:equal, c=:viridis,
              title="log₁₀ weight", framestyle=:box),
@@ -67,6 +70,9 @@ half resistant, and all resistant. Each starts with nine infectious hosts in
 the middle:
 
 ```{julia}
+#| label: fig-fungus-layouts-curves
+#| fig-cap: "Mean and standard deviation ribbon of infected hosts over 120 days across 10 runs for 100% permissive, 50% resistant random mixture, and 100% resistant fields."
+#| fig-alt: "Three-curve time-series plot with shaded standard deviation ribbons showing fastest epidemic growth in 100% permissive fields, slower growth in 50% resistant mixtures, and lowest infection in 100% resistant fields."
 curves(layout; runs=10) = [[fungus_infected(u)
                             for u in solve(problem(:fungus_dispersal; layout, seed=s);
                                            saveat=10).u] for s in 1:runs]
@@ -100,6 +106,9 @@ The source's Figure 1 varies the daily load `c` from 5 to 105 propagules per
 infectious host:
 
 ```{julia}
+#| label: fig-fungus-load-sweep
+#| fig-cap: "Infected hosts at day 120 across daily propagule loads c from 5 to 105 (five stochastic runs per load and median curve)."
+#| fig-alt: "Scatter plot of five individual runs per propagule load overlaid with a rising median curve saturating as load increases from 5 to 105."
 loads = 5:10:105
 final(load; runs=5) = [fungus_infected(solve(problem(:fungus_dispersal; seed=s,
                                                      pmap=(; load=Float64(load)));
@@ -140,18 +149,27 @@ mixture = last.(results[:random])
 ```
 
 ```{julia}
+#| label: fig-fungus-mixture-vs-bands
+#| fig-cap: "Final day-120 host states under a 50% resistant random mixture (left) versus alternating resistant bands (right), with six colour-blind-safe categories distinguishing permissive and resistant healthy, latent, and infectious hosts."
+#| fig-alt: "Two side-by-side 60 by 60 spatial maps with a labelled 6-category colour bar distinguishing permissive (pale sky blue, amber, vermillion) from resistant (blue, reddish purple, indigo) healthy, latent, and infectious hosts."
 pick(layout; seed=1) = solve(problem(:fungus_dispersal; layout, seed);
                              save_everystep=false).u[end]
-mapof(u, title) = heatmap(u.host' .+ 3 .* u.resistant'; aspect_ratio=:equal,
-                          framestyle=:none, colorbar=false, title,
-                          c=[:palegreen, :orange, :darkred, :lightblue, :orange, :darkred],
-                          clims=(0, 5))
-plot(mapof(pick(:random), "random mixture"), mapof(pick(:bands), "bands");
-     layout=(1, 2), size=(700, 330))
+fungus_colours = cgrad(["#DCEEF8", "#E69F00", "#D55E00", "#0072B2", "#CC79A7", "#332288"],
+                       6; categorical=true)
+fungus_labels = ["perm. healthy", "perm. latent", "perm. infect.",
+                 "res. healthy", "res. latent", "res. infect."]
+mapof(u, title; colorbar=false) = heatmap(u.host' .+ 3 .* u.resistant'; aspect_ratio=:equal,
+                                          framestyle=:none, colorbar,
+                                          colorbar_ticks=(0:5, fungus_labels), title,
+                                          c=fungus_colours, clims=(-0.5, 5.5))
+plot(mapof(pick(:random), "random mixture"),
+     mapof(pick(:bands), "bands"; colorbar=true);
+     layout=grid(1, 2; widths=[0.43, 0.57]), size=(820, 340))
 ```
 
-Permissive hosts are green and resistant hosts blue; latent and infectious
-hosts are orange and dark red. The maps are transposed, so the bands, which
+Permissive hosts are shaded pale sky blue (healthy), amber (latent), and vermillion
+(infectious); resistant hosts are shaded deep blue (healthy), reddish purple (latent),
+and indigo (infectious). The maps are transposed, so the bands, which
 run along columns, are drawn across. A Welch statistic of this size, over ten runs
 each, is no evidence of a difference. That agrees with the source.
 
@@ -162,8 +180,12 @@ keyword of the problem. Short ranges give separate local clusters. Long ranges
 scatter infections that merge across the field:
 
 ```{julia}
+#| label: fig-fungus-range
+#| fig-cap: "Final spatial infection pattern at day 120 for mean dispersal ranges α = 1.0, 3.0, and 5.0 cells (shared six-state colour bar on the right)."
+#| fig-alt: "Three side-by-side 60 by 60 spatial maps showing tight local clusters at α = 1.0, broader coalescing patches at α = 3.0, and dispersed field-wide foci at α = 5.0, keyed by the labelled discrete colour bar."
 plot([mapof(solve(problem(:fungus_dispersal; range=α, seed=2); save_everystep=false).u[end],
-            "α = $α") for α in (1.0, 3.0, 5.0)]...; layout=(1, 3), size=(900, 300))
+            "α = $α"; colorbar=α == 5.0) for α in (1.0, 3.0, 5.0)]...;
+     layout=grid(1, 3; widths=[0.29, 0.29, 0.42]), size=(960, 300))
 ```
 
 ## Latent period
@@ -171,6 +193,9 @@ plot([mapof(solve(problem(:fungus_dispersal; range=α, seed=2); save_everystep=f
 A longer latent period delays every generation of infection:
 
 ```{julia}
+#| label: fig-fungus-latency
+#| fig-cap: "Mean infected hosts over 120 days (5 runs each) across latent periods Δ = 0, 5, 10, and 15 days."
+#| fig-alt: "Four-curve line plot showing progressively delayed and slower epidemic trajectories as the latent period increases from 0 to 15 days."
 fig = plot(; xlabel="day", ylabel="infected hosts", legend=:topleft, size=(650, 360))
 for Δ in (0, 5, 10, 15)
     runs = [[fungus_infected(u)
@@ -188,6 +213,9 @@ A temperate season has a single peak, `c(t) = 270 exp(−(t − 60)²/10²)`. A
 tropical one has regular pulses, `c(t) = 270 × 0.15 (sin(2πt/20) + 1)`:
 
 ```{julia}
+#| label: fig-fungus-seasonality
+#| fig-cap: "Seasonal daily propagule load schedules (left) and resulting mean infected host trajectories over 120 days (right) comparing temperate single-peak and tropical pulsed seasonality."
+#| fig-alt: "Two side-by-side line plots: left shows a bell-shaped temperate peak around day 60 versus periodic tropical sine waves; right shows epidemic growth tracking the corresponding seasonal load profiles."
 t = 1:120
 loadplot = plot(t, [270 .* exp.(-(t .- 60) .^ 2 ./ 100) 270 * 0.15 .* (sin.(2π .* t ./ 20) .+ 1)];
                 label=["temperate" "tropical"], lw=2, xlabel="day", ylabel="daily load c(t)")

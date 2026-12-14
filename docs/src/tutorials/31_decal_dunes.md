@@ -62,12 +62,12 @@ range.
 ``` julia
 b = range(-1.5, 3.5; length=401)
 plot(b, [decal_growth(DECAL_GRASS, x) for x in b] ./ 1; label="grass, range [0, 1]",
-     color=:green, lw=2, xlabel="sedimentation balance (m)",
+     color="#0072B2", ls=:solid, lw=2, xlabel="sedimentation balance (m)",
      ylabel="change in ρ (normalised)", size=(650, 380))
 plot!(b, [decal_growth(DECAL_SHRUB, x) for x in b] ./ 2; label="shrub, range [-0.5, 1.5]",
-      color=:black, lw=2)
+      color=:black, ls=:dash, lw=2)
 plot!(b, [decal_growth(DECAL_MESQUITE, x) for x in b] ./ 4;
-      label="mesquite, range [-1, 3]", color=:red, lw=2)
+      label="mesquite, range [-1, 3]", color="#D55E00", ls=:dot, lw=2)
 hline!([0]; color=:gray, ls=:dot, label="")
 ```
 
@@ -75,7 +75,7 @@ hline!([0]; color=:gray, ls=:dot, label="")
 <div id="fig-growth">
 ```
 
-![](31_decal_dunes_files/figure-commonmark/fig-growth-output-1.svg)
+![Three-curve line plot of normalised yearly effectiveness change versus sedimentation balance comparing grass (solid blue), shrub (dashed black), and mesquite (dotted vermillion) relative to zero.](31_decal_dunes_files/figure-commonmark/fig-growth-output-1.svg)
 
 Figure 1: The growth functions read from Figure 5 of the source: the
 yearly change in effectiveness, normalised by each type’s physiological
@@ -111,12 +111,12 @@ for h in history[[1, 2, 5, 10, 20, 40]]
 end
 ```
 
-    year  1: 12% vegetated, 13% bare base, 640 nebkhas over 0.3 m, relief 0.9 m
-    year  2: 23% vegetated, 37% bare base, 374 nebkhas over 0.3 m, relief 1.8 m
-    year  5: 23% vegetated, 51% bare base, 299 nebkhas over 0.3 m, relief 2.1 m
-    year 10: 23% vegetated, 55% bare base, 298 nebkhas over 0.3 m, relief 2.1 m
-    year 20: 23% vegetated, 56% bare base, 302 nebkhas over 0.3 m, relief 2.1 m
-    year 40: 23% vegetated, 56% bare base, 302 nebkhas over 0.3 m, relief 2.1 m
+    year  1: 12% vegetated, 14% bare base, 639 nebkhas over 0.3 m, relief 0.9 m
+    year  2: 23% vegetated, 36% bare base, 388 nebkhas over 0.3 m, relief 1.95 m
+    year  5: 23% vegetated, 51% bare base, 288 nebkhas over 0.3 m, relief 2.1 m
+    year 10: 23% vegetated, 55% bare base, 287 nebkhas over 0.3 m, relief 2.1 m
+    year 20: 23% vegetated, 56% bare base, 287 nebkhas over 0.3 m, relief 2.1 m
+    year 40: 23% vegetated, 56% bare base, 287 nebkhas over 0.3 m, relief 2.1 m
 
 ``` julia
 c = prob.p.cell
@@ -132,7 +132,7 @@ plot(heatmap(x, y, u.sand .* prob.p.slab; color=:YlOrBr, title="sand (m)",
 <div id="fig-nebkha">
 ```
 
-![](31_decal_dunes_files/figure-commonmark/fig-nebkha-output-1.svg)
+![Two side-by-side spatial heatmaps with colour bars showing sand mounds with downwind tails in brown-yellow on the left aligned with green patches of mesquite effectiveness on the right.](31_decal_dunes_files/figure-commonmark/fig-nebkha-output-1.svg)
 
 Figure 2: The nebkha field after 40 years (wind from left to right):
 sand depth (left) and mesquite effectiveness (right). Mounds form where
@@ -151,7 +151,7 @@ println(s.count, " patches of sand on the bare base: median length ", s.median_l
         round(maximum(u.sand) * prob.p.slab; digits=2), " m")
 ```
 
-    136 patches of sand on the bare base: median length 5.0 m, 90% shorter than 17.5 m; 82% between 2 and 10 m long; highest 2.1 m
+    125 patches of sand on the bare base: median length 5.0 m, 90% shorter than 16.5 m; 78% between 2 and 10 m long; highest 2.1 m
 
 The source’s nebkhas are 2 to 10 m long and up to 2.4 m high, and change
 little after 10 to 20 years: here most patches of sand fall in that
@@ -185,14 +185,14 @@ end
 ```
 
     cell (m)  iterations/yr  nebkhas  median length (m)  90% length (m)
-        10.0              2       14               10.0            10.0
-         5.0              4       54                5.0             5.0
-         2.0             10      229                4.0             6.0
-        1.25             16      274                2.5             7.5
-         1.0             20       33                7.0            18.8
-         0.8             25       12               14.4            29.2
-         0.6             33       19               11.4            27.7
-         0.4             50       20                0.4            33.3
+        10.0              2       15               10.0            10.0
+         5.0              4       52                5.0             5.0
+         2.0             10      204                4.0             8.0
+        1.25             16      287                2.5             7.5
+         1.0             20       26                4.0            19.0
+         0.8             25       27                8.0            23.4
+         0.6             33        9  7.199999999999999            32.0
+         0.4             50       21                0.4            30.4
 
 ``` julia
 plot([heatmap(r.u.sand .* r.p.slab; color=:YlOrBr, title="$(r.cell) m", aspect_ratio=1,
@@ -204,7 +204,7 @@ plot([heatmap(r.u.sand .* r.p.slab; color=:YlOrBr, title="$(r.cell) m", aspect_r
 <div id="fig-scale">
 ```
 
-![](31_decal_dunes_files/figure-commonmark/fig-scale-output-1.svg)
+![Two-by-four grid of sand-depth heatmaps across cell sizes from 10 m down to 0.5 m showing discrete nebkha mounds persisting down to 1.25 m before coalescing into larger sand forms at finer grids.](31_decal_dunes_files/figure-commonmark/fig-scale-output-1.svg)
 
 Figure 3: The same 100 m square after 40 years at eight cell sizes (sand
 depth, wind from left to right). From 10 m to 1.25 m the nebkhas keep
@@ -251,34 +251,33 @@ end
 ```
 
     shrub up to 0.9: after 30 years 100% shrub, 0% grass, 0% bare and active
-    shrub up to 0.6: after 30 years 95% shrub, 10% grass, 3% bare and active
-    shrub up to 0.3: after 30 years 20% shrub, 25% grass, 57% bare and active
+    shrub up to 0.6: after 30 years 96% shrub, 9% grass, 3% bare and active
+    shrub up to 0.3: after 30 years 17% shrub, 27% grass, 57% bare and active
 
 ``` julia
-function cover_map(v)
+function cover_class(v)
     z = Float64.(v.sand) .* 0.1
-    img = fill(RGB(0.95, 0.95, 0.95), size(z))
-    for I in CartesianIndices(z)
-        img[I] = v.shrub[I] > 0.3 ? RGB(0.1, 0.4, 0.1) :
-                 v.grass[I] > 0.3 ? RGB(0.6, 0.85, 0.4) :
-                 RGB(0.95, 0.85 - 0.08 * min(z[I], 8), 0.6 - 0.07 * min(z[I], 8))
-    end
-    return img
+    return [v.shrub[I] > 0.3 ? 3 : v.grass[I] > 0.3 ? 2 : z[I] >= 2.0 ? 1 : 0
+            for I in CartesianIndices(z)]
 end
-plot([plot(cover_map(b.u); title="shrub up to $(b.smax)", axis=false, ticks=false)
-      for b in blow]...; layout=(3, 1), size=(900, 650))
+blow_colours = cgrad(["#F5E6C8", "#D55E00", "#56B4E9", "#0072B2"], 4; categorical=true)
+blow_labels = ["bare (<2 m)", "bare (≥2 m)", "grass (>0.3)", "shrub (>0.3)"]
+plot([heatmap(cover_class(b.u); c=blow_colours, clims=(-0.5, 3.5), colorbar=true,
+              colorbar_ticks=(0:3, blow_labels), title="shrub up to $(b.smax)",
+              axis=false, ticks=false)
+      for b in blow]...; layout=(3, 1), size=(940, 680))
 ```
 
 ```@raw html
 <div id="fig-blowouts">
 ```
 
-![](31_decal_dunes_files/figure-commonmark/fig-blowouts-output-1.svg)
+![Three vertically stacked dune-field maps with labelled discrete colour bars showing blowouts healing under dense shrub (deep blue) at 0.9, partially expanding with grass (sky blue) at 0.6, and opening into wide active bare-sand blowouts (tan/amber) at 0.3.](31_decal_dunes_files/figure-commonmark/fig-blowouts-output-1.svg)
 
 Figure 4: Thirty years after the blowouts (wind from left to right), for
-initial shrub effectiveness up to 0.9, 0.6 and 0.3: sand depth, with
-shrub (dark green) and grass (light green) where their effectiveness
-exceeds 0.3.
+initial shrub effectiveness up to 0.9, 0.6 and 0.3: colour-blind-safe
+classes for shallow bare sand, deep bare sand, grass (\> 0.3), and shrub
+(\> 0.3).
 
 ```@raw html
 </div>

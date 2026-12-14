@@ -70,7 +70,18 @@ plot(sol.t, [counts(1) counts(2)]; label=["infested" "removed"], lw=2, xlabel="d
      ylabel="plants", size=(650, 340))
 ```
 
-![](12_cassava_mealybug_files/figure-commonmark/cell-4-output-1.svg)
+```@raw html
+<div id="fig-cassava-plants">
+```
+
+![Two-line time-series plot over 360 days showing infested cassava plants rising and falling alongside cumulative removed plants.](12_cassava_mealybug_files/figure-commonmark/fig-cassava-plants-output-1.svg)
+
+Figure 1: Number of infested and removed cassava plants over a 360-day
+season with biweekly lacewing releases.
+
+```@raw html
+</div>
+```
 
 Mealybugs blow in from the first day and spread. Infestation peaks
 before the first survey, at day 31, which finds them and starts the
@@ -107,7 +118,19 @@ plot(0:10:360, [results[iv][1] for iv in intervals]; lw=2,
      ylabel="estimated yield (kg)", size=(650, 360), legend=:bottomleft)
 ```
 
-![](12_cassava_mealybug_files/figure-commonmark/cell-5-output-1.svg)
+```@raw html
+<div id="fig-cassava-yield-intervals">
+```
+
+![Three-curve line plot over 360 days showing higher retained yield with biweekly releases than with monthly or bimonthly releases.](12_cassava_mealybug_files/figure-commonmark/fig-cassava-yield-intervals-output-1.svg)
+
+Figure 2: Mean estimated cassava yield over 360 days (10 runs each)
+comparing lacewing releases every 2 weeks, every month, and every 2
+months.
+
+```@raw html
+</div>
+```
 
 ``` julia
 [(interval=iv, yield=round(results[iv][1][end]), released=round(mean(results[iv][2])))
@@ -115,9 +138,9 @@ plot(0:10:360, [results[iv][1] for iv in intervals]; lw=2,
 ```
 
     3-element Vector{@NamedTuple{interval::Int64, yield::Float64, released::Float64}}:
-     (interval = 14, yield = 3021.0, released = 15120.0)
-     (interval = 30, yield = 2832.0, released = 9280.0)
-     (interval = 60, yield = 2274.0, released = 6000.0)
+     (interval = 14, yield = 3033.0, released = 14880.0)
+     (interval = 30, yield = 2847.0, released = 9360.0)
+     (interval = 60, yield = 2294.0, released = 6000.0)
 
 Starting from 3600 kg, the source’s yields end near 2960 kg with
 releases every two weeks and near 2915 kg with the other two intervals,
@@ -143,7 +166,18 @@ plot(sol.t, [[sum(max.(u.Pi, 0)) for u in sol.u] [sum(u.Mi) for u in sol.u]]; lw
      yscale=:log10, ylims=(1, 1e5), size=(650, 340))
 ```
 
-![](12_cassava_mealybug_files/figure-commonmark/cell-7-output-1.svg)
+```@raw html
+<div id="fig-cassava-insects">
+```
+
+![Two-curve log-scale time-series plot showing mealybug instars dropping after the first release while lacewing larvae oscillate at higher numbers.](12_cassava_mealybug_files/figure-commonmark/fig-cassava-insects-output-1.svg)
+
+Figure 3: Field-wide mealybug instar and lacewing larva abundances (log
+scale) over a 360-day season with biweekly releases.
+
+```@raw html
+</div>
+```
 
 The instars follow the source closely. The larvae number a few hundred
 to about 1200, fewer than in the source, as the releases here are

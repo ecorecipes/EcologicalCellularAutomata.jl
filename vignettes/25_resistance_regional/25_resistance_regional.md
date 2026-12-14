@@ -64,7 +64,15 @@ plot(plot(deltas, [single(; delta=d) for d in deltas]; xlabel="threshold δ (sha
      size=(850, 330), titlefontsize=10, left_margin=4Plots.mm, bottom_margin=4Plots.mm)
 ```
 
-![](25_resistance_regional_files/figure-commonmark/cell-3-output-1.svg)
+<div id="fig-resistance-single-field">
+
+![Two side-by-side line plots showing time to resistance rising steeply with higher spraying thresholds δ on the left and varying nonlinearly with growth rate r on the right.](25_resistance_regional_files/figure-commonmark/fig-resistance-single-field-output-1.svg)
+
+Figure 1: Generations to insecticide resistance in a single isolated
+field as a function of action threshold δ (left, r = 1.5) and intrinsic
+growth rate r (right, δ = 0.5).
+
+</div>
 
 As in the source’s Fig. 2, a higher threshold (spraying less often)
 delays resistance in steps, from about 58 generations at δ = 0.2 to 110
@@ -92,7 +100,15 @@ plot([heatmap(sol.u[t + 1].q; clims=(0, 1), c=cgrad(:grays; rev=true), yflip=tru
 
     time to resistance: 81
 
-![](25_resistance_regional_files/figure-commonmark/cell-4-output-2.svg)
+<div id="fig-resistance-spread-patches">
+
+![Two-by-three grid of greyscale spatial heatmaps showing dark patches of resistant pest alleles nucleating and coalescing across the lattice from generation 57 to 87.](25_resistance_regional_files/figure-commonmark/fig-resistance-spread-patches-output-2.svg)
+
+Figure 2: Spatial spread of resistance allele frequency q (0 white to 1
+black) across the regional field lattice at generations 57, 63, 69, 75,
+81, and 87 with migration M = 0.5.
+
+</div>
 
 Dark fields are resistant. Patches appear after about 60 generations,
 grow and merge, and cover most of the region by generation 87;
@@ -120,7 +136,15 @@ end
 plot(permutedims(snap)...; layout=(2, 3), size=(800, 560))
 ```
 
-![](25_resistance_regional_files/figure-commonmark/cell-5-output-1.svg)
+<div id="fig-resistance-lambda-migration">
+
+![Two-by-three grid of greyscale maps showing speckled independent evolution at low migration transitioning to smooth regional fronts at high migration.](25_resistance_regional_files/figure-commonmark/fig-resistance-lambda-migration-output-1.svg)
+
+Figure 3: Spatial pattern of resistance allele frequency q when mean
+frequency first exceeds 0.3 across treated shares λ = 0.95 (top) and
+0.55 (bottom) and migration rates M = 0.5%, 5%, and 50%.
+
+</div>
 
 With little migration each field follows its own spraying: with 95% of
 fields treated, the refuges stay susceptible on their own at 0.5%
@@ -165,11 +189,11 @@ level(n) = [c[findfirst(==(n), keys(levels))] for c in combos]
 ```
 
     6-element Vector{NamedTuple{(:factor, :levels, :mean_time)}}:
-     (factor = :r, levels = (0.5, 1.5, 2.5, 3.5), mean_time = [91.6, 36.6, 27.5, 23.4])
+     (factor = :r, levels = (0.5, 1.5, 2.5, 3.5), mean_time = [91.7, 36.6, 27.4, 23.4])
      (factor = :h, levels = (0.05, 0.35, 0.65), mean_time = [85.1, 28.8, 20.5])
      (factor = :delta, levels = (0.1, 0.45, 0.8), mean_time = [38.6, 42.1, 53.7])
      (factor = :M, levels = (0.005, 0.05, 0.5), mean_time = [35.2, 39.7, 59.4])
-     (factor = :psi, levels = (0.0, 0.4), mean_time = [42.4, 47.2])
+     (factor = :psi, levels = (0.0, 0.4), mean_time = [42.3, 47.2])
      (factor = :lambda, levels = (0.55, 0.95), mean_time = [52.1, 37.5])
 
 As in the source’s Fig. 3, faster growth and more dominant resistance
@@ -193,7 +217,7 @@ follow the source’s Table 3:
      (factor = :kappa, correlation = 0.031)
      (factor = :psi, correlation = 0.044)
      (factor = :s, correlation = 0.004)
-     (factor = :N0, correlation = -0.006)
+     (factor = :N0, correlation = -0.005)
 
 and the spatial autocorrelation of resistance when it takes over rises
 with migration, as in its Fig. 5:

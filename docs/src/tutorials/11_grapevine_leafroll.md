@@ -105,18 +105,33 @@ jumps across rows add up, so the patches grow in both directions:
 
 ``` julia
 sol = solve(problem(:grapevine_leafroll; seed=2); saveat=120)
-vinemap(u, title) = heatmap(u.state; c=[:forestgreen, :khaki, :orange, :firebrick, :black],
-                            clims=(0, 4), colorbar=false, framestyle=:none, title,
-                            aspect_ratio=0.5)
-plot([vinemap(u, "month $t") for (t, u) in zip(sol.t, sol.u)]...; layout=(1, 6),
-     size=(1000, 330))
+vine_colours = cgrad(["#56B4E9", "#F0E442", "#E69F00", "#D55E00", "#000000"],
+                     5; categorical=true)
+vine_labels = ["healthy", "exposed (undet.)", "exposed (det.)", "infective (mod.)", "infective (high)"]
+vinemap(u, title; colorbar=false) = heatmap(u.state; c=vine_colours, clims=(-0.5, 4.5),
+                                            colorbar, colorbar_ticks=(0:4, vine_labels),
+                                            framestyle=:none, title, aspect_ratio=0.5)
+plot([vinemap(u, "month $t"; colorbar=t == sol.t[end]) for (t, u) in zip(sol.t, sol.u)]...;
+     layout=grid(1, 6; widths=[0.145, 0.145, 0.145, 0.145, 0.145, 0.275]), size=(1120, 340))
 ```
 
-![](11_grapevine_leafroll_files/figure-commonmark/cell-5-output-1.svg)
+```@raw html
+<div id="fig-grapevine-spread">
+```
 
-Each column is a trellis row. Healthy vines are green, exposed vines
-yellow (undetectable) or orange (detectable), and infective vines red
-(moderate) or black (high).
+![Six side-by-side rectangular vineyard maps from month 0 to 600 with a labelled five-state colour bar (healthy, exposed undetectable, exposed detectable, infective moderate, infective high) showing disease spreading rapidly along rows and more slowly across rows.](11_grapevine_leafroll_files/figure-commonmark/fig-grapevine-spread-output-1.svg)
+
+Figure 1: Uncontrolled spread of grapevine leafroll disease across
+trellis rows at 120-month intervals up to month 600 using a
+colour-blind-safe five-state key.
+
+```@raw html
+</div>
+```
+
+Each column is a trellis row. Healthy vines are sky blue, exposed vines
+yellow (undetectable) or amber (detectable), and infective vines
+vermillion (moderate) or black (high).
 
 The vineyard’s half-life is the time until half the vines are infected.
 The source reports 188 months without control:
@@ -126,7 +141,7 @@ halflives = [grapevine_half_life(solve(problem(:grapevine_leafroll; seed=s))) fo
 (mean=mean(halflives), sd=round(std(halflives); digits=1))
 ```
 
-    (mean = 235.2, sd = 6.2)
+    (mean = 237.45, sd = 7.1)
 
 The disease is slower here, by about four years.
 
@@ -156,13 +171,13 @@ results = Dict(st => enpv(st) for st in strategies)
 ```
 
     7-element Vector{@NamedTuple{strategy::Symbol, model::Float64, sd::Float64, source::Int64}}:
-     (strategy = :none, model = 340.0, sd = 3.2, source = 316)
-     (strategy = :I, model = 382.0, sd = 3.4, source = -147)
-     (strategy = :Ih, model = 330.0, sd = 3.8, source = 284)
-     (strategy = :ImY, model = 348.0, sd = 3.0, source = 314)
-     (strategy = :ImNS, model = 382.0, sd = 4.8, source = 374)
-     (strategy = :ImNSEW, model = 382.0, sd = 5.0, source = 374)
-     (strategy = :ImNS2EW, model = 382.0, sd = 4.3, source = 309)
+     (strategy = :none, model = 341.0, sd = 3.5, source = 316)
+     (strategy = :I, model = 382.0, sd = 3.8, source = -147)
+     (strategy = :Ih, model = 331.0, sd = 4.7, source = 284)
+     (strategy = :ImY, model = 349.0, sd = 3.5, source = 314)
+     (strategy = :ImNS, model = 382.0, sd = 4.0, source = 374)
+     (strategy = :ImNSEW, model = 382.0, sd = 3.4, source = 374)
+     (strategy = :ImNS2EW, model = 383.0, sd = 4.8, source = 309)
 
 Testing the neighbours along the row comes out as in the source: about
 \$382k against \$374k, a gain over no control. Roguing infective-high
@@ -190,7 +205,7 @@ much better than they do in the source:
 ```
 
     3-element Vector{@NamedTuple{strategy::Symbol, delay_0::Float64, delay_1::Float64}}:
-     (strategy = :none, delay_0 = 339.0, delay_1 = 340.0)
+     (strategy = :none, delay_0 = 342.0, delay_1 = 341.0)
      (strategy = :I, delay_0 = 457.0, delay_1 = 382.0)
      (strategy = :ImNS, delay_0 = 443.0, delay_1 = 382.0)
 
@@ -208,7 +223,7 @@ hl_im = [grapevine_half_life(solve(problem(:grapevine_leafroll; initial=:Im, see
  ImNS=round(mean(enpv(:ImNS; runs=10, initial=:Im))))
 ```
 
-    (half_life = 186.7, none = 307.0, ImNS = 321.0)
+    (half_life = 187.15, none = 309.0, ImNS = 324.0)
 
 No reading tried reproduces every row of the source’s table. Most of
 all, none makes roguing every infective vine as costly as it is in the

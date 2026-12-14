@@ -173,15 +173,26 @@ change the setup, and `pmap` changes parameters by name:
 ``` julia
 prob = problem(:fungus_dispersal; seed=1)
 sol = solve(prob; saveat=40)
-plot([heatmap(u.host'; c=[:palegreen, :orange, :darkred], clims=(0, 2), colorbar=false,
+colours = cgrad(["#56B4E9", "#E69F00", "#D55E00"], 3; categorical=true)
+plot([heatmap(u.host'; c=colours, clims=(-0.5, 2.5), colorbar=t == sol.t[end],
+              colorbar_ticks=(0:2, ["healthy", "latent", "infectious"]),
               aspect_ratio=:equal, framestyle=:none, title="day $t")
-      for (t, u) in zip(sol.t, sol.u)]...; layout=(1, 4), size=(900, 250))
+      for (t, u) in zip(sol.t, sol.u)]...;
+     layout=grid(1, 4; widths=[0.22, 0.22, 0.22, 0.34]), size=(940, 250))
 ```
 
-![](01_using_the_zoo_files/figure-commonmark/cell-9-output-1.svg)
+<div id="fig-zoo-fungus-snapshots">
 
-Healthy hosts are green, latent hosts orange and infectious hosts dark
-red. Changing a parameter, here halving the daily propagule load:
+![Four side-by-side 60 by 60 spatial heatmaps at days 0, 40, 80, and 120 with a labelled discrete colour bar showing healthy (sky blue), latent (amber), and infectious (vermillion) hosts expanding outward from a central focus.](01_using_the_zoo_files/figure-commonmark/fig-zoo-fungus-snapshots-output-1.svg)
+
+Figure 1: Spread of the fungus-dispersal zoo model on a 60 × 60 field at
+days 0, 40, 80, and 120 using a colour-blind-safe palette (sky blue
+healthy, amber latent, vermillion infectious).
+
+</div>
+
+Healthy hosts are sky blue, latent hosts amber and infectious hosts
+vermillion. Changing a parameter, here halving the daily propagule load:
 
 ``` julia
 half = solve(problem(:fungus_dispersal; seed=1, pmap=(; load=20.0)); save_everystep=false)

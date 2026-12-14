@@ -86,7 +86,19 @@ plot(plot(x, [code text]; ylabel="ratio, girdled to other trees", ylims=(0, 25),
      left_margin=5Plots.mm, bottom_margin=5Plots.mm)
 ```
 
-![](21_eab_management_files/figure-commonmark/cell-4-output-1.svg)
+```@raw html
+<div id="fig-eab-mgmt-girdling-attraction">
+```
+
+![Two side-by-side decaying curves comparing code and article girdled-tree attraction formulas as phloem larval density rises from 0 to 88 per square metre.](21_eab_management_files/figure-commonmark/fig-eab-mgmt-girdling-attraction-output-1.svg)
+
+Figure 1: Girdled-tree attraction ratio (left) and share of eggs laid in
+the girdled tree (right) versus larval density comparing the published
+code and article formulas.
+
+```@raw html
+</div>
+```
 
 Under the **stress bias**, dispersing females favour cells with girdled
 trees (seven times as attractive, in every treated cell) or stressed
@@ -112,7 +124,19 @@ plot([plot(0:15, [radii(runs[(tr, sb)]) for tr in treatments]; label=labels,
      bottom_margin=5Plots.mm)
 ```
 
-![](21_eab_management_files/figure-commonmark/cell-5-output-1.svg)
+```@raw html
+<div id="fig-eab-mgmt-300m">
+```
+
+![Two side-by-side four-curve line plots using black/grey and solid/dashed styles showing modest reductions in 15-year radius under 300 m treatments.](21_eab_management_files/figure-commonmark/fig-eab-mgmt-300m-output-1.svg)
+
+Figure 2: Infestation radius over 15 years with treatment within 300 m
+comparing standard, girdled trees, insecticide, and ash reduction
+without (left) and with (right) stress bias.
+
+```@raw html
+</div>
+```
 
 ``` julia
 code = Dict((:none, false) => (1350, 5.50), (:girdling, false) => (1150, 4.32),
@@ -183,7 +207,19 @@ plot([plot(rs, [[sweep[(tr, sb, st, r)] for r in rs] for st in starts];
      layout=(3, 2), size=(800, 860))
 ```
 
-![](21_eab_management_files/figure-commonmark/cell-7-output-1.svg)
+```@raw html
+<div id="fig-eab-mgmt-radius-start">
+```
+
+![Three-by-two grid of three-curve plots showing larger treatment radii and earlier start years reducing 15-year infestation radius most strongly under insecticide and ash reduction.](21_eab_management_files/figure-commonmark/fig-eab-mgmt-radius-start-output-1.svg)
+
+Figure 3: Infestation radius after 15 years versus treatment radius (0
+to 1,700 m) for treatments starting at years 0, 2, or 4 across girdling,
+insecticide, and ash reduction with and without stress bias.
+
+```@raw html
+</div>
+```
 
 The results follow the source’s Fig. 5:
 
@@ -226,7 +262,20 @@ plot([plot(100 .* shares,
      bottom_margin=5Plots.mm)
 ```
 
-![](21_eab_management_files/figure-commonmark/cell-8-output-1.svg)
+```@raw html
+<div id="fig-eab-mgmt-phloem-share">
+```
+
+![Two side-by-side three-curve plots showing infestation radius dropping sharply to zero once treatable phloem share exceeds roughly 50–70% for insecticide and ash reduction.](21_eab_management_files/figure-commonmark/fig-eab-mgmt-phloem-share-output-1.svg)
+
+Figure 4: Infestation radius after 15 years versus percentage of phloem
+available for lattice-wide treatment comparing girdled trees,
+insecticide, and ash reduction without (left) and with (right) stress
+bias.
+
+```@raw html
+</div>
+```
 
 Insecticide’s effect grows steadily with the share treated, to 100 m at
 90% (about 200 m in the source’s Fig. 3). Girdling helps less, because
@@ -253,7 +302,18 @@ plot(0:15, beetles; label=permutedims(first.(scenarios)), lw=2, xlabel="year",
      ylabel="beetles (millions)", legend=:topleft, size=(650, 360))
 ```
 
-![](21_eab_management_files/figure-commonmark/cell-9-output-1.svg)
+```@raw html
+<div id="fig-eab-mgmt-constraints">
+```
+
+![Five-curve time-series plot showing beetle population growth suppressed dramatically only when both phloem availability and density-dependent attraction decline constraints are lifted.](21_eab_management_files/figure-commonmark/fig-eab-mgmt-constraints-output-1.svg)
+
+Figure 5: Total beetle abundance (millions) over 15 years as operational
+constraints on lattice-wide girdling are lifted one by one.
+
+```@raw html
+</div>
+```
 
 Each limit lifted cuts the population further. With neither, the
 infestation stays small, as in the source.

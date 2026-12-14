@@ -97,6 +97,9 @@ land sets how fast the forest spreads; how close they may grow, with the
 limit of 50 neighbours, sets how dense it becomes:
 
 ```{julia}
+#| label: fig-beetle-sapling-sweep
+#| fig-cap: "Forest tree count over 250 years across nine combinations of sapling dispersal radius (4, 6, 10 m) and minimum spacing (1.5, 2.0, 2.3 m), compared with source reference points (black crosses)."
+#| fig-alt: "Nine-curve growth plot using colours for sapling radius and line styles for minimum spacing showing tree counts saturating at levels governed by spacing and matching source reference crosses."
 sweep = [(r, d) for d in (1.5, 2.0, 2.3) for r in (4, 6, 10)]
 curves = fetch.([Threads.@spawn getfield.(first(forest(problem(:bark_beetle_forest; seed=1,
                      years=250, pmap=(sapling_radius=r, spacing=d)))), :trees)
@@ -119,6 +122,9 @@ forest grow too dense, and 2.3 m keeps it far too sparse.
 Five runs of 300 years, as in the source:
 
 ```{julia}
+#| label: fig-beetle-baseline
+#| fig-cap: "Baseline 300-year forest development without bark beetles across five stochastic runs: tree count (left) and standing wood mass in tonnes (right)."
+#| fig-alt: "Two side-by-side five-replicate trajectory plots over 300 years showing tree count saturating near 10,000 and wood mass climbing steadily."
 base = runs(5; years=300)
 trees, wood = column(base, :trees), column(base, :mass)
 p1 = plot(0:300, trees; color=1, alpha=0.6, label="", xlabel="year", ylabel="trees")
@@ -141,6 +147,9 @@ ones averages 1.4 t a tree. Heavier trees need a forest of older trees than
 the source's rules, as written, produce.
 
 ```{julia}
+#| label: fig-beetle-age-maps
+#| fig-cap: "Mean tree age in 10 × 10 cell blocks across the forest at years 50, 100, and 200 (viridis colour bar up to 120 years)."
+#| fig-alt: "Three side-by-side viridis heatmaps with colour bars showing spatial age structure maturing from young colonising stands at year 50 to a mosaic of old stands by year 200."
 _, snaps = forest(problem(:bark_beetle_forest; seed=1, years=200); maps=(50, 100, 200))
 function block_age(a; b=10)
     m = fill(NaN, size(a) .÷ b)
@@ -182,6 +191,9 @@ From year 101 to 250, the forest is cut in ten strips of 30 m, one a year in
 turn, felling every tree older than 90:
 
 ```{julia}
+#| label: fig-beetle-harvest
+#| fig-cap: "Annual wood mass felled (tonnes) during rotational strip harvesting of trees older than 90 years from year 101 to 250."
+#| fig-alt: "Time-series plot over years 101 to 250 showing periodic peaks in felled timber corresponding to the ten-strip rotational cutting schedule."
 harv = runs(5; years=250, harvest=true)
 felled = column(harv, :felled)
 plot(101:250, felled[102:251, 1]; lw=1.5, xlabel="year", ylabel="wood felled (t)",
@@ -204,6 +216,9 @@ Droughts of ten years start after years 50 and 250. In a drought, mortality is
 likely. Five runs of 350 years:
 
 ```{julia}
+#| label: fig-beetle-drought
+#| fig-cap: "Tree count (left) and wood mass (right) over 350 years across five runs subjected to ten-year droughts at years 50–60 and 250–260 (shaded grey bands)."
+#| fig-alt: "Two side-by-side five-replicate plots over 350 years showing temporary dips in tree count and wood mass during the two shaded grey drought windows."
 dry = runs(5; years=350, droughts=(50, 250))
 dt, dw = column(dry, :trees), column(dry, :mass)
 p1 = plot(0:350, dt; color=1, alpha=0.6, label="", xlabel="year", ylabel="trees")
@@ -253,6 +268,9 @@ patch before year 40, the source's first outbreak, and in others not until
 year 55.
 
 ```{julia}
+#| label: fig-beetle-outbreaks
+#| fig-cap: "Tree count trajectories over 350 years comparing no bark beetles (black) against beetle introductions in years 40, 50, 60, and 70."
+#| fig-alt: "Five-curve time-series plot showing sharp tree mortality drops following bark beetle introductions and subsequent forest recovery."
 plot(0:300, trees[:, 1]; color=:black, lw=2, label="no beetles", xlims=(0, 350))
 for (k, y) in enumerate((40, 50, 60, 70))
     plot!(0:350, getfield.(outbreaks[y][1], :trees); color=k, lw=1.2,

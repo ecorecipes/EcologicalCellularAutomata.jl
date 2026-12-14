@@ -92,20 +92,29 @@ recoveries = Dict(π => [recovery(front(π; seed), Synchronous(); perturb=treat,
 fig1 = plot(; yscale=:log10, xlabel="generations after the treatment",
             ylabel="difference in density", legend=:topright, xlims=(0, 400),
             ylims=(1e-4, 1))
-for (π, c) in ((0.45, 1), (0.54, 2), (0.585, 3))
+for (π, c, ls) in ((0.45, "#0072B2", :solid), (0.54, "#E69F00", :dash), (0.585, "#D55E00", :dot))
     r = recoveries[π][2]
     keep = r.distance .> 0
-    plot!(fig1, r.t[keep], r.distance[keep]; label="π = $π", color=c, lw=1.5)
+    plot!(fig1, r.t[keep], r.distance[keep]; label="π = $π", color=c, ls, lw=2.0)
 end
 fig2 = scatter(repeat(πs; inner=4), [x.return_rate for π in πs for x in recoveries[π]];
                xlabel="host resistance π", ylabel="return rate per generation",
-               label="", ms=3)
+               color="#0072B2", label="", ms=3.5)
 vline!(fig2, [πc]; ls=:dash, color=:black, label="π_c")
 plot(fig1, fig2; layout=(1, 2), size=(900, 360), left_margin=4Plots.mm,
      bottom_margin=5Plots.mm)
 ```
 
-![](34_viral_resilience_files/figure-commonmark/cell-5-output-1.svg)
+<div id="fig-viral-resilience-recovery">
+
+![Two side-by-side plots: left log-scale plot distinguishes π = 0.45 (solid blue), 0.54 (dashed amber), and 0.585 (dotted vermillion) showing slower decay near the threshold; right scatter plot shows return rate approaching zero at the dashed black critical line π_c.](34_viral_resilience_files/figure-commonmark/fig-viral-resilience-recovery-output-1.svg)
+
+Figure 1: Critical slowing down near the viral extinction threshold:
+log-scale recovery trajectories after treatment at π = 0.45, 0.54, and
+0.585 (left) and estimated return rates across host resistance π
+approaching π_c (right).
+
+</div>
 
 Far from the threshold the front recovers within about a dozen
 generations. Approaching it, recovery slows sharply: the median return
@@ -227,7 +236,14 @@ plot(plot(πw, e.variance; xlabel="host resistance π", ylabel="variance", label
      bottom_margin=5Plots.mm)
 ```
 
-![](34_viral_resilience_files/figure-commonmark/cell-9-output-1.svg)
+<div id="fig-viral-resilience-ews">
+
+![Two side-by-side time-series plots against host resistance π showing both variance and lag-1 autocorrelation rising ahead of the viral collapse threshold.](34_viral_resilience_files/figure-commonmark/fig-viral-resilience-ews-output-1.svg)
+
+Figure 2: Rolling-window early warning indicators as host resistance π
+ramps toward π_c: variance (left) and lag-1 autocorrelation (right).
+
+</div>
 
 Along the ramp the variance rises in every run, with τ close to 1, and
 the autocorrelation rises too, though less consistently. At a fixed

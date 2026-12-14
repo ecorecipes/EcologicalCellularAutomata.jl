@@ -80,7 +80,7 @@ plot([begin
 
 <div id="fig-forms">
 
-![](27_dune_landforms_files/figure-commonmark/fig-forms-output-1.svg)
+![Two-by-two grid of cross-shore elevation profiles (solid brown) against dashed steel-blue reference surfaces for foredune, double ridge, seawall, and breach landforms.](27_dune_landforms_files/figure-commonmark/fig-forms-output-1.svg)
 
 Figure 1: The four landforms (land to the right): the source’s foredune
 on the narrow beach, the double ridge on the wide beach (shown from 300
@@ -149,8 +149,8 @@ slack = 421:560    # all but the 20 m in the embryo dune's lee
 ```
 
     2-element Vector{@NamedTuple{seed::Int64, foredune_gain_wide::Int64, foredune_gain_double::Int64, embryo_and_slack_gain::Int64, embryo_crest::Float64, slack_lowered_by_year_10::Float64, slack_lowered_by_year_50::Float64, slack_plant_cover::Float64}}:
-     (seed = 1, foredune_gain_wide = 258, foredune_gain_double = 87, embryo_and_slack_gain = 221, embryo_crest = 11.4, slack_lowered_by_year_10 = 0.5, slack_lowered_by_year_50 = 0.5, slack_plant_cover = 1.0)
-     (seed = 2, foredune_gain_wide = 281, foredune_gain_double = 89, embryo_and_slack_gain = 202, embryo_crest = 12.8, slack_lowered_by_year_10 = 0.5, slack_lowered_by_year_50 = 0.5, slack_plant_cover = 1.0)
+     (seed = 1, foredune_gain_wide = 291, foredune_gain_double = 88, embryo_and_slack_gain = 279, embryo_crest = 11.0, slack_lowered_by_year_10 = 0.5, slack_lowered_by_year_50 = 0.5, slack_plant_cover = 1.0)
+     (seed = 2, foredune_gain_wide = 281, foredune_gain_double = 89, embryo_and_slack_gain = 219, embryo_crest = 11.2, slack_lowered_by_year_10 = 0.5, slack_lowered_by_year_50 = 0.5, slack_plant_cover = 1.0)
 
 The embryo dune intercepts the sand. It grows from 7 m to 11 to 13 m,
 and the foredune behind it gains about a third of what it gains on the
@@ -185,7 +185,7 @@ hline!([2.0]; color=:gray, ls=:dot, label="groundwater surface")
 
 <div id="fig-double">
 
-![](27_dune_landforms_files/figure-commonmark/fig-double-output-1.svg)
+![Cross-shore elevation comparison over 300 to 680 m showing the growing embryo dune starving the main foredune compared with the single wide-beach dune (dashed) and the deflated slack resting on the dotted 2 m groundwater line.](27_dune_landforms_files/figure-commonmark/fig-double-output-1.svg)
 
 Figure 2: Mean profiles after 50 years on the wide beach with and
 without an embryo dune (one run each). The embryo dune grows and the
@@ -210,8 +210,8 @@ On the narrow beach, a seawall stands where the dune foot would be:
 ```
 
     2-element Vector{@NamedTuple{seed::Int64, wall_intact::Bool, upper_beach_sand::Int64, promenade_sand::Int64, promenade_depth_first_20_m::Float64, dune_gain_without_wall::Int64}}:
-     (seed = 1, wall_intact = 1, upper_beach_sand = 219, promenade_sand = 109, promenade_depth_first_20_m = 3.4, dune_gain_without_wall = 273)
-     (seed = 2, wall_intact = 1, upper_beach_sand = 235, promenade_sand = 108, promenade_depth_first_20_m = 3.1, dune_gain_without_wall = 272)
+     (seed = 1, wall_intact = 1, upper_beach_sand = 248, promenade_sand = 140, promenade_depth_first_20_m = 2.5, dune_gain_without_wall = 294)
+     (seed = 2, wall_intact = 1, upper_beach_sand = 237, promenade_sand = 91, promenade_depth_first_20_m = 2.1, dune_gain_without_wall = 617)
 
 The wall and promenade are never eroded. Sand blown off the beach piles
 against the wall, and plants colonise the pile. In 50 years a dune 11 to
@@ -239,7 +239,7 @@ plot!()
 
 <div id="fig-seawall">
 
-![](27_dune_landforms_files/figure-commonmark/fig-seawall-output-1.svg)
+![Cross-shore elevation profiles at years 0, 10, 30, and 50 overlaid on the dashed grey seawall and promenade showing sand ramping up against the wall and overtopping onto the promenade.](27_dune_landforms_files/figure-commonmark/fig-seawall-output-1.svg)
 
 Figure 3: Mean profile at the seawall after 0, 10, 30 and 50 years (one
 run), against the non-erodible surface (dashed). A dune builds against
@@ -267,8 +267,8 @@ rows_of(r, rows) = (; snaps=[s[rows, :] for s in r.snaps])
 ```
 
     2-element Vector{@NamedTuple{seed::Int64, breach_crest_by_decade::Vector{Float64}, intact_crest::Float64, gain_breach::Int64, gain_intact::Int64, gain_without_breach::Int64}}:
-     (seed = 1, breach_crest_by_decade = [5.0, 11.9, 15.0, 16.6, 17.5, 17.8], intact_crest = 19.0, gain_breach = 695, gain_intact = 254, gain_without_breach = 273)
-     (seed = 2, breach_crest_by_decade = [5.0, 11.8, 14.3, 14.0, 14.4, 14.8], intact_crest = 18.0, gain_breach = 678, gain_intact = 264, gain_without_breach = 272)
+     (seed = 1, breach_crest_by_decade = [5.0, 12.8, 15.3, 17.8, 18.6, 18.0], intact_crest = 19.3, gain_breach = 679, gain_intact = 252, gain_without_breach = 294)
+     (seed = 2, breach_crest_by_decade = [5.0, 13.7, 16.0, 16.1, 16.0, 17.3], intact_crest = 18.7, gain_breach = 687, gain_intact = 260, gain_without_breach = 617)
 
 The breach fills within ten years, to a crest of about 12 m. After fifty
 its crest stands at 15 to 18 m, above the dune’s original 15 m but 1 to
@@ -290,7 +290,7 @@ plot([heatmap(120:280, 1:50, z[:, 120:280]; c=:terrain, clims=(-1, 20), title="y
 
 <div id="fig-blowout">
 
-![](27_dune_landforms_files/figure-commonmark/fig-blowout-output-1.svg)
+![Three side-by-side terrain elevation heatmaps with colour bars at years 0, 10, and 50 showing the central foredune breach progressively filling with sand blown from the beach and flanks.](27_dune_landforms_files/figure-commonmark/fig-blowout-output-1.svg)
 
 Figure 4: Elevation around the breached foredune at the start and after
 10 and 50 years (one run; rows alongshore, cross-shore from 120 m).

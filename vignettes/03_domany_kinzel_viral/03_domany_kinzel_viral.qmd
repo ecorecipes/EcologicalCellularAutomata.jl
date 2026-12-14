@@ -63,6 +63,9 @@ ring at one time, coloured by replicative ability. With deleterious mutations
 at `p = 0.2` the infection persists. At `p = 0.3` it dies out:
 
 ```{julia}
+#| label: fig-dkv-spacetime
+#| fig-cap: "Space-time evolution of the Domany–Kinzel viral automaton on a 300-cell ring over 300 generations coloured by replicative ability (0 to 6) at deleterious mutation rate p = 0.2 (left, persistent) and p = 0.3 (right, extinction)."
+#| fig-alt: "Two side-by-side viridis space-time heatmaps with colorbars over 300 cells and 300 generations downward: viral clusters persist throughout at p = 0.2 on the left, while they die out completely at p = 0.3 on the right."
 function spacetime(p; L=300, T=300, seed=2)
     sol = solve(problem(:domany_kinzel_viral; L, tspan=T, seed, pmap=(; π=0.1, p, q=0.01)))
     return permutedims(reduce(hcat, sol.u))
@@ -88,6 +91,9 @@ out. The density of infected cells after 3000 generations on a ring of 2000
 cells:
 
 ```{julia}
+#| label: fig-dkv-threshold
+#| fig-cap: "Infected cell density after 3,000 generations across host resistance π for replicative capacities R = 2, 3, and 6, with dashed vertical lines at theoretical critical thresholds π_c(R)."
+#| fig-alt: "Three-curve line plot with markers showing infected density dropping steeply to zero at the dashed theoretical critical resistance threshold π_c(R) for each R = 2, 3, and 6."
 πc(R) = 0.3552998^(1 / R)
 function density(R, π; L=2000, T=3000, seeds=1:2)
     return mean(viral_density(solve(problem(:domany_kinzel_viral; L, R, tspan=T, seed=s,
@@ -118,6 +124,9 @@ and `q = 0.01`. The density of infected cells and the mean ability of the
 virions are shown for the two mutation rates:
 
 ```{julia}
+#| label: fig-dkv-timeseries
+#| fig-cap: "Infected cell density ρ(t) on a log scale (left) and mean virion replicative ability ⟨r(t)⟩ (right) over 1,000 generations on a 100,000-cell ring at mutation rates p = 0.2 and p = 0.3."
+#| fig-alt: "Two side-by-side line plots showing density and mean ability stabilizing at p = 0.2 while collapsing toward extinction at p = 0.3."
 series = map((0.2, 0.3)) do p
     sol = solve(problem(:domany_kinzel_viral; L=100_000, tspan=1000, seed=1,
                         pmap=(; π=0.1, p, q=0.01)); saveat=5)
@@ -149,6 +158,9 @@ mean ability saturates. Here it is averaged over generations 2000 to 3000 on a
 front of 10 000 cells:
 
 ```{julia}
+#| label: fig-dkv-equilibrium
+#| fig-cap: "Equilibrium mean replicative ability ⟨r⟩, viral diversity D, and infected cell density ρ across maximum replicative ability R from 2 to 10."
+#| fig-alt: "Three-curve line plot with circular markers versus R from 2 to 10 showing mean ability, diversity, and density rising and saturating as R increases."
 function equilibrium(R; L=10_000)
     sol = solve(problem(:domany_kinzel_viral; L, R, tspan=3000, seed=R,
                         pmap=(; π=0.1, p=0.2, q=0.01)); saveat=2000:20:3000)

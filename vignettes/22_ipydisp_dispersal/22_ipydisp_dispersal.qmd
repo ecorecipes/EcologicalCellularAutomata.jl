@@ -58,6 +58,9 @@ The example region is an ellipse in central Kenya with one synthetic
 environmental layer: cells are suitable when it exceeds 0.3.
 
 ```{julia}
+#| label: fig-ipydisp-env
+#| fig-cap: "Synthetic continuous environmental suitability layer across the elliptical central Kenya study region (viridis colour bar)."
+#| fig-alt: "Elliptical scatter-grid map in longitude and latitude shaded with viridis and a colour bar showing spatial variation in the environmental constraint layer."
 suitable = ipydisp_suitable(ex.constraints, length(g.lat))
 scatter(g.lon, g.lat; zcolor=ex.constraints[1][1], markershape=:square, markersize=3.2,
         markerstrokewidth=0, c=:viridis, aspect_ratio=1, label=false,
@@ -70,6 +73,9 @@ scatter(g.lon, g.lat; zcolor=ex.constraints[1][1], markershape=:square, markersi
 One release at the centre, followed for 30 steps (months, say).
 
 ```{julia}
+#| label: fig-ipydisp-counts
+#| fig-cap: "Number of colonised and exposed cells over 30 dispersal steps following a central release."
+#| fig-alt: "Two-curve line plot over 30 steps showing rising colonised and exposed cell counts as the invasion spreads across suitable cells."
 prob = problem(:ipydisp_dispersal; steps=30)
 sol = solve(prob; saveat=1)
 counts = ipydisp_counts.(sol.u)
@@ -78,11 +84,24 @@ plot(0:30, [getfield.(counts, :colonised) getfield.(counts, :exposed)];
 ```
 
 ```{julia}
-colours = [:lightgray, :gold, :purple]
-plot([scatter(g.lon, g.lat; color=colours[sol.u[t + 1].status .+ 1], markershape=:square,
-              markersize=2.4, markerstrokewidth=0, aspect_ratio=1, label=false,
-              title="step $t", titlefontsize=10, ticks=false)
-      for t in (0, 5, 10, 20)]...; layout=(1, 4), size=(900, 260))
+#| label: fig-ipydisp-snapshots
+#| fig-cap: "Spatial dispersal snapshots at steps 0, 5, 10, and 20 showing uncolonised (grey), exposed (amber), and colonised (blue) cells across the study ellipse."
+#| fig-alt: "Four side-by-side elliptical grid maps with a drawn legend showing exposed (amber) and colonised (blue) cells expanding outward from the central release point over 20 steps."
+colours = ["#D9D9D9", "#E69F00", "#0072B2"]
+status_labels = ["uncolonised", "exposed", "colonised"]
+function status_panel(st, title; show_legend=false)
+    p = plot(; aspect_ratio=1, title, titlefontsize=10, ticks=false,
+             legend=show_legend ? :outerright : false)
+    for (k, (col, lab)) in enumerate(zip(colours, status_labels))
+        idx = findall(==(k - 1), st)
+        scatter!(p, g.lon[idx], g.lat[idx]; color=col, markershape=:square,
+                 markersize=2.4, markerstrokewidth=0, label=lab)
+    end
+    return p
+end
+plot([status_panel(sol.u[t + 1].status, "step $t"; show_legend=t == 20)
+      for t in (0, 5, 10, 20)]...;
+     layout=grid(1, 4; widths=[0.21, 0.21, 0.21, 0.37]), size=(980, 260))
 ```
 
 Colonised cells are purple, exposed ones yellow. The front advances one cell

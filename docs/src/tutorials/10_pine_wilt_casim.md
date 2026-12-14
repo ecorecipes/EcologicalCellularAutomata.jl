@@ -79,19 +79,34 @@ symptomatic and 200 latent pines placed at random:
 ``` julia
 prob = problem(:pine_wilt_casim; seed=1)
 sol = solve(prob; saveat=2)
-forestmap(u, title) = heatmap(u.cover[1:100, 1:100]'; aspect_ratio=:equal, framestyle=:none,
-                              colorbar=false, title, clims=(0, 5),
-                              c=[:lightgray, :steelblue, :forestgreen, :orange, :firebrick,
-                                 :black])
-plot([forestmap(u, "year $t") for (t, u) in zip(sol.t[[1, 2, 4, 6]], sol.u[[1, 2, 4, 6]])]...;
-     layout=(1, 4), size=(1000, 260))
+pw_colours = cgrad(["#E0E0E0", "#56B4E9", "#0072B2", "#E69F00", "#D55E00", "#000000"],
+                   6; categorical=true)
+pw_labels = ["non-forest", "other forest", "healthy pine", "latent pine", "symptomatic", "dead pine"]
+forestmap(u, title; colorbar=false) = heatmap(u.cover[1:100, 1:100]'; aspect_ratio=:equal,
+                                              framestyle=:none, colorbar,
+                                              colorbar_ticks=(0:5, pw_labels), title,
+                                              clims=(-0.5, 5.5), c=pw_colours)
+plot([forestmap(u, "year $t"; colorbar=t == sol.t[6])
+      for (t, u) in zip(sol.t[[1, 2, 4, 6]], sol.u[[1, 2, 4, 6]])]...;
+     layout=grid(1, 4; widths=[0.21, 0.21, 0.21, 0.37]), size=(1060, 270))
 ```
 
-![](10_pine_wilt_casim_files/figure-commonmark/cell-5-output-1.svg)
+```@raw html
+<div id="fig-pine-wilt-forest">
+```
 
-A corner of 100 × 100 cells (1 km square). Grey is non-forest, blue
-other forest, green healthy pine, red symptomatic pine and black dead
-pine. Felled pines become other forest.
+![Four side-by-side 100 by 100 forest maps with a labelled six-category colour bar distinguishing non-forest, other forest, healthy pine, latent pine, symptomatic pine, and dead pine over ten years.](10_pine_wilt_casim_files/figure-commonmark/fig-pine-wilt-forest-output-1.svg)
+
+Figure 1: Spread of pine wilt across a 100 × 100 cell corner of the
+forest at years 0, 2, 6, and 10 using a colour-blind-safe six-class key.
+
+```@raw html
+</div>
+```
+
+A corner of 100 × 100 cells (1 km square). Grey is non-forest, sky blue
+other forest, deep blue healthy pine, amber latent pine, vermillion
+symptomatic pine and black dead pine. Felled pines become other forest.
 
 ## Felling rate
 
@@ -103,12 +118,31 @@ rates = 0.0:0.1:0.9
 curves = Dict(α => mean([pine_wilt_infected.(solve(problem(:pine_wilt_casim; seed=s,
                                                            pmap=(; α))).u)
                          for s in 1:5]) for α in rates)
-plot(0:10, [curves[α] for α in rates]; lw=2, label=permutedims(["α = $(round(Int, 100α))%" for α in rates]),
-     xlabel="year", ylabel="infected pines", legend=:outerright, size=(850, 400),
-     yscale=:log10, ylims=(10, 3e4), left_margin=5Plots.mm, bottom_margin=5Plots.mm)
+oi_cols = ["#0072B2", "#E69F00", "#009E73", "#D55E00", "#CC79A7"]
+oi_ls = (:solid, :dash)
+oi_mk = (:circle, :square, :diamond, :utriangle, :star5)
+p = plot(; xlabel="year", ylabel="infected pines", legend=:outerright, size=(880, 400),
+         yscale=:log10, ylims=(10, 3e4), left_margin=5Plots.mm, bottom_margin=5Plots.mm)
+for (idx, α) in enumerate(rates)
+    plot!(p, 0:10, curves[α]; lw=2, color=oi_cols[mod1(idx, 5)],
+          ls=oi_ls[idx <= 5 ? 1 : 2], marker=oi_mk[mod1(idx, 5)], ms=3.5,
+          label="α = $(round(Int, 100α))%")
+end
+p
 ```
 
-![](10_pine_wilt_casim_files/figure-commonmark/cell-6-output-1.svg)
+```@raw html
+<div id="fig-pine-wilt-felling">
+```
+
+![Ten-curve log-scale line plot over 10 years distinguished by Okabe-Ito colours, line styles, and markers, showing infected pine counts declining monotonically as the felling rate rises from 0% to 90%.](10_pine_wilt_casim_files/figure-commonmark/fig-pine-wilt-felling-output-1.svg)
+
+Figure 2: Mean infected pines over 10 years (log scale, 5 runs each)
+across felling rates α from 0% to 90% under the Moore 1 neighbourhood.
+
+```@raw html
+</div>
+```
 
 The source describes three regimes. Below 40% felling, infection grows
 quickly. Between 50% and 70% it rises for a few years and then falls. At
@@ -120,16 +154,16 @@ quickly. Between 50% and 70% it rises for a few years and then falls. At
 ```
 
     10-element Vector{@NamedTuple{felling::Int64, peak::Int64, peak_year::Int64, year_10::Int64}}:
-     (felling = 0, peak = 16083, peak_year = 8, year_10 = 14714)
-     (felling = 10, peak = 11710, peak_year = 8, year_10 = 10776)
-     (felling = 20, peak = 8372, peak_year = 7, year_10 = 7433)
-     (felling = 30, peak = 5790, peak_year = 6, year_10 = 4841)
-     (felling = 40, peak = 4098, peak_year = 5, year_10 = 2914)
-     (felling = 50, peak = 3096, peak_year = 3, year_10 = 1634)
-     (felling = 60, peak = 2443, peak_year = 3, year_10 = 790)
-     (felling = 70, peak = 2019, peak_year = 2, year_10 = 365)
-     (felling = 80, peak = 1836, peak_year = 1, year_10 = 144)
-     (felling = 90, peak = 1695, peak_year = 1, year_10 = 46)
+     (felling = 0, peak = 15943, peak_year = 8, year_10 = 14558)
+     (felling = 10, peak = 11575, peak_year = 7, year_10 = 10621)
+     (felling = 20, peak = 8267, peak_year = 7, year_10 = 7345)
+     (felling = 30, peak = 5780, peak_year = 6, year_10 = 4842)
+     (felling = 40, peak = 4103, peak_year = 4, year_10 = 2890)
+     (felling = 50, peak = 3083, peak_year = 4, year_10 = 1619)
+     (felling = 60, peak = 2437, peak_year = 3, year_10 = 829)
+     (felling = 70, peak = 2018, peak_year = 2, year_10 = 384)
+     (felling = 80, peak = 1842, peak_year = 1, year_10 = 159)
+     (felling = 90, peak = 1707, peak_year = 1, year_10 = 61)
 
 The regimes come out as in the source, with one difference. At 80% and
 90% infection still rises for the first year before it falls, where the
@@ -150,22 +184,38 @@ disease:
 moore = Dict(k => mean([pine_wilt_infected.(solve(problem(:pine_wilt_casim; seed=s,
                                                          moore=k)).u)
                         for s in 1:5]) for k in 1:5)
-plot(0:10, [moore[k] for k in 1:5]; lw=2, label=permutedims(["Moore $k" for k in 1:5]),
-     xlabel="year", ylabel="infected pines", size=(650, 360))
+p = plot(; xlabel="year", ylabel="infected pines", size=(680, 360), legend=:topleft)
+for (k, col, ls, mk) in zip(1:5, ("#0072B2", "#56B4E9", "#009E73", "#E69F00", "#D55E00"),
+                            (:solid, :dash, :dashdot, :dot, :solid),
+                            (:circle, :square, :diamond, :utriangle, :star5))
+    plot!(p, 0:10, moore[k]; lw=2, color=col, ls=ls, marker=mk, ms=4, label="Moore $k")
+end
+p
 ```
 
-![](10_pine_wilt_casim_files/figure-commonmark/cell-8-output-1.svg)
+```@raw html
+<div id="fig-pine-wilt-moore">
+```
+
+![Five-curve line plot using Okabe-Ito colours, distinct line styles, and markers comparing infected pines under Moore radii 1 through 5.](10_pine_wilt_casim_files/figure-commonmark/fig-pine-wilt-moore-output-1.svg)
+
+Figure 3: Mean infected pines over 10 years (5 runs each) across Moore
+neighbourhood radii 1 to 5.
+
+```@raw html
+</div>
+```
 
 ``` julia
 [(moore=k, peak=round(Int, maximum(moore[k]))) for k in 1:5]
 ```
 
     5-element Vector{@NamedTuple{moore::Int64, peak::Int64}}:
-     (moore = 1, peak = 2443)
-     (moore = 2, peak = 9676)
-     (moore = 3, peak = 16551)
-     (moore = 4, peak = 20101)
-     (moore = 5, peak = 19715)
+     (moore = 1, peak = 2437)
+     (moore = 2, peak = 9706)
+     (moore = 3, peak = 16413)
+     (moore = 4, peak = 20049)
+     (moore = 5, peak = 19641)
 
 Here the peak rises steadily from Moore 1 to Moore 4, and Moore 5 is
 like Moore 4. There is no jump at Moore 4. Wider neighbourhoods add more

@@ -63,7 +63,15 @@ heatmap(c.lon, lats, northup(suitable); c=cgrad(:YlGn, 13; categorical=true), cl
         left_margin=3Plots.mm, bottom_margin=3Plots.mm)
 ```
 
-![](23_tuta_absoluta_asia_files/figure-commonmark/cell-3-output-1.svg)
+<div id="fig-tuta-climate">
+
+![Map of Asia shaded by suitable months per year from 0 to 12 with a colour bar showing year-round suitability in South and Southeast Asia and low suitability across arid and northern regions.](23_tuta_absoluta_asia_files/figure-commonmark/fig-tuta-climate-output-1.svg)
+
+Figure 1: Number of climatically suitable months per year across Asia
+for Tuta absoluta (temperature ≥ 22 °C and humidity ≥ 55%, YlGn 13-class
+colour bar).
+
+</div>
 
 ## The invasion
 
@@ -81,20 +89,31 @@ function snapshot(u, year)
             0 <= u.invaded[I] <= m ? 2.0 : 0 <= u.reached[I] <= m ? 1.0 : 0.0
             for I in CartesianIndices(u.land)]
 end
-colours = cgrad([:forestgreen, :pink, :red], 3; categorical=true)
-plot([heatmap(c.lon, lats, northup(snapshot(u, y)); c=colours, clims=(-0.5, 2.5), colorbar=false,
+colours = cgrad(["#56B4E9", "#E69F00", "#D55E00"], 3; categorical=true)
+plot([heatmap(c.lon, lats, northup(snapshot(u, y)); c=colours, clims=(-0.5, 2.5),
+              colorbar=y in (8, 17, 25),
+              colorbar_ticks=(0:2, ["susceptible", "exposed", "invaded"]),
               aspect_ratio=1, xlims=(26, 180), ylims=(-11, 78), title="year $y",
               titlefontsize=9, ticks=false)
-      for y in (1, 4, 8, 12, 15, 17, 19, 21, 25)]...; layout=(3, 3), size=(900, 620))
+      for y in (1, 4, 8, 12, 15, 17, 19, 21, 25)]...;
+     layout=grid(3, 3; widths=[0.29, 0.29, 0.42]), size=(980, 640))
 ```
 
-![](23_tuta_absoluta_asia_files/figure-commonmark/cell-4-output-1.svg)
+<div id="fig-tuta-invasion">
 
-Green cells are susceptible, pink exposed and red invaded. As in the
-source’s Fig. 2, the invasion crosses Anatolia in its first four years
-and the Levant, Iraq and Arabia by its eighth, establishing only in the
-south-west of Arabia; it crosses Iran and Central Asia as exposed land,
-reaches the Indian subcontinent after 12–15 years and Indochina,
+![Three-by-three grid of Asian invasion maps from year 1 to 25 with labelled discrete colour bars on the right-hand panels showing exposed (amber) and invaded (vermillion) fronts spreading eastward from Anatolia across South and Southeast Asia.](23_tuta_absoluta_asia_files/figure-commonmark/fig-tuta-invasion-output-1.svg)
+
+Figure 2: Simulated 25-year Asian invasion of Tuta absoluta at nine time
+points from year 1 to year 25 using a colour-blind-safe key (sky blue
+susceptible, amber exposed, vermillion invaded).
+
+</div>
+
+Sky blue cells are susceptible, amber exposed and vermillion invaded. As
+in the source’s Fig. 2, the invasion crosses Anatolia in its first four
+years and the Levant, Iraq and Arabia by its eighth, establishing only
+in the south-west of Arabia; it crosses Iran and Central Asia as exposed
+land, reaches the Indian subcontinent after 12–15 years and Indochina,
 southern China and the Malay peninsula after 17–21. Korea is reached
 overland only in the last months; Taiwan, the Philippines and Japan are
 never reached, as the sea is too wide to cross. The source’s maps colour

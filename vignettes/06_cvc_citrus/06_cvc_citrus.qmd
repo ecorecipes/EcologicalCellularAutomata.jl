@@ -44,6 +44,9 @@ the grove. `cvc_flight_kernel` estimates the chance of landing on each offset
 from ten million sampled flights:
 
 ```{julia}
+#| label: fig-cvc-flight-kernel
+#| fig-cap: "Sharpshooter vector flight dispersal kernel estimated from 10 million simulated flights: 2D log10 landing probability (left) and radial flight-distance distribution on a log scale (right)."
+#| fig-alt: "Two-panel figure: left viridis heatmap with colorbar shows concentric log10 landing probabilities around the source tree; right log-scale curve shows share of flights decaying with distance up to 60 trees."
 K = cvc_flight_kernel()
 r = 0:60
 radial = [sum(K[i, j] for i in axes(K, 1), j in axes(K, 2)
@@ -74,6 +77,9 @@ healthy tree draws its stress afresh each month. The number of flights and the
 chance of not being stressed follow one sinusoid of period 12 months:
 
 ```{julia}
+#| label: fig-cvc-seasonality
+#| fig-cap: "Twelve-month sinusoidal seasonal forcing of sharpshooter flights per tree n_v(t) (left) and probability of trees not being water-stressed (right) over 20 months."
+#| fig-alt: "Two side-by-side sinusoidal curves with circular markers over months 0 to 20 showing synchronized annual cycles in vector flight counts and unstressed tree probability."
 p = defaults(build(:cvc_citrus; kernel=K))
 t = 0:20
 phase = 2π .* t ./ p.period .+ p.phase
@@ -97,6 +103,9 @@ fitted to each grove's observed incidence. Ten runs per grove with the
 published parameters:
 
 ```{julia}
+#| label: fig-cvc-groves
+#| fig-cap: "Simulated mean CVC incidence across 10 runs versus fitted field curves over 20 months in four groves (SJ01, SJ67, SJ71, and SJ75)."
+#| fig-alt: "Two-by-two grid of epidemic curves comparing simulated model incidence with fitted field trajectories for groves SJ01, SJ67, SJ71, and SJ75 over 20 months."
 groves = (:SJ01, :SJ67, :SJ71, :SJ75)
 months = 0:20
 incidence(grove; runs=10, pmap=(;)) = mean([cvc_incidence.(solve(problem(:cvc_citrus; grove,
@@ -146,6 +155,9 @@ res = abc_rejection(prob, prior, distance, observed; n=300, keep=15, rng=Xoshiro
 ```
 
 ```{julia}
+#| label: fig-cvc-abc-proposals
+#| fig-cap: "ABC rejection sampling for flight parameter n0 in grove SJ01: distance from observed incidence across 300 proposals with the 15 accepted samples highlighted."
+#| fig-alt: "Scatter plot of summary distance against n0 showing a clear U-shaped minimum where the 15 accepted parameter values cluster."
 n0s = [s.n0 for s in res.samples]
 scatter([q.n0 for q in res.proposals], res.proposal_distances; ms=2, alpha=0.5,
         label="proposals", xlabel="n0", ylabel="distance from SJ01", size=(650, 350))
@@ -162,6 +174,9 @@ the published five. With that value the grove's final incidence comes out
 right, but not its timing:
 
 ```{julia}
+#| label: fig-cvc-calibrated
+#| fig-cap: "Incidence trajectories in grove SJ01 comparing published n0 = 5, ABC-calibrated n0, and the fitted field curve over 20 months."
+#| fig-alt: "Three-curve line plot of incidence versus month showing calibrated n0 matching the final field incidence better than published n0 = 5 while still differing slightly in timing."
 fitted = incidence(:SJ01; pmap=(; n0=mean(n0s)))
 plot(months, [published[:SJ01] fitted observed]; lw=2, ylims=(0, 1), xlabel="month",
      ylabel="incidence", label=["published n0 = 5" "calibrated n0" "field (fitted)"],

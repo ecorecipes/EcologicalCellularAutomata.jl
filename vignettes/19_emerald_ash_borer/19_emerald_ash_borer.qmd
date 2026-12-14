@@ -82,6 +82,9 @@ the farthest cell from the origin holding at least one larva. They are those
 of the source's Fig. 9, year by year.
 
 ```{julia}
+#| label: fig-eab-spread-curves
+#| fig-cap: "Emerald ash borer infestation radius and median spread distance (left) and total beetle abundance in millions (right) over 15 years comparing standard dispersal with larval avoidance."
+#| fig-alt: "Two side-by-side time-series plots with circular markers showing faster expansion and larger beetle numbers under avoidance than standard dispersal."
 p1 = plot(0:15, [getfield.(standard, :radius) getfield.(avoid, :radius)]; marker=:circle,
           ms=3, lw=2, label=["standard" "avoidance"], xlabel="year", ylabel="radius (m)",
           legend=:topleft)
@@ -102,6 +105,9 @@ against 1200 m and 3.9 million without (the source: 1350 m and about 5.3
 million, 1200 m and about 3.8 million).
 
 ```{julia}
+#| label: fig-eab-phloem
+#| fig-cap: "Remaining ash phloem across the central 4 × 4 km area after 15 years of emerald ash borer infestation (YlGn colour scale)."
+#| fig-alt: "Heatmap with colour bar displaying a hollowed-out pale ring of depleted ash phloem expanding outward from the central origin surrounded by intact dark green phloem."
 heatmap(final.phloem[3:(end - 2), 3:(end - 2)][63:143, 63:143]; aspect_ratio=1, c=:YlGn,
         title="phloem left after 15 years, central 4 × 4 km", titlefontsize=10,
         xticks=false, yticks=false, size=(420, 380))
@@ -114,6 +120,9 @@ clumped (blocks of 5 × 5 cells separated by gaps of 5 empty cells) and random
 (cells holding 0 to 400 m² at random).
 
 ```{julia}
+#| label: fig-eab-environments
+#| fig-cap: "Three ash host spatial layouts across a 60 × 60 cell window: homogeneous, clumped 5 × 5 blocks, and random density."
+#| fig-alt: "Three side-by-side YlGn heatmaps contrasting uniform green host cover, regular chequerboard blocks of clumped ash, and speckled random host densities."
 plot([heatmap(eab_environment(k; rng=Random.Xoshiro(1))[73:133, 73:133]; aspect_ratio=1,
               c=:YlGn, title=string(k), titlefontsize=10, xticks=false, yticks=false,
               colorbar=false)

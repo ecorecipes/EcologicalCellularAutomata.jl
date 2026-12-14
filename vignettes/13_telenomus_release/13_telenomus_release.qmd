@@ -113,6 +113,9 @@ threshold, and the peak of each stage with its step. The source reports, over
 The runs here agree to within about 1.5%, at the same steps.
 
 ```{julia}
+#| label: fig-telenomus-stages
+#| fig-cap: "Field-wide stink bug egg, nymph, and adult populations (log scale) over 80 days without parasitoid release."
+#| fig-alt: "Three-curve log-scale time-series plot over 80 days showing staggered waves of eggs, nymphs, and adults across stink bug generations."
 rows = first(control[1])
 plot(0:80, [getfield.(rows, :eggs) getfield.(rows, :nymphs) getfield.(rows, :adults)];
      label=["eggs" "nymphs" "adults"], lw=2, yscale=:log10, ylims=(1e3, 5e6),
@@ -126,6 +129,9 @@ adults, so adults dwindle until the first generation emerges from about day
 around day 47, between the generations.
 
 ```{julia}
+#| label: fig-telenomus-maps
+#| fig-cap: "Spatial density of stink bugs ≥ 0.5 cm per m² across the soybean field at days 31, 61, and 80 without parasitoid release."
+#| fig-alt: "Three concatenated inferno heatmaps with a shared colour bar showing stink bug density growing and spreading across the field from day 31 to day 80."
 maps = control[1][2]
 heatmap(hcat([maps[d] for d in (31, 61, 80)]...); aspect_ratio=1, c=:inferno,
         xticks=false, yticks=false, size=(750, 290), titlefontsize=10,
@@ -164,6 +170,9 @@ worse than three smaller ones (3 × 5000), even with more wasps in total:
 each release protects only the eggs laid while its wasps live.
 
 ```{julia}
+#| label: fig-telenomus-releases
+#| fig-cap: "Final stink bug density (log scale) across 1 to 4 parasitoid releases and four release sizes per hectare compared with source benchmarks (crosses) and the 2 bugs/m² economic threshold."
+#| fig-alt: "Multi-curve log-scale plot with circular markers and black cross source benchmarks showing final stink bug density dropping below the dashed 2 per square metre economic threshold with multiple timely releases."
 plot(1:4, grid; marker=:circle, lw=2, label=permutedims(["$N a hectare" for N in sizes]),
      xlabel="releases", ylabel="final stink bugs ≥ 0.5 cm per m²", yscale=:log10,
      xticks=1:4, size=(650, 360), legend=:bottomleft)

@@ -52,6 +52,9 @@ deserts and steppes of the west and the interior are too dry in the months
 that are warm enough.
 
 ```{julia}
+#| label: fig-tuta-climate
+#| fig-cap: "Number of climatically suitable months per year across Asia for Tuta absoluta (temperature ≥ 22 °C and humidity ≥ 55%, YlGn 13-class colour bar)."
+#| fig-alt: "Map of Asia shaded by suitable months per year from 0 to 12 with a colour bar showing year-round suitability in South and Southeast Asia and low suitability across arid and northern regions."
 c = tuta_climate()
 months = dropdims(sum((c.temperature .>= 22) .& (c.humidity .>= 55); dims=3); dims=3)
 suitable = [c.land[I] ? Float64(months[I]) : NaN for I in CartesianIndices(c.land)]
@@ -70,6 +73,9 @@ lasts 25 years. Each cell records the month in which it was first reached and
 the month in which it was invaded, so one run gives the maps of every year.
 
 ```{julia}
+#| label: fig-tuta-invasion
+#| fig-cap: "Simulated 25-year Asian invasion of Tuta absoluta at nine time points from year 1 to year 25 using a colour-blind-safe key (sky blue susceptible, amber exposed, vermillion invaded)."
+#| fig-alt: "Three-by-three grid of Asian invasion maps from year 1 to 25 with labelled discrete colour bars on the right-hand panels showing exposed (amber) and invaded (vermillion) fronts spreading eastward from Anatolia across South and Southeast Asia."
 prob = problem(:tuta_absoluta_asia)
 u = solve(prob; save_everystep=false).u[end]
 function snapshot(u, year)
@@ -78,14 +84,17 @@ function snapshot(u, year)
             0 <= u.invaded[I] <= m ? 2.0 : 0 <= u.reached[I] <= m ? 1.0 : 0.0
             for I in CartesianIndices(u.land)]
 end
-colours = cgrad([:forestgreen, :pink, :red], 3; categorical=true)
-plot([heatmap(c.lon, lats, northup(snapshot(u, y)); c=colours, clims=(-0.5, 2.5), colorbar=false,
+colours = cgrad(["#56B4E9", "#E69F00", "#D55E00"], 3; categorical=true)
+plot([heatmap(c.lon, lats, northup(snapshot(u, y)); c=colours, clims=(-0.5, 2.5),
+              colorbar=y in (8, 17, 25),
+              colorbar_ticks=(0:2, ["susceptible", "exposed", "invaded"]),
               aspect_ratio=1, xlims=(26, 180), ylims=(-11, 78), title="year $y",
               titlefontsize=9, ticks=false)
-      for y in (1, 4, 8, 12, 15, 17, 19, 21, 25)]...; layout=(3, 3), size=(900, 620))
+      for y in (1, 4, 8, 12, 15, 17, 19, 21, 25)]...;
+     layout=grid(3, 3; widths=[0.29, 0.29, 0.42]), size=(980, 640))
 ```
 
-Green cells are susceptible, pink exposed and red invaded. As in the source's
+Sky blue cells are susceptible, amber exposed and vermillion invaded. As in the source's
 Fig. 2, the invasion crosses Anatolia in its first four years and the Levant,
 Iraq and Arabia by its eighth, establishing only in the south-west of Arabia;
 it crosses Iran and Central Asia as exposed land, reaches the Indian

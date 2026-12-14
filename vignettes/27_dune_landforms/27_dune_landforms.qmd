@@ -67,6 +67,7 @@ map(f -> join(unique(profile_kinds(f, length(f))), " * "), forms)
 ```{julia}
 #| label: fig-forms
 #| fig-cap: "The four landforms (land to the right): the source's foredune on the narrow beach, the double ridge on the wide beach (shown from 300 m), the seawall and promenade, and the breached foredune. Dashed lines are the reference surfaces the sea works towards."
+#| fig-alt: "Two-by-two grid of cross-shore elevation profiles (solid brown) against dashed steel-blue reference surfaces for foredune, double ridge, seawall, and breach landforms."
 plot([begin
           x = name === :double_ridge ? (301:680) : (1:280)
           plot(x, f.heights[x]; lw=2, color=:sienna, label="profile", title=string(name),
@@ -155,6 +156,7 @@ of it.
 ```{julia}
 #| label: fig-double
 #| fig-cap: "Mean profiles after 50 years on the wide beach with and without an embryo dune (one run each). The embryo dune grows and the foredune behind it grows less; the slack between them deflates to the groundwater surface (2 m, dotted), except in the embryo dune's lee."
+#| fig-alt: "Cross-shore elevation comparison over 300 to 680 m showing the growing embryo dune starving the main foredune compared with the single wide-beach dune (dashed) and the deflated slack resting on the dotted 2 m groundwater line."
 x = 300:680
 plot(x, vec(mean(runs[(:double_ridge, 1)].snaps[1]; dims=1))[x]; color=:black, lw=1.5,
      label="double ridge, start", xlabel="cross-shore (m)", ylabel="elevation (m)",
@@ -195,6 +197,7 @@ without any rule written for it.
 ```{julia}
 #| label: fig-seawall
 #| fig-cap: "Mean profile at the seawall after 0, 10, 30 and 50 years (one run), against the non-erodible surface (dashed). A dune builds against the wall, higher than it, and sand passes it onto the promenade."
+#| fig-alt: "Cross-shore elevation profiles at years 0, 10, 30, and 50 overlaid on the dashed grey seawall and promenade showing sand ramping up against the wall and overtopping onto the promenade."
 x = 100:280
 z = runs[(:seawall, 1)].snaps
 plot(x, dune_landform(; form=:seawall, beach=100).heights[x]; color=:gray, ls=:dash, lw=2,
@@ -239,6 +242,7 @@ trap for the sand blown off the beach.
 ```{julia}
 #| label: fig-blowout
 #| fig-cap: "Elevation around the breached foredune at the start and after 10 and 50 years (one run; rows alongshore, cross-shore from 120 m)."
+#| fig-alt: "Three side-by-side terrain elevation heatmaps with colour bars at years 0, 10, and 50 showing the central foredune breach progressively filling with sand blown from the beach and flanks."
 plot([heatmap(120:280, 1:50, z[:, 120:280]; c=:terrain, clims=(-1, 20), title="year $y",
               titlefontsize=10, xlabel="cross-shore (m)", ylabel=y == 0 ? "alongshore (m)" : "")
       for (y, z) in zip((0, 10, 50), runs[(:blowout, 1)].snaps[[1, 2, 6]])]...;

@@ -67,15 +67,17 @@ and shrubs half the interior, at the paper's initial densities of 0.4 to 1.
 ```{julia}
 #| label: fig-barrier
 #| fig-cap: "The idealised barrier (sea to the left): the profiles of the three scenarios against MHW, and the initial cover of the two plant types (dune grasses on the foredune, shrubs in the interior)."
+#| fig-alt: "Two-panel figure: left elevation profiles versus cross-shore distance comparing dune (solid blue), low dune (dashed amber), and gap (dotted vermillion) against dashed MHW; right green heatmap with colour bar showing initial vegetation cover."
 MHW = 0.39
 profiles = (dune=barrier_profile(), low=barrier_profile(; dune=2.0),
             gap=barrier_profile(; dune=0.0))
 p1 = plot(xlabel="cross-shore (m)", ylabel="elevation above MHW (m)", legend=:topright,
           title="profiles", titlefontsize=10)
-for (name, z) in pairs(profiles)
-    plot!(p1, z .- MHW; lw=2, label=string(name))
+for ((name, z), col, ls) in zip(pairs(profiles), ("#0072B2", "#E69F00", "#D55E00"),
+                                (:solid, :dash, :dot))
+    plot!(p1, z .- MHW; lw=2, color=col, ls, label=string(name))
 end
-hline!(p1, [0]; color=:steelblue, ls=:dash, label="MHW")
+hline!(p1, [0]; color=:gray40, ls=:dashdot, label="MHW")
 prob = problem(:barrier_island; alongshore=50, seed=1)
 p2 = heatmap(prob.u0.spec1 .+ prob.u0.spec2; c=:greens, clims=(0, 1),
              xlabel="cross-shore (m)", ylabel="alongshore (m)", title="initial cover",
@@ -105,18 +107,20 @@ alongshore with the beach slope.
 ```{julia}
 #| label: fig-storms
 #| fig-cap: "The storm climate of North Core Banks: the probability of an event in each fortnight of the year (left; the paper's Fig. 4b), and the total water levels of the synthetic events on the barrier's beach (right), against the crests of the three scenarios."
+#| fig-alt: "Two-panel figure: left bar chart showing seasonal storm probabilities peaking in autumn and winter; right histogram of synthetic total water levels overlaid with distinct vertical lines marking dune, low dune, and gap crests."
 storms = barrier_storms()
 slope = 1.67 / 76                      # the idealised beach, from MHW to the dune toe
 HL = storms[:, 1] .* 9.8 .* storms[:, 4] .^ 2 ./ 2π
 twl = storms[:, 3] .+ 1.1 .* (0.35 .* slope .* sqrt.(HL) .+
                               sqrt.((0.75 .* slope .* sqrt.(HL)) .^ 2 .+ 0.06^2 .* HL) ./ 2)
 crests = (dune=MHW + 4, low=MHW + 2, gap=maximum(profiles.gap))
-q1 = bar(prob.p.pstorm; color=:steelblue, legend=false, xlabel="fortnight of the year",
+q1 = bar(prob.p.pstorm; color="#0072B2", legend=false, xlabel="fortnight of the year",
          ylabel="probability of an event", title="events", titlefontsize=10)
 q2 = histogram(twl; bins=60, color=:gray, normalize=:probability, legend=:topright,
                label="synthetic events", xlabel="total water level (m NAVD88)",
                ylabel="fraction", title="water levels", titlefontsize=10)
-vline!(q2, collect(values(crests)); lw=2, ls=:dash, color=[:sienna :orange :red],
+vline!(q2, collect(values(crests)); lw=2, ls=[:solid :dash :dot],
+       color=["#0072B2" "#E69F00" "#D55E00"],
        label=["dune crest" "low dune crest" "gap"])
 plot(q1, q2; layout=(1, 2), size=(900, 330), margin=4Plots.mm)
 ```
@@ -140,6 +144,7 @@ paper's Fig. 4c):
 ```{julia}
 #| label: fig-diffusivity
 #| fig-cap: "The wave-climate-averaged shoreline diffusivity against the shoreline angle (the paper's Fig. 4c)."
+#| fig-alt: "Symmetric line plot of shoreline diffusivity versus angle from 90 to -90 degrees, positive at moderate angles and crossing below the dashed zero line beyond roughly 45 degrees."
 d = barrier_diffusivity()
 plot(90:-1:-90, d ./ (365 * 24 * 3600); lw=2, color=:steelblue, legend=false,
      xlabel="shoreline angle (degrees)", ylabel="diffusivity (m²/s)", size=(600, 300))
@@ -185,6 +190,7 @@ skill(mask) = round(brier_skill_score(florence.change, observed, zeros(rows, col
 ```{julia}
 #| label: fig-florence
 #| fig-cap: "Hurricane Florence at the test site of the paper's Fig. 5a (sea at the bottom): the elevation before the storm, and the observed and simulated change (m) seaward of the crest and wherever the observed or simulated water reached."
+#| fig-alt: "Three side-by-side spatial heatmaps with colour bars showing pre-storm terrain elevation on the left and closely matching red-blue patterns of observed and simulated storm erosion and overwash deposition in the middle and right panels."
 panel(z, title; c=:RdBu, clims=(-1.5, 1.5)) =
     heatmap(permutedims(z[:, 1:450]); c, clims, title, titlefontsize=10,
             xlabel="alongshore (m)", ylabel="cross-shore (m)")
@@ -315,6 +321,7 @@ interior behind.
 ```{julia}
 #| label: fig-decade
 #| fig-cap: "Elevation change (m) over ten years on the three barriers (first seed; sea to the left)."
+#| fig-alt: "Three vertically stacked diverging red-blue heatmaps with colour bars comparing ten-year erosion and accretion patterns on the intact dune, low dune, and breached gap barriers."
 plot([heatmap(runs[(s, 1)].final .- runs[(s, 1)].start; c=:RdBu, clims=(-1, 1),
               title=string(s), titlefontsize=10, xlabel="cross-shore (m)",
               ylabel="alongshore (m)", xlims=(100, 420))
@@ -324,13 +331,15 @@ plot([heatmap(runs[(s, 1)].final .- runs[(s, 1)].start; c=:RdBu, clims=(-1, 1),
 ```{julia}
 #| label: fig-crest
 #| fig-cap: "The foredune crest above MHW, as MEEB's procedure finds it, and the plant cover each year (both seeds)."
+#| fig-alt: "Two side-by-side line plots over 10 years comparing dune (solid blue circles), low dune (dashed amber squares), and gap (dotted vermillion diamonds) across two seeds for crest elevation on the left and mean plant cover on the right."
 c1 = plot(xlabel="year", ylabel="crest above MHW (m)", legend=:outerright)
 c2 = plot(xlabel="year", ylabel="mean cover", legend=false)
-for (s, col) in zip((:dune, :low, :gap), (:sienna, :orange, :red)), seed in 1:2
+for (s, col, ls, mk) in zip((:dune, :low, :gap), ("#0072B2", "#E69F00", "#D55E00"),
+                            (:solid, :dash, :dot), (:circle, :square, :diamond)), seed in 1:2
     r = runs[(s, seed)]
-    plot!(c1, 0:10, [m.crest for m in r.measures]; color=col, lw=2,
+    plot!(c1, 0:10, [m.crest for m in r.measures]; color=col, ls, marker=mk, ms=3.5, lw=2,
           label=seed == 1 ? string(s) : "")
-    plot!(c2, 0:10, [m.cover for m in r.measures]; color=col, lw=2)
+    plot!(c2, 0:10, [m.cover for m in r.measures]; color=col, ls, marker=mk, ms=3.5, lw=2)
 end
 plot(c1, c2; layout=(1, 2), size=(900, 300), margin=4Plots.mm)
 ```
@@ -421,6 +430,7 @@ would separate more.
 ```{julia}
 #| label: fig-probabilistic
 #| fig-cap: "The most likely class of elevation change after ten years on the barrier with a gap (rows 17 to 24), weighted over three rates of sea-level rise and four duplicates each, and the probability of that class (the paper's Fig. 8)."
+#| fig-alt: "Two vertically stacked spatial maps with labelled colour bars: top shows the five-class modal elevation change category around the barrier gap; bottom viridis heatmap shows the ensemble probability of that modal class."
 colours = cgrad([:darkred, :salmon, :lightgray, :lightskyblue, :navy], 5; categorical=true)
 plot(heatmap(likely; c=colours, clims=(0.5, 5.5), xlims=(100, 420), title="most likely class",
              titlefontsize=10, xlabel="cross-shore (m)", ylabel="alongshore (m)",

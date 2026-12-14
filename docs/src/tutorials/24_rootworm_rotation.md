@@ -75,14 +75,28 @@ rootworms after dispersal in the first and the tenth year:
 ``` julia
 sol = solve(problem(:rootworm_rotation; rotated=0.6, seed=1))
 crops(u) = [c == 0 ? 0 : c == 1 ? 1 : 2 for c in u.crop]
-plot(heatmap(crops(sol.u[end]); c=cgrad([:wheat, :lightgreen, :darkgreen], 3; categorical=true),
-             title="crops, year 10", colorbar=false),
+plot(heatmap(crops(sol.u[end]);
+             c=cgrad(["#F0E442", "#56B4E9", "#0072B2"], 3; categorical=true),
+             clims=(-0.5, 2.5), title="crops, year 10", colorbar=true,
+             colorbar_ticks=(0:2, ["other", "1st-yr maize", "cont. maize"])),
      heatmap(log10.(sol.u[1].pop .+ 0.01); clims=(-2, 2), title="log10 density, year 1"),
      heatmap(log10.(sol.u[end].pop .+ 0.01); clims=(-2, 2), title="log10 density, year 10");
-     layout=(1, 3), size=(1000, 300), aspect_ratio=1, ticks=false, titlefontsize=9)
+     layout=(1, 3), size=(1080, 310), aspect_ratio=1, ticks=false, titlefontsize=9)
 ```
 
-![](24_rootworm_rotation_files/figure-commonmark/cell-4-output-1.svg)
+```@raw html
+<div id="fig-rootworm-maps">
+```
+
+![Three side-by-side 100 by 100 maps: left shows other crop (yellow), first-year maize (sky blue), and continuous maize (deep blue) with a labelled colour bar; middle and right show rising log10 rootworm densities from year 1 to year 10.](24_rootworm_rotation_files/figure-commonmark/fig-rootworm-maps-output-1.svg)
+
+Figure 1: Regional 100 × 100 field lattice under 60% rotated maize: crop
+class at year 10 with colour-blind-safe labelled key (left) and log10
+rootworm density at years 1 and 10 (middle and right).
+
+```@raw html
+</div>
+```
 
 The output of a run is the share of maize fields above the threshold,
 averaged over years 2 to 10.
@@ -110,7 +124,19 @@ plot(100 .* rots, [100 .* c for c in curves]; label=permutedims(labels), lw=2, m
      legend=:bottomleft, size=(650, 400))
 ```
 
-![](24_rootworm_rotation_files/figure-commonmark/cell-5-output-1.svg)
+```@raw html
+<div id="fig-rootworm-legislation">
+```
+
+![Four-curve line plot with circular markers showing the share of at-risk maize fields dropping sharply as rotation increases from 30% to 80%, with mandatory 3-year rotation reducing risk below no legislation.](24_rootworm_rotation_files/figure-commonmark/fig-rootworm-legislation-output-1.svg)
+
+Figure 2: Percentage of maize fields exceeding the economic rootworm
+threshold versus rotated maize share under no legislation and mandatory
+rotation after 3, 4, or 5 years (10 runs per point).
+
+```@raw html
+</div>
+```
 
 As in the source, nearly every maize field is above the threshold when
 less than about 40% of the maize is rotated, and few are above it when
@@ -153,7 +179,19 @@ plot(plot(100 .* rots6, [100 .* fig6[1] 100 .* fig6[2]]; label=["2 ha" "100 ha"]
      bottom_margin=4Plots.mm)
 ```
 
-![](24_rootworm_rotation_files/figure-commonmark/cell-6-output-1.svg)
+```@raw html
+<div id="fig-rootworm-scale">
+```
+
+![Two side-by-side two-curve plots with circular markers showing higher risk with smaller field sizes (2 ha) and longer dispersal ranges (3 km).](24_rootworm_rotation_files/figure-commonmark/fig-rootworm-scale-output-1.svg)
+
+Figure 3: Percentage of at-risk maize fields versus rotated maize share
+comparing field sizes of 2 ha versus 100 ha (left) and beetle dispersal
+ranges of 1 km versus 3 km (right).
+
+```@raw html
+</div>
+```
 
 Larger fields and shorter ranges leave some maize fields out of the
 reach of others, and so slightly fewer above the threshold, as the

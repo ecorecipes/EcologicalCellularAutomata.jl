@@ -78,9 +78,10 @@ function hexmap(density; title="", colorbar=false)
     shapes = [Shape(HEX.x .+ 1.5 * (j - 1), HEX.y .+ sqrt(3) * (i - 1 + 0.5 * iseven(j)))
               for j in 1:n for i in 1:m]
     values = [density[i, j] for j in 1:n for i in 1:m]
-    return plot(shapes; fill_z=permutedims(values), c=cgrad(:RdYlGn; rev=true),
+    return plot(shapes; fill_z=permutedims(values), c=:viridis,
                 clims=(0, 1), linecolor=:match, linewidth=0, aspect_ratio=1,
-                axis=false, ticks=false, legend=false, colorbar, title,
+                axis=false, ticks=false, legend=false, colorbar,
+                colorbar_title=colorbar ? "density" : "", title,
                 titlefontsize=9)
 end
 function track(prob; snapshots=())
@@ -103,10 +104,13 @@ The article's Fig. 7 follows an infestation for 150 steps from a cluster of
 45 cells, with a death rate of 0.4 (from the source's code):
 
 ```{julia}
+#| label: fig-mpb-spread
+#| fig-cap: "Mountain pine beetle infestation density on a hexagonal lattice at steps 0, 50, 100, and 150 with death rate 0.4, shaded with the colour-blind-safe viridis scale."
+#| fig-alt: "Four side-by-side hexagonal spatial maps with a shared viridis density colour bar on the right showing the infestation expanding from a central cluster toward the grid edges over 150 steps."
 stats, maps = track(problem(:mpb_multiscale; seed=1, pmap=(; death=0.4));
                     snapshots=(50, 100, 150))
-plot([hexmap(maps[t]; title="step $t") for t in (0, 50, 100, 150)]...; layout=(1, 4),
-     size=(900, 250))
+plot([hexmap(maps[t]; title="step $t", colorbar=t == 150) for t in (0, 50, 100, 150)]...;
+     layout=grid(1, 4; widths=[0.22, 0.22, 0.22, 0.34]), size=(960, 260))
 ```
 
 The infestation spreads as a ragged blob with holes, at a density near the
@@ -114,6 +118,9 @@ microscale's equilibrium `1 - d/b = 0.6`, and reaches the edges of the grid
 at about step 150, as in the article.
 
 ```{julia}
+#| label: fig-mpb-complexity-rate
+#| fig-cap: "Spatial pattern complexity with exponential log-linear fit (left) and step-to-step radius dispersion rate with mean line (right) over 150 steps."
+#| fig-alt: "Two side-by-side plots: left shows complexity decaying along an exponential curve; right shows dispersion rate fluctuating around a constant positive mean."
 c = getfield.(stats, :complexity)
 rate = diff(getfield.(stats, :radius))
 p1 = scatter(0:150, c; ms=2, label="", xlabel="step", ylabel="complexity")
@@ -151,14 +158,17 @@ limit, settle to a pattern of roughly fixed size, or fade (its Fig. 10). After
 40 steps from a cluster of 53 cells:
 
 ```{julia}
+#| label: fig-mpb-regimes
+#| fig-cap: "Hexagonal infestation maps comparing the initial 53-cell cluster (left) with three dynamic regimes after 40 steps: growth, steady, and fading (shared viridis density colour bar)."
+#| fig-alt: "Four side-by-side hexagonal maps with a viridis density colour bar contrasting an expanding growth cluster, a compact steady patch, and a nearly vanished fading infestation."
 regimes = [("growth", (; death=0.2, gamma1=0.8, gamma2=0.8)),
            ("steady", (; death=0.6, gamma1=0.4, gamma2=0.2)),
            ("fading", (; death=0.8, gamma1=0.3, gamma2=0.2))]
 ends = [track(problem(:mpb_multiscale; pattern=:endings, steps=40, seed=1, pmap=kw);
               snapshots=(40,))[2][40] for (_, kw) in regimes]
 plot(hexmap(mpb_pattern(:endings); title="start"),
-     [hexmap(e; title=name) for (e, (name, _)) in zip(ends, regimes)]...;
-     layout=(1, 4), size=(900, 250))
+     [hexmap(e; title=name, colorbar=name == "fading") for (e, (name, _)) in zip(ends, regimes)]...;
+     layout=grid(1, 4; widths=[0.22, 0.22, 0.22, 0.34]), size=(960, 260))
 ```
 
 ```{julia}
@@ -178,6 +188,9 @@ The article varies one parameter at a time from a common cluster (its Figs 13,
 as in the article:
 
 ```{julia}
+#| label: fig-mpb-sweeps
+#| fig-cap: "One-at-a-time sensitivity of spatial complexity over 100 steps to dispersal couplings γ1, γ2, threshold parameters φ = ρ, and death rate d."
+#| fig-alt: "Two-by-two grid of three-curve plots tracking complexity decay over 100 steps across three parameter levels for each of γ1, γ2, φ = ρ, and d."
 sweeps = [("γ₁", :gamma1, (0.8, 0.4, 0.2)), ("γ₂", :gamma2, (0.8, 0.4, 0.2)),
           ("φ = ρ", :phi, (1 / 3, 1 / 6, 1 / 9)), ("d", :death, (0.2, 0.5, 0.8))]
 function sweep_run(key, v)
@@ -213,6 +226,9 @@ formula, `a = 2/3` in its code. Within a single cell, left alone, the number
 of beetles follows the seasons:
 
 ```{julia}
+#| label: fig-mpb-seasonal
+#| fig-cap: "Periodic seasonal forcing: isolated single-cell beetle density for amplitudes a = 1 and a = 2/3 (left) and infestation radius over 60 steps across three runs (right)."
+#| fig-alt: "Two side-by-side line plots showing oscillating single-cell beetle counts on the left and stepped seasonal radius growth on the right."
 function lone_cell(amplitude)
     lone = zeros(12, 12)
     lone[6, 6] = 0.8
@@ -260,6 +276,9 @@ step 60: a change from an endemic to an epidemic phase. The formulas and
 values are in the source's code only.
 
 ```{julia}
+#| label: fig-mpb-outbreak
+#| fig-cap: "Endemic-to-epidemic shift at step 60 (dashed line): infestation radius across three runs (left) and hexagonal density maps at steps 60 and 120 (middle and right, viridis density colour bar)."
+#| fig-alt: "Three-panel figure combining radius trajectories accelerating after step 60 on the left with hexagonal viridis density maps at steps 60 and 120 showing sudden rapid expansion."
 outbreak = (; schedule=:outbreak, gamma1=0.5, gamma2=0.5, phi=1 / 6, rho=1 / 6)
 runs = [track(problem(:mpb_multiscale; pattern=:sweep, steps=120, seed=s, pmap=outbreak);
               snapshots=(60, 120)) for s in 1:3]
@@ -267,8 +286,9 @@ p1 = plot(0:120, [getfield.(r[1], :radius) for r in runs]; lw=1.5, label="",
           xlabel="step", ylabel="radius")
 vline!(p1, [60]; ls=:dash, color=:gray, label="")
 plot(p1, hexmap(runs[1][2][60]; title="step 60"),
-     hexmap(runs[1][2][120]; title="step 120"); layout=grid(1, 3; widths=[0.4, 0.3, 0.3]),
-     size=(900, 280), left_margin=4Plots.mm, bottom_margin=4Plots.mm)
+     hexmap(runs[1][2][120]; title="step 120", colorbar=true);
+     layout=grid(1, 3; widths=[0.36, 0.27, 0.37]),
+     size=(960, 290), left_margin=4Plots.mm, bottom_margin=4Plots.mm)
 ```
 
 ```{julia}
@@ -287,6 +307,9 @@ are no one's neighbours. With the code's settings (`d = 0.4`,
 `γ₁ = γ₂ = 0.6`), an infestation starting west of the barrier:
 
 ```{julia}
+#| label: fig-mpb-barrier-wind
+#| fig-cap: "Effects of a landscape barrier with a central gap at steps 150 and 300 (left and middle, barrier masked blank) and eastward wind advection at step 120 (right, shared viridis density colour bar)."
+#| fig-alt: "Three side-by-side hexagonal viridis density maps with a colour bar showing infestation squeezing through the central corridor in the barrier and stretching eastward under wind."
 barrier = falses(50, 50)
 barrier[[1:16; 35:50], 13:35] .= true
 start = zeros(50, 50)
@@ -300,7 +323,8 @@ windy = track(problem(:mpb_multiscale; pattern=:sweep, steps=120, seed=1,
 shade(d) = ifelse.(barrier, NaN, d)
 plot(hexmap(shade(wall[150]); title="barrier, step 150"),
      hexmap(shade(wall[300]); title="barrier, step 300"),
-     hexmap(windy[120]; title="wind to the east, step 120"); layout=(1, 3), size=(900, 290))
+     hexmap(windy[120]; title="wind to the east, step 120", colorbar=true);
+     layout=grid(1, 3; widths=[0.29, 0.29, 0.42]), size=(960, 290))
 ```
 
 The barrier (blank) leaves the infestation only the bridge to cross. The wind

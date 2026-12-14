@@ -79,18 +79,32 @@ The four experiments of the source are four universes:
     and their energy loss doubled.
 
 ``` julia
-showgrid(u; title="") = heatmap(u.mite .+ 3 .* u.post; aspect_ratio=:equal, colorbar=false,
-                                framestyle=:none, title, clims=(0, 5),
-                                c=[:white, :seagreen, :firebrick, :sienna, :seagreen,
-                                   :firebrick])
+mite_colours = cgrad(["#F7F7F7", "#0072B2", "#D55E00", "#E69F00"], 4; categorical=true)
+mite_class(u) = ifelse.(u.mite .== 1, 1, ifelse.(u.mite .== 2, 2, ifelse.(u.post .== 1, 3, 0)))
+showgrid(u; title="", colorbar=false) = heatmap(mite_class(u); aspect_ratio=:equal, colorbar,
+                                                colorbar_ticks=(0:3, ["empty", "prey", "predator", "post"]),
+                                                framestyle=:none, title, clims=(-0.5, 3.5),
+                                                c=mite_colours)
 plot(showgrid(prob.u0; title="experiment 3 at the start"),
-     showgrid(solve(remake(prob; tspan=60); save_everystep=false).u[end]; title="step 60");
-     layout=(1, 2), size=(800, 330))
+     showgrid(solve(remake(prob; tspan=60); save_everystep=false).u[end]; title="step 60", colorbar=true);
+     layout=grid(1, 2; widths=[0.45, 0.55]), size=(860, 340))
 ```
 
-![](05_huffaker_mites_files/figure-commonmark/cell-4-output-1.svg)
+```@raw html
+<div id="fig-huffaker-grid">
+```
 
-Prey are green, predators red and empty posts brown.
+![Two side-by-side 30 by 36 grid maps with a labelled four-category colour bar distinguishing empty cells (off-white), prey mites (blue), predator mites (vermillion), and empty wooden posts (amber).](05_huffaker_mites_files/figure-commonmark/fig-huffaker-grid-output-1.svg)
+
+Figure 1: Huffaker experiment 3 lattice at start (left) and step 60
+(right) showing empty cells, prey mites (blue), predator mites
+(vermillion), and wooden posts (amber).
+
+```@raw html
+</div>
+```
+
+Prey are blue, predators vermillion and empty posts amber.
 
 ## One run of each experiment
 
@@ -117,7 +131,18 @@ plot(runplot(1, :both_extinct_immediately), runplot(2, :no_extinction),
      layout=(2, 2), size=(900, 560), left_margin=4Plots.mm, bottom_margin=3Plots.mm)
 ```
 
-![](05_huffaker_mites_files/figure-commonmark/cell-5-output-1.svg)
+```@raw html
+<div id="fig-huffaker-experiments">
+```
+
+![Two-by-two grid of time-series plots showing rapid dual extinction in experiment 1, sustained oscillations in experiments 2 and 4, and delayed extinction in experiment 3.](05_huffaker_mites_files/figure-commonmark/fig-huffaker-experiments-output-1.svg)
+
+Figure 2: Representative prey and predator trajectories over 500 steps
+for each of Huffaker’s four experimental universes.
+
+```@raw html
+</div>
+```
 
 As in the source’s Figure 4, prey first fill the empty universe, and the
 predators then catch up. In the small universe they crash together. The
@@ -156,33 +181,33 @@ end
 ```
 
     experiment 1
-      both_extinct_immediately        76    89
-      both_extinct                    20     9
-      prey_extinct                     0     0
+      both_extinct_immediately        75    89
+      both_extinct                    21     9
+      prey_extinct                     2     0
       predator_extinct_immediately     0     0
       predator_extinct                 0     0
-      no_extinction                    4     2
+      no_extinction                    2     2
     experiment 2
-      both_extinct_immediately        22    25
-      both_extinct                    10    11
-      prey_extinct                     1     0
+      both_extinct_immediately        27    25
+      both_extinct                    14    11
+      prey_extinct                     3     0
       predator_extinct_immediately     0     0
       predator_extinct                 0     0
-      no_extinction                   67    64
+      no_extinction                   56    64
     experiment 3
-      both_extinct_immediately        43    49
-      both_extinct                    49    46
-      prey_extinct                     6     0
+      both_extinct_immediately        51    49
+      both_extinct                    41    46
+      prey_extinct                     2     0
       predator_extinct_immediately     0     0
       predator_extinct                 0     0
-      no_extinction                    2     5
+      no_extinction                    6     5
     experiment 4
-      both_extinct_immediately        17    15
-      both_extinct                    24    20
-      prey_extinct                     4     0
-      predator_extinct_immediately     1     0
+      both_extinct_immediately        13    15
+      both_extinct                     8    20
+      prey_extinct                     6     0
+      predator_extinct_immediately     2     0
       predator_extinct                 0     0
-      no_extinction                   54    65
+      no_extinction                   71    65
 
 The first column is this model and the second the source. The category
 that does not depend on the classifier, runs in which neither species
@@ -198,7 +223,19 @@ plot!(bar_x .+ 0.2, [source[e][6] for e in 1:4]; seriestype=:bar, bar_width=0.35
       label="source")
 ```
 
-![](05_huffaker_mites_files/figure-commonmark/cell-7-output-1.svg)
+```@raw html
+<div id="fig-huffaker-persistence-bars">
+```
+
+![Paired bar chart across experiments 1 to 4 comparing persistence counts from this model and the source study, showing zero persistence in experiment 1 and high persistence in experiments 2 and 4.](05_huffaker_mites_files/figure-commonmark/fig-huffaker-persistence-bars-output-1.svg)
+
+Figure 3: Number of runs out of 100 with no extinction by step 500
+across experiments 1 to 4 comparing this implementation with the source
+study.
+
+```@raw html
+</div>
+```
 
 ``` julia
 [(experiment=e, no_extinction=(table[e][:no_extinction], source[e][6]),
@@ -206,10 +243,10 @@ plot!(bar_x .+ 0.2, [source[e][6] for e in 1:4]; seriestype=:bar, bar_width=0.35
 ```
 
     4-element Vector{@NamedTuple{experiment::Int64, no_extinction::Tuple{Int64, Int64}, oscillating::Tuple{Int64, Int64}}}:
-     (experiment = 1, no_extinction = (4, 2), oscillating = (24, 11))
-     (experiment = 2, no_extinction = (67, 64), oscillating = (77, 75))
-     (experiment = 3, no_extinction = (2, 5), oscillating = (51, 51))
-     (experiment = 4, no_extinction = (54, 65), oscillating = (78, 85))
+     (experiment = 1, no_extinction = (2, 2), oscillating = (23, 11))
+     (experiment = 2, no_extinction = (56, 64), oscillating = (70, 75))
+     (experiment = 3, no_extinction = (6, 5), oscillating = (47, 51))
+     (experiment = 4, no_extinction = (71, 65), oscillating = (79, 85))
 
 Each pair is this model, then the source. The source’s pattern is
 reproduced: - **Experiment 1** almost always crashes. - **Nine cells per
@@ -241,8 +278,8 @@ text = outcomes(3; posts=:text)
 ```
 
     2-element Vector{@NamedTuple{rule::String, no_extinction::Int64, oscillating::Int64, both_extinct::Int64}}:
-     (rule = "code", no_extinction = 2, oscillating = 51, both_extinct = 92)
-     (rule = "text", no_extinction = 38, oscillating = 74, both_extinct = 59)
+     (rule = "code", no_extinction = 6, oscillating = 47, both_extinct = 92)
+     (rule = "text", no_extinction = 41, oscillating = 73, both_extinct = 52)
 
 The two rules give very different universes. The code’s rule offers
 every prey a long jump at every step, and only 2 runs of 100 persist.

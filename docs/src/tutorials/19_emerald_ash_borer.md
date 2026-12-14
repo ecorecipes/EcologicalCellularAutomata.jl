@@ -114,7 +114,19 @@ plot(p1, p2; layout=(1, 2), size=(850, 320), left_margin=4Plots.mm,
      bottom_margin=4Plots.mm)
 ```
 
-![](19_emerald_ash_borer_files/figure-commonmark/cell-5-output-1.svg)
+```@raw html
+<div id="fig-eab-spread-curves">
+```
+
+![Two side-by-side time-series plots with circular markers showing faster expansion and larger beetle numbers under avoidance than standard dispersal.](19_emerald_ash_borer_files/figure-commonmark/fig-eab-spread-curves-output-1.svg)
+
+Figure 1: Emerald ash borer infestation radius and median spread
+distance (left) and total beetle abundance in millions (right) over 15
+years comparing standard dispersal with larval avoidance.
+
+```@raw html
+</div>
+```
 
 Without avoidance, larvae fill the cells near the origin, eat them out,
 and the beetles emerging there keep laying in empty cells nearby. With
@@ -129,7 +141,18 @@ heatmap(final.phloem[3:(end - 2), 3:(end - 2)][63:143, 63:143]; aspect_ratio=1, 
         xticks=false, yticks=false, size=(420, 380))
 ```
 
-![](19_emerald_ash_borer_files/figure-commonmark/cell-6-output-1.svg)
+```@raw html
+<div id="fig-eab-phloem">
+```
+
+![Heatmap with colour bar displaying a hollowed-out pale ring of depleted ash phloem expanding outward from the central origin surrounded by intact dark green phloem.](19_emerald_ash_borer_files/figure-commonmark/fig-eab-phloem-output-1.svg)
+
+Figure 2: Remaining ash phloem across the central 4 × 4 km area after 15
+years of emerald ash borer infestation (YlGn colour scale).
+
+```@raw html
+</div>
+```
 
 ## The arrangement of ash
 
@@ -144,7 +167,18 @@ plot([heatmap(eab_environment(k; rng=Random.Xoshiro(1))[73:133, 73:133]; aspect_
       for k in (:homogeneous, :clumped, :random)]...; layout=(1, 3), size=(800, 270))
 ```
 
-![](19_emerald_ash_borer_files/figure-commonmark/cell-7-output-1.svg)
+```@raw html
+<div id="fig-eab-environments">
+```
+
+![Three side-by-side YlGn heatmaps contrasting uniform green host cover, regular chequerboard blocks of clumped ash, and speckled random host densities.](19_emerald_ash_borer_files/figure-commonmark/fig-eab-environments-output-1.svg)
+
+Figure 3: Three ash host spatial layouts across a 60 × 60 cell window:
+homogeneous, clumped 5 × 5 blocks, and random density.
+
+```@raw html
+</div>
+```
 
 The central 3 × 3 km of each. Fifteen years in each landscape, with each
 behaviour, and the source’s values read from its Figs 4 and 5 (radius in
@@ -174,9 +208,9 @@ finals = fetch.([Threads.@spawn eab_spread(solve(problem(:emerald_ash_borer; env
      (environment = :clumped, behaviour = :standard, radius = 750.0, beetles = 1.02, source = (750, 1.0))
      (environment = :clumped, behaviour = :avoidance, radius = 1650.0, beetles = 8.39, source = (1650, 9.0))
      (environment = :clumped, behaviour = :resource_bias, radius = 2000.0, beetles = 8.32, source = (2600, 10.5))
-     (environment = :random, behaviour = :standard, radius = 1200.0, beetles = 3.45, source = (1200, 3.8))
-     (environment = :random, behaviour = :avoidance, radius = 1450.0, beetles = 6.27, source = (1500, 6.2))
-     (environment = :random, behaviour = :resource_bias, radius = 1850.0, beetles = 8.99, source = (2050, 11.0))
+     (environment = :random, behaviour = :standard, radius = 1200.0, beetles = 3.9, source = (1200, 3.8))
+     (environment = :random, behaviour = :avoidance, radius = 1450.0, beetles = 5.99, source = (1500, 6.2))
+     (environment = :random, behaviour = :resource_bias, radius = 1900.0, beetles = 9.1, source = (2050, 11.0))
 
 Standard and avoidance reproduce the source in every landscape. Clumping
 hinders a beetle that does not avoid empty ground: most of its offspring
@@ -210,7 +244,7 @@ founders = fetch.([Threads.@spawn eab_spread(solve(problem(:emerald_ash_borer; e
     3-element Vector{@NamedTuple{environment::Symbol, beetles_100::Float64, beetles_1000::Float64, difference::Float64, radius_1000::Float64}}:
      (environment = :clumped, beetles_100 = 8.39, beetles_1000 = 4.24, difference = -98.0, radius_1000 = 1650.0)
      (environment = :homogeneous, beetles_100 = 5.46, beetles_1000 = 6.84, difference = 20.2, radius_1000 = 1600.0)
-     (environment = :random, beetles_100 = 6.27, beetles_1000 = 6.84, difference = 8.3, radius_1000 = 1650.0)
+     (environment = :random, beetles_100 = 5.99, beetles_1000 = 6.86, difference = 12.7, radius_1000 = 1650.0)
 
 In the homogeneous and random landscapes, ten times as many founders
 give an infestation about 20% and 8% larger after 15 years (21.8% and

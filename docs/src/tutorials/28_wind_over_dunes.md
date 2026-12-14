@@ -72,7 +72,20 @@ plot(heatmap(cols, 1:50, prob.u0.topo[:, cols] .* p.h; c=:terrain, clims=(-1, 20
      titlefontsize=10, left_margin=4Plots.mm, bottom_margin=3Plots.mm)
 ```
 
-![](28_wind_over_dunes_files/figure-commonmark/cell-3-output-1.svg)
+```@raw html
+<div id="fig-wind-blowout-field">
+```
+
+![Two-by-two composite figure showing topographic elevation, accelerating viridis along-wind shear over crests and through the breach, diverging red-blue lateral deflection around the breach flanks, and two 1D shear transect curves.](28_wind_over_dunes_files/figure-commonmark/fig-wind-blowout-field-output-1.svg)
+
+Figure 1: Wind flow over a breached foredune (speedup = 4): initial
+elevation (top left), along-wind shear stress (top right), across-wind
+deflected shear (bottom left), and cross-shore shear profiles along an
+intact dune versus the breach (bottom right).
+
+```@raw html
+</div>
+```
 
 The wind’s shear more than doubles up the seaward face of the dune, is
 strongest just before the crest, and drops to a fraction of its free
@@ -135,10 +148,10 @@ nothing
 ```
 
     4-element Vector{@NamedTuple{beach::Symbol, speedup::Float64, width::Int64, volume_gain::Int64}}:
-     (beach = :narrow, speedup = 0.0, width = 159, volume_gain = 572)
-     (beach = :narrow, speedup = 4.0, width = 139, volume_gain = 427)
-     (beach = :wide, speedup = 0.0, width = 242, volume_gain = 1029)
-     (beach = :wide, speedup = 4.0, width = 218, volume_gain = 860)
+     (beach = :narrow, speedup = 0.0, width = 159, volume_gain = 597)
+     (beach = :narrow, speedup = 4.0, width = 141, volume_gain = 409)
+     (beach = :wide, speedup = 0.0, width = 256, volume_gain = 1063)
+     (beach = :wide, speedup = 4.0, width = 217, volume_gain = 855)
 
 Steering narrows the dune on both beaches and cuts its gain in volume,
 most on the narrow beach. The source’s medians are 150 m and +461 m³/m
@@ -163,7 +176,19 @@ plot([begin
      left_margin=4Plots.mm, bottom_margin=4Plots.mm)
 ```
 
-![](28_wind_over_dunes_files/figure-commonmark/cell-6-output-1.svg)
+```@raw html
+<div id="fig-wind-steered-profiles">
+```
+
+![Two side-by-side profile plots showing steeper, slightly narrower foredunes forming after 50 years under steered wind compared with straight wind on both narrow and wide beaches.](28_wind_over_dunes_files/figure-commonmark/fig-wind-steered-profiles-output-1.svg)
+
+Figure 2: Fifty-year mean cross-shore dune profiles on the narrow (left)
+and wide (right) beaches comparing the initial surface (black) against
+straight wind and steered wind.
+
+```@raw html
+</div>
+```
 
 Why narrower: the steered wind is fastest on the seaward faces, so it
 strips sand from young, thinly vegetated dune fronts and passes it
@@ -183,10 +208,10 @@ gap10, gap20 = 21:30, 41:60
 ```
 
     4-element Vector{@NamedTuple{case::String, speedup::Float64, crest_m::Vector{Float64}}}:
-     (case = "breach, 10 m", speedup = 0.0, crest_m = [5.0, 8.9, 11.0, 13.4, 14.0, 16.0, 16.2, 16.1, 16.5, 16.7, 17.2])
-     (case = "breach, 10 m", speedup = 4.0, crest_m = [5.0, 9.2, 10.8, 12.4, 12.3, 10.4, 10.0, 11.6, 11.7, 13.5, 14.9])
-     (case = "bare breach, 20 m", speedup = 0.0, crest_m = [5.0, 5.4, 9.7, 11.4, 13.3, 13.6, 12.8])
-     (case = "bare breach, 20 m", speedup = 4.0, crest_m = [5.0, 7.1, 9.6, 11.4, 11.2, 10.0, 11.6])
+     (case = "breach, 10 m", speedup = 0.0, crest_m = [5.0, 10.1, 12.0, 13.4, 14.7, 15.9, 16.8, 17.4, 17.6, 16.8, 17.5])
+     (case = "breach, 10 m", speedup = 4.0, crest_m = [5.0, 10.0, 12.6, 14.7, 14.8, 14.8, 17.5, 17.7, 16.0, 16.2, 15.2])
+     (case = "bare breach, 20 m", speedup = 0.0, crest_m = [5.0, 5.4, 8.2, 11.9, 13.1, 13.2, 12.4])
+     (case = "bare breach, 20 m", speedup = 4.0, crest_m = [5.0, 7.5, 8.7, 11.4, 11.6, 11.6, 12.9])
 
 ``` julia
 plot([heatmap(140:280, 1:100, runs[(:blowout, a, 100, 30, true)].snaps[k][:, 140:280];
@@ -196,7 +221,19 @@ plot([heatmap(140:280, 1:100, runs[(:blowout, a, 100, 30, true)].snaps[k][:, 140
      left_margin=4Plots.mm, bottom_margin=3Plots.mm)
 ```
 
-![](28_wind_over_dunes_files/figure-commonmark/cell-8-output-1.svg)
+```@raw html
+<div id="fig-wind-bare-breach">
+```
+
+![Two-by-two grid of terrain elevation heatmaps with colour bars showing enhanced sand scouring and flank evolution around the breach under steered wind (A = 4) relative to straight wind (A = 0).](28_wind_over_dunes_files/figure-commonmark/fig-wind-bare-breach-output-1.svg)
+
+Figure 3: Plan-view elevation around a bare foredune breach at years 0
+and 10 comparing straight wind (A = 0, top row) and steered wind (A = 4,
+bottom row).
+
+```@raw html
+</div>
+```
 
 Steering does not open the breach. For the first ten years it fills
 about as fast as in a straight wind, faster at first where its floor is

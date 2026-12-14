@@ -104,9 +104,9 @@ peak(r, k) = (n=maximum(getfield.(r, k)), step=step_of(argmax(getfield.(r, k))))
 ```
 
     3-element Vector{@NamedTuple{final::Float64, first_over::Int64, eggs::@NamedTuple{n::Int64, step::Int64}, nymphs::@NamedTuple{n::Int64, step::Int64}, adults::@NamedTuple{n::Int64, step::Int64}}}:
-     (final = 39.87, first_over = 25, eggs = (n = 2636788, step = 78), nymphs = (n = 1641751, step = 79), adults = (n = 103071, step = 66))
-     (final = 39.4, first_over = 25, eggs = (n = 2572548, step = 78), nymphs = (n = 1608310, step = 79), adults = (n = 100799, step = 66))
-     (final = 39.08, first_over = 25, eggs = (n = 2608001, step = 78), nymphs = (n = 1618154, step = 79), adults = (n = 101749, step = 66))
+     (final = 39.26, first_over = 25, eggs = (n = 2587222, step = 78), nymphs = (n = 1613159, step = 79), adults = (n = 100991, step = 66))
+     (final = 39.87, first_over = 25, eggs = (n = 2627691, step = 78), nymphs = (n = 1641028, step = 79), adults = (n = 102841, step = 66))
+     (final = 39.59, first_over = 25, eggs = (n = 2582745, step = 78), nymphs = (n = 1619092, step = 79), adults = (n = 101142, step = 66))
 
 Each row gives the final measure, the step at which it first exceeds the
 threshold, and the peak of each stage with its step. The source reports,
@@ -127,7 +127,14 @@ plot(0:80, [getfield.(rows, :eggs) getfield.(rows, :nymphs) getfield.(rows, :adu
      size=(650, 340))
 ```
 
-![](13_telenomus_release_files/figure-commonmark/cell-5-output-1.svg)
+<div id="fig-telenomus-stages">
+
+![Three-curve log-scale time-series plot over 80 days showing staggered waves of eggs, nymphs, and adults across stink bug generations.](13_telenomus_release_files/figure-commonmark/fig-telenomus-stages-output-1.svg)
+
+Figure 1: Field-wide stink bug egg, nymph, and adult populations (log
+scale) over 80 days without parasitoid release.
+
+</div>
 
 Colonists lay eggs from the start. Their offspring take 35 days to
 become adults, so adults dwindle until the first generation emerges from
@@ -141,7 +148,14 @@ heatmap(hcat([maps[d] for d in (31, 61, 80)]...); aspect_ratio=1, c=:inferno,
         title="stink bugs ≥ 0.5 cm per m² at days 31, 61 and 80")
 ```
 
-![](13_telenomus_release_files/figure-commonmark/cell-6-output-1.svg)
+<div id="fig-telenomus-maps">
+
+![Three concatenated inferno heatmaps with a shared colour bar showing stink bug density growing and spreading across the field from day 31 to day 80.](13_telenomus_release_files/figure-commonmark/fig-telenomus-maps-output-1.svg)
+
+Figure 2: Spatial density of stink bugs ≥ 0.5 cm per m² across the
+soybean field at days 31, 61, and 80 without parasitoid release.
+
+</div>
 
 Stink bugs stay close to the central square where they colonised the
 field: moving about half a metre a day, they spread only a few metres in
@@ -169,22 +183,22 @@ source = [15.85 10.65 8.07 6.06; 6.96 3.95 3.33 2.71; 4.90 1.30 0.70 0.25;
 ```
 
     16-element Vector{@NamedTuple{releases::Int64, per_ha::Int64, here::Float64, source::Float64}}:
-     (releases = 1, per_ha = 3000, here = 15.5, source = 15.85)
-     (releases = 1, per_ha = 5000, here = 10.7, source = 10.65)
-     (releases = 1, per_ha = 7000, here = 8.11, source = 8.07)
-     (releases = 1, per_ha = 10000, here = 6.07, source = 6.06)
-     (releases = 2, per_ha = 3000, here = 6.77, source = 6.96)
-     (releases = 2, per_ha = 5000, here = 3.91, source = 3.95)
-     (releases = 2, per_ha = 7000, here = 3.33, source = 3.33)
-     (releases = 2, per_ha = 10000, here = 2.67, source = 2.71)
-     (releases = 3, per_ha = 3000, here = 4.76, source = 4.9)
-     (releases = 3, per_ha = 5000, here = 1.23, source = 1.3)
+     (releases = 1, per_ha = 3000, here = 15.79, source = 15.85)
+     (releases = 1, per_ha = 5000, here = 10.87, source = 10.65)
+     (releases = 1, per_ha = 7000, here = 8.01, source = 8.07)
+     (releases = 1, per_ha = 10000, here = 6.1, source = 6.06)
+     (releases = 2, per_ha = 3000, here = 7.08, source = 6.96)
+     (releases = 2, per_ha = 5000, here = 3.97, source = 3.95)
+     (releases = 2, per_ha = 7000, here = 3.36, source = 3.33)
+     (releases = 2, per_ha = 10000, here = 2.73, source = 2.71)
+     (releases = 3, per_ha = 3000, here = 5.07, source = 4.9)
+     (releases = 3, per_ha = 5000, here = 1.27, source = 1.3)
      (releases = 3, per_ha = 7000, here = 0.69, source = 0.7)
-     (releases = 3, per_ha = 10000, here = 0.2, source = 0.25)
-     (releases = 4, per_ha = 3000, here = 2.69, source = 2.76)
-     (releases = 4, per_ha = 5000, here = 0.09, source = 0.1)
-     (releases = 4, per_ha = 7000, here = 0.1, source = 0.09)
-     (releases = 4, per_ha = 10000, here = 0.09, source = 0.1)
+     (releases = 3, per_ha = 10000, here = 0.25, source = 0.25)
+     (releases = 4, per_ha = 3000, here = 2.97, source = 2.76)
+     (releases = 4, per_ha = 5000, here = 0.1, source = 0.1)
+     (releases = 4, per_ha = 7000, here = 0.09, source = 0.09)
+     (releases = 4, per_ha = 10000, here = 0.1, source = 0.1)
 
 Every strategy agrees with the source to within about 0.2. As the source
 concludes, only three or four releases of at least 5000 wasps keep the
@@ -201,7 +215,15 @@ scatter!(vec(repeat(1:4, 1, 4)), vec(source); marker=:x, ms=6, color=:black,
 hline!([2]; color=:gray, ls=:dash, label="economic threshold")
 ```
 
-![](13_telenomus_release_files/figure-commonmark/cell-8-output-1.svg)
+<div id="fig-telenomus-releases">
+
+![Multi-curve log-scale plot with circular markers and black cross source benchmarks showing final stink bug density dropping below the dashed 2 per square metre economic threshold with multiple timely releases.](13_telenomus_release_files/figure-commonmark/fig-telenomus-releases-output-1.svg)
+
+Figure 3: Final stink bug density (log scale) across 1 to 4 parasitoid
+releases and four release sizes per hectare compared with source
+benchmarks (crosses) and the 2 bugs/m² economic threshold.
+
+</div>
 
 How far apart the releases are matters only when they are sparse. With
 four releases of 5000, the source gives 0.12 for points 25 m apart, 1.99
@@ -215,9 +237,9 @@ for points 50 m apart, and 0.87 for strips 50 m apart. Five runs each:
 ```
 
     3-element Vector{@NamedTuple{mode::Symbol, spacing::Int64, runs::Vector{Float64}}}:
-     (mode = :points, spacing = 25, runs = [0.13, 0.12, 0.09, 0.13, 0.11])
-     (mode = :points, spacing = 50, runs = [2.41, 2.39, 2.2, 2.55, 2.05])
-     (mode = :strips, spacing = 50, runs = [0.84, 0.65, 0.61, 0.62, 0.76])
+     (mode = :points, spacing = 25, runs = [0.12, 0.12, 0.1, 0.14, 0.13])
+     (mode = :points, spacing = 50, runs = [1.89, 2.13, 2.13, 2.15, 1.37])
+     (mode = :strips, spacing = 50, runs = [0.85, 0.77, 0.9, 0.63, 0.61])
 
 Points 25 m apart agree with the source. At 50 m the runs here differ
 from it by more than its standard errors (0.11 at most): points end near
@@ -243,9 +265,9 @@ be enough. Three runs each:
 ```
 
     3-element Vector{@NamedTuple{releases::Int64, per_ha::Int64, final::Float64}}:
-     (releases = 1, per_ha = 3000, final = 1.06)
+     (releases = 1, per_ha = 3000, final = 1.1)
      (releases = 1, per_ha = 7000, final = 0.4)
-     (releases = 2, per_ha = 3000, final = 0.21)
+     (releases = 2, per_ha = 3000, final = 0.24)
 
 Every strategy here also ends below the threshold, a single release of
 3000 at about half of it.

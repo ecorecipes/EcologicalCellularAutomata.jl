@@ -55,6 +55,9 @@ The blowout scenario of vignette 27 breaches the foredune of the narrow beach
 in the middle fifth of the rows, down to 5 m. With `speedup = 4`:
 
 ```{julia}
+#| label: fig-wind-blowout-field
+#| fig-cap: "Wind flow over a breached foredune (speedup = 4): initial elevation (top left), along-wind shear stress (top right), across-wind deflected shear (bottom left), and cross-shore shear profiles along an intact dune versus the breach (bottom right)."
+#| fig-alt: "Two-by-two composite figure showing topographic elevation, accelerating viridis along-wind shear over crests and through the breach, diverging red-blue lateral deflection around the breach flanks, and two 1D shear transect curves."
 prob = problem(:dune_formation; scenario=:blowout, alongshore=50, years=1, seed=1)
 p = merge(prob.p, (; speedup=4.0))
 wind = dune_wind(prob.u0, p)
@@ -138,6 +141,9 @@ The source's wind is not steered, so this is another way to narrow the dune, not
 source's.
 
 ```{julia}
+#| label: fig-wind-steered-profiles
+#| fig-cap: "Fifty-year mean cross-shore dune profiles on the narrow (left) and wide (right) beaches comparing the initial surface (black) against straight wind and steered wind."
+#| fig-alt: "Two side-by-side profile plots showing steeper, slightly narrower foredunes forming after 50 years under steered wind compared with straight wind on both narrow and wide beaches."
 plot([begin
           plot(vec(mean(runs[(s, 0.0, 20, 50, false)].snaps[1]; dims=1)); color=:black,
                lw=1.5, label="start", title="$s beach", titlefontsize=10,
@@ -170,6 +176,9 @@ gap10, gap20 = 21:30, 41:60
 ```
 
 ```{julia}
+#| label: fig-wind-bare-breach
+#| fig-cap: "Plan-view elevation around a bare foredune breach at years 0 and 10 comparing straight wind (A = 0, top row) and steered wind (A = 4, bottom row)."
+#| fig-alt: "Two-by-two grid of terrain elevation heatmaps with colour bars showing enhanced sand scouring and flank evolution around the breach under steered wind (A = 4) relative to straight wind (A = 0)."
 plot([heatmap(140:280, 1:100, runs[(:blowout, a, 100, 30, true)].snaps[k][:, 140:280];
               c=:terrain, clims=(-1, 20), title="bare breach, A = $a, year $(5(k - 1))",
               titlefontsize=10, xlabel="cross-shore (m)", ylabel="alongshore (m)")

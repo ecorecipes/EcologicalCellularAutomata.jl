@@ -69,6 +69,9 @@ cell of 200 m², a girdled tree takes about half the eggs at the low densities
 ahead of a front, and 8% where the phloem is full.
 
 ```{julia}
+#| label: fig-eab-mgmt-girdling-attraction
+#| fig-cap: "Girdled-tree attraction ratio (left) and share of eggs laid in the girdled tree (right) versus larval density comparing the published code and article formulas."
+#| fig-alt: "Two side-by-side decaying curves comparing code and article girdled-tree attraction formulas as phloem larval density rises from 0 to 88 per square metre."
 x = 0:0.5:88
 code = max.(18.25 .* (x .+ 1) .^ -0.533, 1)
 text = 20.468 .* x .^ -0.559
@@ -92,6 +95,9 @@ The source's main comparison treats every cell within 300 m of the origin from
 the start and follows the infestation for 15 years.
 
 ```{julia}
+#| label: fig-eab-mgmt-300m
+#| fig-cap: "Infestation radius over 15 years with treatment within 300 m comparing standard, girdled trees, insecticide, and ash reduction without (left) and with (right) stress bias."
+#| fig-alt: "Two side-by-side four-curve line plots using black/grey and solid/dashed styles showing modest reductions in 15-year radius under 300 m treatments."
 treatments = (:none, :girdling, :insecticide, :ash_reduction)
 labels = ["standard" "girdled trees" "insecticide" "ash reduction"]
 runs = Dict((tr, sb) => simulate(; treatment=tr, stress_bias=sb)
@@ -141,6 +147,9 @@ The source then treated every cell out to radii of 0 to 1700 m, starting in
 the first year or up to four years later, when an outlier might be found.
 
 ```{julia}
+#| label: fig-eab-mgmt-radius-start
+#| fig-cap: "Infestation radius after 15 years versus treatment radius (0 to 1,700 m) for treatments starting at years 0, 2, or 4 across girdling, insecticide, and ash reduction with and without stress bias."
+#| fig-alt: "Three-by-two grid of three-curve plots showing larger treatment radii and earlier start years reducing 15-year infestation radius most strongly under insecticide and ash reduction."
 rs = 0:100:1700
 starts = (0, 2, 4)
 cases = [(tr, sb, st, r) for tr in (:girdling, :insecticide, :ash_reduction)
@@ -179,6 +188,9 @@ The source varied the share of the phloem in large trees, and so the share
 that can be treated, from 0 to 90%. Here the whole lattice is treated.
 
 ```{julia}
+#| label: fig-eab-mgmt-phloem-share
+#| fig-cap: "Infestation radius after 15 years versus percentage of phloem available for lattice-wide treatment comparing girdled trees, insecticide, and ash reduction without (left) and with (right) stress bias."
+#| fig-alt: "Two side-by-side three-curve plots showing infestation radius dropping sharply to zero once treatable phloem share exceeds roughly 50–70% for insecticide and ash reduction."
 shares = 0:0.1:0.9
 share_cases = [(tr, sb, s) for tr in (:girdling, :insecticide, :ash_reduction)
                for sb in (false, true) for s in shares]
@@ -212,6 +224,9 @@ trees draw fewer eggs as densities rise. The source's Fig. 6 lifts each limit
 in turn, girdling throughout the lattice.
 
 ```{julia}
+#| label: fig-eab-mgmt-constraints
+#| fig-cap: "Total beetle abundance (millions) over 15 years as operational constraints on lattice-wide girdling are lifted one by one."
+#| fig-alt: "Five-curve time-series plot showing beetle population growth suppressed dramatically only when both phloem availability and density-dependent attraction decline constraints are lifted."
 scenarios = [("standard", (; treatment=:none)),
              ("all constraints", (; treatment=:girdling)),
              ("all phloem available", (; treatment=:girdling, share=1.0)),

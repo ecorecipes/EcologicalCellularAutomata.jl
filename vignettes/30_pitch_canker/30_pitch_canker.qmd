@@ -85,6 +85,7 @@ Brindisi from the fourth, each sending 100 infected seedling lots a year
 ```{julia}
 #| label: fig-landscape
 #| fig-cap: "The synthetic coast: host cover (left) and ecoclimatic index (right), with the three entry points."
+#| fig-alt: "Two side-by-side coastal strip heatmaps with colour bars showing host cover (green) marked with three red entry points on the left and the ecoclimatic suitability index (orange) on the right."
 prob = problem_pitch_canker(; seed=1)
 u0 = prob.u0
 entries = prob.p.entries
@@ -113,6 +114,7 @@ u = sol.u[end]
 ```{julia}
 #| label: fig-one-run
 #| fig-cap: "One run: the year each cell was first infected (left) and the infected trees per hectare still alive after 20 years (right)."
+#| fig-alt: "Two side-by-side coastal heatmaps with colour bars showing infection arrival year (viridis, left) expanding outward from the entry points and surviving infected tree density after 20 years (reds, right)."
 year = Float64.(u.infected_year)
 year[year .== 0] .= NaN
 alive = pitch_canker_infected(u) ./ 100
@@ -128,6 +130,7 @@ Over 10 runs, the probability that each cell is infected within 20 years
 ```{julia}
 #| label: fig-probability
 #| fig-cap: "The probability that each cell is infected within 20 years, over 10 runs on the same landscape."
+#| fig-alt: "Yellow-orange-red coastal heatmap with colour bar showing high infection probability near the three ports of entry and tapering probability inland and along the coast."
 runs = [solve(remake(prob; seed=s), Synchronous()).u[end] for s in 1:10]
 P = sum(r -> r.infected_year .> 0, runs) ./ 10
 P[u0.coverage .== 0] .= NaN
@@ -182,6 +185,7 @@ curves = [[r.area for r in rs] for rs in results]
 ```{julia}
 #| label: fig-sensitivity
 #| fig-cap: "One-at-a-time sensitivity of the infected host area (mean of 10 runs), as the source's Fig. 8: the baseline value of each parameter is the middle line."
+#| fig-alt: "Three-by-two grid of line plots comparing low (dashed), baseline (solid), and high (dotted) black curves for six model parameters over 20 years."
 plots = map(zip(settings, curves)) do ((name, _, labels), cs)
     p = plot(; title=name, titlefontsize=9, xlabel="year", ylabel="infected host area (%)",
              legend=:bottomright, legendfontsize=7, ylim=(0, 65))

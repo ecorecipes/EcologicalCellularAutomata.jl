@@ -65,7 +65,19 @@ plot(plot(sol.t, [getfield.(series, :B) getfield.(series, :C) getfield.(series, 
      xlabel="cycle", lw=2, layout=(2, 1), size=(750, 520), left_margin=4Plots.mm)
 ```
 
-![](26_bt_crop_three_layer_files/figure-commonmark/cell-3-output-1.svg)
+```@raw html
+<div id="fig-bt-three-layer-series">
+```
+
+![Two vertically stacked time-series plots over 600 cycles showing target pest B declining as secondary pest C and natural enemy D rise to a persistent equilibrium while plant A stabilizes.](26_bt_crop_three_layer_files/figure-commonmark/fig-bt-three-layer-series-output-1.svg)
+
+Figure 1: Occupancy trajectories over 600 Margolus cycles in the
+three-layer Bt crop model: target pest B, secondary pest C, and natural
+enemy D (top) alongside host plant share A (bottom).
+
+```@raw html
+</div>
+```
 
 With the target pest feeding a little better than the secondary pest
 (0.6 against 0.5) and enemies catching either with probability 0.6, the
@@ -74,14 +86,28 @@ the enemies settle on it. The layers at the end:
 
 ``` julia
 u = sol.u[end]
-plot(heatmap(u.enemy; c=cgrad([:white, :firebrick]), title="M1: enemies D", colorbar=false),
-     heatmap(u.pest; c=cgrad([:white, :darkorange, :royalblue], 3; categorical=true),
-             title="M2: B (orange), C (blue)", colorbar=false),
-     heatmap(u.plant; c=:Greens, clims=(0, 1), title="M3: plant A");
-     layout=(1, 3), size=(1000, 320), aspect_ratio=1, ticks=false, titlefontsize=9)
+plot(heatmap(u.enemy; c=cgrad(["#FFFFFF", "#D55E00"], 2; categorical=true), clims=(-0.5, 1.5),
+             title="M1: enemies D", colorbar=true, colorbar_ticks=(0:1, ["absent", "enemy D"])),
+     heatmap(u.pest; c=cgrad(["#FFFFFF", "#E69F00", "#0072B2"], 3; categorical=true),
+             clims=(-0.5, 2.5), title="M2: pests B and C", colorbar=true,
+             colorbar_ticks=(0:2, ["empty", "pest B", "pest C"])),
+     heatmap(u.plant; c=:viridis, clims=(0, 1), title="M3: plant A");
+     layout=(1, 3), size=(1100, 320), aspect_ratio=1, ticks=false, titlefontsize=9)
 ```
 
-![](26_bt_crop_three_layer_files/figure-commonmark/cell-4-output-1.svg)
+```@raw html
+<div id="fig-bt-three-layer-maps">
+```
+
+![Three side-by-side 100 by 100 maps showing enemy D presence on the left, pest B (amber) and C (blue) with a labelled colour bar in the middle, and continuous green plant cover on the right.](26_bt_crop_three_layer_files/figure-commonmark/fig-bt-three-layer-maps-output-1.svg)
+
+Figure 2: Final spatial state at cycle 600 across the three coupled
+layers: natural enemies D (left), pest species B and C (middle), and
+plant biomass A (right).
+
+```@raw html
+</div>
+```
 
 ## Feeding: the source’s Fig. 3
 
@@ -118,7 +144,18 @@ fig3 = sweep((; P_DB=0.6, P_DC=0.6), :P_BA, :P_CA)
 panels(fig3, "P_BA (B feeds)", "P_CA (C feeds)")
 ```
 
-![](26_bt_crop_three_layer_files/figure-commonmark/cell-5-output-1.svg)
+```@raw html
+<div id="fig-bt-three-layer-feeding-sweep">
+```
+
+![Two-by-two grid of heatmaps with colour bars across P_BA and P_CA showing sharp regime boundaries separating dominance of target pest B, secondary pest C, and enemy-controlled states.](26_bt_crop_three_layer_files/figure-commonmark/fig-bt-three-layer-feeding-sweep-output-1.svg)
+
+Figure 3: Equilibrium plant share and pest/enemy occupancy across
+feeding probabilities P_BA and P_CA (averaged over cycles 901–1000).
+
+```@raw html
+</div>
+```
 
 As in the source:
 
@@ -143,12 +180,12 @@ grid = 0:0.1:1
 ```
 
     6-element Vector{@NamedTuple{P_BA::Float64, B::Float64, C::Float64}}:
-     (P_BA = 0.0, B = 0.0, C = 49.5)
-     (P_BA = 0.2, B = 0.0, C = 49.0)
-     (P_BA = 0.4, B = 0.0, C = 48.8)
-     (P_BA = 0.6, B = 50.2, C = 0.0)
-     (P_BA = 0.8, B = 50.6, C = 0.0)
-     (P_BA = 1.0, B = 51.5, C = 0.0)
+     (P_BA = 0.0, B = 0.0, C = 48.8)
+     (P_BA = 0.2, B = 0.0, C = 49.1)
+     (P_BA = 0.4, B = 0.0, C = 49.4)
+     (P_BA = 0.6, B = 49.2, C = 0.0)
+     (P_BA = 0.8, B = 51.8, C = 0.0)
+     (P_BA = 1.0, B = 51.4, C = 0.0)
 
 ## Predation: the source’s Fig. 4
 
@@ -160,7 +197,19 @@ fig4 = sweep((; P_BA=0.6, P_CA=0.5), :P_DB, :P_DC)
 panels(fig4, "P_DB (D eats B)", "P_DC (D eats C)")
 ```
 
-![](26_bt_crop_three_layer_files/figure-commonmark/cell-7-output-1.svg)
+```@raw html
+<div id="fig-bt-three-layer-predation-sweep">
+```
+
+![Two-by-two grid of heatmaps with colour bars over P_DB and P_DC showing how preferential predation shifts competitive balance between pests B and C and preserves plant cover.](26_bt_crop_three_layer_files/figure-commonmark/fig-bt-three-layer-predation-sweep-output-1.svg)
+
+Figure 4: Equilibrium plant share and pest/enemy occupancy across enemy
+predation probabilities P_DB and P_DC when target pest B is the stronger
+feeder.
+
+```@raw html
+</div>
+```
 
 As in the source:
 

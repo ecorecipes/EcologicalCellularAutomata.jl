@@ -64,16 +64,21 @@ The four experiments of the source are four universes:
    their energy loss doubled.
 
 ```{julia}
-showgrid(u; title="") = heatmap(u.mite .+ 3 .* u.post; aspect_ratio=:equal, colorbar=false,
-                                framestyle=:none, title, clims=(0, 5),
-                                c=[:white, :seagreen, :firebrick, :sienna, :seagreen,
-                                   :firebrick])
+#| label: fig-huffaker-grid
+#| fig-cap: "Huffaker experiment 3 lattice at start (left) and step 60 (right) showing empty cells, prey mites (blue), predator mites (vermillion), and wooden posts (amber)."
+#| fig-alt: "Two side-by-side 30 by 36 grid maps with a labelled four-category colour bar distinguishing empty cells (off-white), prey mites (blue), predator mites (vermillion), and empty wooden posts (amber)."
+mite_colours = cgrad(["#F7F7F7", "#0072B2", "#D55E00", "#E69F00"], 4; categorical=true)
+mite_class(u) = ifelse.(u.mite .== 1, 1, ifelse.(u.mite .== 2, 2, ifelse.(u.post .== 1, 3, 0)))
+showgrid(u; title="", colorbar=false) = heatmap(mite_class(u); aspect_ratio=:equal, colorbar,
+                                                colorbar_ticks=(0:3, ["empty", "prey", "predator", "post"]),
+                                                framestyle=:none, title, clims=(-0.5, 3.5),
+                                                c=mite_colours)
 plot(showgrid(prob.u0; title="experiment 3 at the start"),
-     showgrid(solve(remake(prob; tspan=60); save_everystep=false).u[end]; title="step 60");
-     layout=(1, 2), size=(800, 330))
+     showgrid(solve(remake(prob; tspan=60); save_everystep=false).u[end]; title="step 60", colorbar=true);
+     layout=grid(1, 2; widths=[0.45, 0.55]), size=(860, 340))
 ```
 
-Prey are green, predators red and empty posts brown.
+Prey are blue, predators vermillion and empty posts amber.
 
 ## One run of each experiment
 
@@ -83,6 +88,9 @@ end in extinction in experiment 3, and persistence in experiments 2 and 4.
 Each is the first seed that gives that outcome:
 
 ```{julia}
+#| label: fig-huffaker-experiments
+#| fig-cap: "Representative prey and predator trajectories over 500 steps for each of Huffaker's four experimental universes."
+#| fig-alt: "Two-by-two grid of time-series plots showing rapid dual extinction in experiment 1, sustained oscillations in experiments 2 and 4, and delayed extinction in experiment 3."
 function typical(experiment, outcome)
     for seed in 1:100
         prey, pred = huffaker_counts(solve(problem(:huffaker_mites; experiment, seed)))
@@ -141,6 +149,9 @@ does not depend on the classifier, runs in which neither species dies out by
 step 500, is the cleanest comparison:
 
 ```{julia}
+#| label: fig-huffaker-persistence-bars
+#| fig-cap: "Number of runs out of 100 with no extinction by step 500 across experiments 1 to 4 comparing this implementation with the source study."
+#| fig-alt: "Paired bar chart across experiments 1 to 4 comparing persistence counts from this model and the source study, showing zero persistence in experiment 1 and high persistence in experiments 2 and 4."
 oscillating(t) = t[:both_extinct] + t[:predator_extinct] + t[:no_extinction]
 bar_x = 1:4
 plot(bar_x .- 0.2, [table[e][:no_extinction] for e in 1:4]; seriestype=:bar,

@@ -81,16 +81,22 @@ few vines a decade, and over the same decades the rare jumps across rows add
 up, so the patches grow in both directions:
 
 ```{julia}
+#| label: fig-grapevine-spread
+#| fig-cap: "Uncontrolled spread of grapevine leafroll disease across trellis rows at 120-month intervals up to month 600 using a colour-blind-safe five-state key."
+#| fig-alt: "Six side-by-side rectangular vineyard maps from month 0 to 600 with a labelled five-state colour bar (healthy, exposed undetectable, exposed detectable, infective moderate, infective high) showing disease spreading rapidly along rows and more slowly across rows."
 sol = solve(problem(:grapevine_leafroll; seed=2); saveat=120)
-vinemap(u, title) = heatmap(u.state; c=[:forestgreen, :khaki, :orange, :firebrick, :black],
-                            clims=(0, 4), colorbar=false, framestyle=:none, title,
-                            aspect_ratio=0.5)
-plot([vinemap(u, "month $t") for (t, u) in zip(sol.t, sol.u)]...; layout=(1, 6),
-     size=(1000, 330))
+vine_colours = cgrad(["#56B4E9", "#F0E442", "#E69F00", "#D55E00", "#000000"],
+                     5; categorical=true)
+vine_labels = ["healthy", "exposed (undet.)", "exposed (det.)", "infective (mod.)", "infective (high)"]
+vinemap(u, title; colorbar=false) = heatmap(u.state; c=vine_colours, clims=(-0.5, 4.5),
+                                            colorbar, colorbar_ticks=(0:4, vine_labels),
+                                            framestyle=:none, title, aspect_ratio=0.5)
+plot([vinemap(u, "month $t"; colorbar=t == sol.t[end]) for (t, u) in zip(sol.t, sol.u)]...;
+     layout=grid(1, 6; widths=[0.145, 0.145, 0.145, 0.145, 0.145, 0.275]), size=(1120, 340))
 ```
 
-Each column is a trellis row. Healthy vines are green, exposed vines yellow
-(undetectable) or orange (detectable), and infective vines red (moderate) or
+Each column is a trellis row. Healthy vines are sky blue, exposed vines yellow
+(undetectable) or amber (detectable), and infective vines vermillion (moderate) or
 black (high).
 
 The vineyard's half-life is the time until half the vines are infected. The

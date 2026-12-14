@@ -80,21 +80,35 @@ February to September.
 prob = problem(:sudden_oak_death; seed=1)
 n = 100
 hosts = prob.u0.S[1:n, 1:n] .+ prob.u0.I[1:n, 1:n]
-p1 = heatmap(Float64.(hosts); c=:Greens, aspect_ratio=1, title="host units",
+p1 = heatmap(Float64.(hosts); c=:viridis, aspect_ratio=1, title="host units",
              titlefontsize=10, xticks=false, yticks=false)
 p2 = heatmap(Float64.(prob.u0.forest[1:n, 1:n]);
-             c=cgrad([:white, :darkgreen, :olive], 3; categorical=true), aspect_ratio=1,
-             title="redwood-tanoak (dark), mixed (light)", titlefontsize=10,
-             xticks=false, yticks=false, colorbar=false)
+             c=cgrad(["#F5F5F5", "#0072B2", "#E69F00"], 3; categorical=true), clims=(-0.5, 2.5),
+             aspect_ratio=1, title="forest type", titlefontsize=10,
+             xticks=false, yticks=false, colorbar=true,
+             colorbar_ticks=(0:2, ["non-host", "redwood", "mixed"]))
 w = prob.p.weather
 p3 = plot(1:52, reshape(w[1:(52 * 4)], 52, 4); lw=1.5, xlabel="week",
           ylabel="weather index", label=permutedims(string.(1990:1993)),
+          color=["#0072B2" "#E69F00" "#009E73" "#D55E00"], ls=[:solid :dash :dashdot :dot],
           title="weekly weather, 1990-1993", titlefontsize=10, legendfontsize=7)
-plot(p1, p2, p3; layout=(1, 3), size=(950, 300), left_margin=3Plots.mm,
+plot(p1, p2, p3; layout=(1, 3), size=(1020, 310), left_margin=3Plots.mm,
      bottom_margin=4Plots.mm)
 ```
 
-![](18_sudden_oak_death_files/figure-commonmark/cell-4-output-1.svg)
+```@raw html
+<div id="fig-sod-landscape-weather">
+```
+
+![Three-panel figure: left viridis heatmap of host density, middle discrete map with labelled colour bar distinguishing non-host (off-white), redwood-tanoak (blue), and mixed evergreen (amber), and right multi-year weekly weather time series.](18_sudden_oak_death_files/figure-commonmark/fig-sod-landscape-weather-output-1.svg)
+
+Figure 1: Sudden oak death synthetic landscape and weather: host unit
+density (left), three-class forest type map with colour-blind-safe key
+(middle), and weekly weather index across 1990–1993 (right).
+
+```@raw html
+</div>
+```
 
 Each week’s weather index is the share of its days with rain times the
 source’s suitability of its mean temperature for sporulation; it enters
@@ -131,7 +145,19 @@ plot([heatmap(maps[y]; c=:inferno, clims=(0, 100), aspect_ratio=1, title="$y",
       for y in (2000, 2010, 2020, 2030)]...; layout=(1, 4), size=(1000, 230))
 ```
 
-![](18_sudden_oak_death_files/figure-commonmark/cell-5-output-1.svg)
+```@raw html
+<div id="fig-sod-snapshots">
+```
+
+![Four side-by-side inferno heatmaps with colour bars showing sudden oak death spreading outward from central introduction sites across the host patches over four decades.](18_sudden_oak_death_files/figure-commonmark/fig-sod-snapshots-output-1.svg)
+
+Figure 2: Spatial snapshots of infected host units per cell at years
+2000, 2010, 2020, and 2030 across the 100 × 100 landscape (inferno
+colour scale).
+
+```@raw html
+</div>
+```
 
 ``` julia
 random = ensemble()
@@ -141,14 +167,25 @@ p = plot(1990:2030, A; color=:gray, alpha=0.6, label="", xlabel="year",
 plot!(p, 1990:2030, mean(A; dims=2); color=:black, lw=2, label="mean", size=(650, 340))
 ```
 
-![](18_sudden_oak_death_files/figure-commonmark/cell-6-output-1.svg)
+```@raw html
+<div id="fig-sod-area-curve">
+```
+
+![Log-scale time-series plot showing six grey replicate trajectories and their black mean expanding roughly exponentially from below 1 to over 100 square kilometres.](18_sudden_oak_death_files/figure-commonmark/fig-sod-area-curve-output-1.svg)
+
+Figure 3: Infected area (km², log scale) from 1990 to 2030 across six
+stochastic replicates (grey) and their ensemble mean (black).
+
+```@raw html
+</div>
+```
 
 ``` julia
 (area_2010=round(mean(A[21, :]); digits=1), area_2030=round(mean(A[41, :]); digits=1),
  increase=round(mean(A[41, :]) / mean(A[21, :]); digits=1))
 ```
 
-    (area_2010 = 11.7, area_2030 = 136.6, increase = 11.6)
+    (area_2010 = 12.4, area_2030 = 99.5, increase = 8.0)
 
 Infected units multiply locally, cell by cell, while the rare long-range
 spores start new foci kilometres away, which then grow in turn. The
@@ -172,7 +209,18 @@ end
 p
 ```
 
-![](18_sudden_oak_death_files/figure-commonmark/cell-8-output-1.svg)
+```@raw html
+<div id="fig-sod-weather-scenarios">
+```
+
+![Three-curve time-series plot diverging after 2008, with favourable weather driving the largest infected area, random weather intermediate, and unfavourable weather slowing spread.](18_sudden_oak_death_files/figure-commonmark/fig-sod-weather-scenarios-output-1.svg)
+
+Figure 4: Mean infected area (km², 6 runs each) from 1990 to 2030 under
+favourable, random, and unfavourable post-2008 weather sequences.
+
+```@raw html
+</div>
+```
 
 ``` julia
 (favourable=round(mean(scenarios[:favourable][41, :]); digits=1),
@@ -180,7 +228,7 @@ p
  unfavourable=round(mean(scenarios[:unfavourable][41, :]); digits=1))
 ```
 
-    (favourable = 227.2, random = 136.6, unfavourable = 37.8)
+    (favourable = 178.2, random = 99.5, unfavourable = 36.0)
 
 As in the source, the weather after 2008 makes a large difference by
 2030: favourable weather gives several times the infection of
@@ -204,14 +252,26 @@ end
 p
 ```
 
-![](18_sudden_oak_death_files/figure-commonmark/cell-10-output-1.svg)
+```@raw html
+<div id="fig-sod-curbs">
+```
+
+![Four-curve time-series plot diverging after 2009 showing progressively stronger suppression of total infected area as long-range dispersal is curbed.](18_sudden_oak_death_files/figure-commonmark/fig-sod-curbs-output-1.svg)
+
+Figure 5: Mean infected area (km², 6 runs each) comparing no management
+against scaling long-range spore dispersal by 0.5, 0.1, or 0.01 starting
+in 2009.
+
+```@raw html
+</div>
+```
 
 ``` julia
 (unchanged=round(mean(scenarios[:random][41, :]); digits=1),
  curbed=[round(mean(curbs[f][41, :]); digits=1) for f in (0.5, 0.1, 0.01)])
 ```
 
-    (unchanged = 136.6, curbed = [111.2, 78.3, 67.6])
+    (unchanged = 99.5, curbed = [85.0, 66.9, 59.8])
 
 Curbing long-distance spread slows the epidemic but does not stop it:
 the foci already established keep growing and merging by short-range

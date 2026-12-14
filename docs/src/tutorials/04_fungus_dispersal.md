@@ -60,7 +60,18 @@ plot(heatmap(-29:29, -29:29, log10.(w[31:89, 31:89]); aspect_ratio=:equal, c=:vi
      layout=(1, 2), size=(850, 330), bottom_margin=4Plots.mm)
 ```
 
-![](04_fungus_dispersal_files/figure-commonmark/cell-3-output-1.svg)
+```@raw html
+<div id="fig-fungus-kernel">
+```
+
+![Two-panel figure: left viridis heatmap with colorbar shows radially symmetric log10 dispersal weights; right log-linear line plot shows straight-line exponential decay with distance.](04_fungus_dispersal_files/figure-commonmark/fig-fungus-kernel-output-1.svg)
+
+Figure 1: Exponential fungal propagule dispersal kernel: 2D log10 weight
+footprint (left) and 1D radial decay f(d) on a log scale (right).
+
+```@raw html
+</div>
+```
 
 ## Permissive, mixed and resistant fields
 
@@ -83,7 +94,19 @@ end
 fig
 ```
 
-![](04_fungus_dispersal_files/figure-commonmark/cell-4-output-1.svg)
+```@raw html
+<div id="fig-fungus-layouts-curves">
+```
+
+![Three-curve time-series plot with shaded standard deviation ribbons showing fastest epidemic growth in 100% permissive fields, slower growth in 50% resistant mixtures, and lowest infection in 100% resistant fields.](04_fungus_dispersal_files/figure-commonmark/fig-fungus-layouts-curves-output-1.svg)
+
+Figure 2: Mean and standard deviation ribbon of infected hosts over 120
+days across 10 runs for 100% permissive, 50% resistant random mixture,
+and 100% resistant fields.
+
+```@raw html
+</div>
+```
 
 ``` julia
 [(field=l, day_120=round(mean(last.(results[l])); digits=1),
@@ -122,7 +145,18 @@ scatter(repeat(collect(loads); inner=5), reduce(vcat, by_load); label="runs", al
 plot!(loads, median.(by_load); label="median", lw=2)
 ```
 
-![](04_fungus_dispersal_files/figure-commonmark/cell-6-output-1.svg)
+```@raw html
+<div id="fig-fungus-load-sweep">
+```
+
+![Scatter plot of five individual runs per propagule load overlaid with a rising median curve saturating as load increases from 5 to 105.](04_fungus_dispersal_files/figure-commonmark/fig-fungus-load-sweep-output-1.svg)
+
+Figure 3: Infected hosts at day 120 across daily propagule loads c from
+5 to 105 (five stochastic runs per load and median curve).
+
+```@raw html
+</div>
+```
 
 The source’s medians read about 50, 345, 560, 680 and 780 at loads 5,
 25, 45, 65 and 105:
@@ -164,21 +198,40 @@ mixture = last.(results[:random])
 ``` julia
 pick(layout; seed=1) = solve(problem(:fungus_dispersal; layout, seed);
                              save_everystep=false).u[end]
-mapof(u, title) = heatmap(u.host' .+ 3 .* u.resistant'; aspect_ratio=:equal,
-                          framestyle=:none, colorbar=false, title,
-                          c=[:palegreen, :orange, :darkred, :lightblue, :orange, :darkred],
-                          clims=(0, 5))
-plot(mapof(pick(:random), "random mixture"), mapof(pick(:bands), "bands");
-     layout=(1, 2), size=(700, 330))
+fungus_colours = cgrad(["#DCEEF8", "#E69F00", "#D55E00", "#0072B2", "#CC79A7", "#332288"],
+                       6; categorical=true)
+fungus_labels = ["perm. healthy", "perm. latent", "perm. infect.",
+                 "res. healthy", "res. latent", "res. infect."]
+mapof(u, title; colorbar=false) = heatmap(u.host' .+ 3 .* u.resistant'; aspect_ratio=:equal,
+                                          framestyle=:none, colorbar,
+                                          colorbar_ticks=(0:5, fungus_labels), title,
+                                          c=fungus_colours, clims=(-0.5, 5.5))
+plot(mapof(pick(:random), "random mixture"),
+     mapof(pick(:bands), "bands"; colorbar=true);
+     layout=grid(1, 2; widths=[0.43, 0.57]), size=(820, 340))
 ```
 
-![](04_fungus_dispersal_files/figure-commonmark/cell-9-output-1.svg)
+```@raw html
+<div id="fig-fungus-mixture-vs-bands">
+```
 
-Permissive hosts are green and resistant hosts blue; latent and
-infectious hosts are orange and dark red. The maps are transposed, so
-the bands, which run along columns, are drawn across. A Welch statistic
-of this size, over ten runs each, is no evidence of a difference. That
-agrees with the source.
+![Two side-by-side 60 by 60 spatial maps with a labelled 6-category colour bar distinguishing permissive (pale sky blue, amber, vermillion) from resistant (blue, reddish purple, indigo) healthy, latent, and infectious hosts.](04_fungus_dispersal_files/figure-commonmark/fig-fungus-mixture-vs-bands-output-1.svg)
+
+Figure 4: Final day-120 host states under a 50% resistant random mixture
+(left) versus alternating resistant bands (right), with six
+colour-blind-safe categories distinguishing permissive and resistant
+healthy, latent, and infectious hosts.
+
+```@raw html
+</div>
+```
+
+Permissive hosts are shaded pale sky blue (healthy), amber (latent), and
+vermillion (infectious); resistant hosts are shaded deep blue (healthy),
+reddish purple (latent), and indigo (infectious). The maps are
+transposed, so the bands, which run along columns, are drawn across. A
+Welch statistic of this size, over ten runs each, is no evidence of a
+difference. That agrees with the source.
 
 ## Propagule range
 
@@ -188,10 +241,23 @@ ranges scatter infections that merge across the field:
 
 ``` julia
 plot([mapof(solve(problem(:fungus_dispersal; range=α, seed=2); save_everystep=false).u[end],
-            "α = $α") for α in (1.0, 3.0, 5.0)]...; layout=(1, 3), size=(900, 300))
+            "α = $α"; colorbar=α == 5.0) for α in (1.0, 3.0, 5.0)]...;
+     layout=grid(1, 3; widths=[0.29, 0.29, 0.42]), size=(960, 300))
 ```
 
-![](04_fungus_dispersal_files/figure-commonmark/cell-10-output-1.svg)
+```@raw html
+<div id="fig-fungus-range">
+```
+
+![Three side-by-side 60 by 60 spatial maps showing tight local clusters at α = 1.0, broader coalescing patches at α = 3.0, and dispersed field-wide foci at α = 5.0, keyed by the labelled discrete colour bar.](04_fungus_dispersal_files/figure-commonmark/fig-fungus-range-output-1.svg)
+
+Figure 5: Final spatial infection pattern at day 120 for mean dispersal
+ranges α = 1.0, 3.0, and 5.0 cells (shared six-state colour bar on the
+right).
+
+```@raw html
+</div>
+```
 
 ## Latent period
 
@@ -208,7 +274,18 @@ end
 fig
 ```
 
-![](04_fungus_dispersal_files/figure-commonmark/cell-11-output-1.svg)
+```@raw html
+<div id="fig-fungus-latency">
+```
+
+![Four-curve line plot showing progressively delayed and slower epidemic trajectories as the latent period increases from 0 to 15 days.](04_fungus_dispersal_files/figure-commonmark/fig-fungus-latency-output-1.svg)
+
+Figure 6: Mean infected hosts over 120 days (5 runs each) across latent
+periods Δ = 0, 5, 10, and 15 days.
+
+```@raw html
+</div>
+```
 
 ## Seasons
 
@@ -231,7 +308,19 @@ plot(loadplot, growth; layout=(1, 2), size=(900, 330), bottom_margin=4Plots.mm,
      left_margin=3Plots.mm)
 ```
 
-![](04_fungus_dispersal_files/figure-commonmark/cell-12-output-1.svg)
+```@raw html
+<div id="fig-fungus-seasonality">
+```
+
+![Two side-by-side line plots: left shows a bell-shaped temperate peak around day 60 versus periodic tropical sine waves; right shows epidemic growth tracking the corresponding seasonal load profiles.](04_fungus_dispersal_files/figure-commonmark/fig-fungus-seasonality-output-1.svg)
+
+Figure 7: Seasonal daily propagule load schedules (left) and resulting
+mean infected host trajectories over 120 days (right) comparing
+temperate single-peak and tropical pulsed seasonality.
+
+```@raw html
+</div>
+```
 
 As in the source, the tropical season infects many more hosts than the
 temperate one. In the temperate season the nine initial hosts infect a

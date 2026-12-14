@@ -88,7 +88,15 @@ plot!(t2, n2; label="two phases", lw=1.5)
 hspan!([200, 500]; alpha=0.15, color=:gray, label="source's range")
 ```
 
-![](09_coffee_ant_fungus_files/figure-commonmark/cell-4-output-1.svg)
+<div id="fig-ant-phorid-nests">
+
+![Two-curve time-series plot fluctuating across 1,500 iterations with a shaded grey horizontal band spanning 200 to 500 nests showing the source range.](09_coffee_ant_fungus_files/figure-commonmark/fig-ant-phorid-nests-output-1.svg)
+
+Figure 1: Azteca ant nest counts over 1,500 six-month iterations under
+phorid-fly mortality comparing one-phase versus two-phase updates
+against the source’s observed range (shaded band).
+
+</div>
 
 Drawn from the same state, the population settles near 2500 nests, five
 times the 200 to 500 that Vandermeer et al.
@@ -119,7 +127,15 @@ scatter(s, ccdf; xscale=:log10, yscale=:log10, legend=false, xlabel="cluster siz
         ylabel="share of clusters at least this large", size=(500, 340))
 ```
 
-![](09_coffee_ant_fungus_files/figure-commonmark/cell-6-output-1.svg)
+<div id="fig-ant-cluster-ccdf">
+
+![Log-log scatter plot of share of clusters at least size s versus cluster size showing an approximately linear downward power-law tail.](09_coffee_ant_fungus_files/figure-commonmark/fig-ant-cluster-ccdf-output-1.svg)
+
+Figure 2: Log-log complementary cumulative distribution of ant-nest
+cluster sizes at the end of the phorid-fly simulation, illustrating
+power-law scaling.
+
+</div>
 
 ## The fungus
 
@@ -133,7 +149,15 @@ plot(tf, nf ./ 10_800; lw=1.2, legend=false, xlabel="six-month iteration",
 hline!([0.03]; ls=:dash, color=:black)
 ```
 
-![](09_coffee_ant_fungus_files/figure-commonmark/cell-7-output-1.svg)
+<div id="fig-ant-fungus-nests">
+
+![Oscillating time-series line plot of nests per tree hovering near and crossing the dashed black horizontal reference line at 0.03.](09_coffee_ant_fungus_files/figure-commonmark/fig-ant-fungus-nests-output-1.svg)
+
+Figure 3: Ant nests per coffee tree over 3,000 six-month iterations
+under entomopathogenic fungus mortality against the 0.03 reference level
+(dashed line).
+
+</div>
 
 ``` julia
 late = fungus[end-100:end]
@@ -168,11 +192,21 @@ still common: clusters of nests, many of them carrying the fungus,
 separated by empty trees.
 
 ``` julia
-heatmap(fungus[findfirst(==(500), tf)]; c=[:white, :darkgoldenrod, :purple], clims=(0, 2),
-        colorbar=false, aspect_ratio=:equal, framestyle=:none, size=(500, 400))
+heatmap(fungus[findfirst(==(500), tf)];
+        c=cgrad(["#FFFFFF", "#E69F00", "#0072B2"], 3; categorical=true), clims=(-0.5, 2.5),
+        colorbar=true, colorbar_ticks=(0:2, ["empty", "nest", "fungus"]),
+        aspect_ratio=:equal, framestyle=:none, size=(580, 400))
 ```
 
-![](09_coffee_ant_fungus_files/figure-commonmark/cell-10-output-1.svg)
+<div id="fig-ant-fungus-map">
+
+![Spatial lattice heatmap with a labelled three-state colour bar showing clusters of healthy (amber) and fungus-infected (blue) ant nests separated by empty trees (white).](09_coffee_ant_fungus_files/figure-commonmark/fig-ant-fungus-map-output-1.svg)
+
+Figure 4: Spatial snapshot of the coffee plantation at iteration 500
+under fungus mortality showing empty trees (white), healthy ant nests
+(amber), and fungus-infected nests (blue).
+
+</div>
 
 Nests with healthy scale insects are gold and infected ones purple.
 

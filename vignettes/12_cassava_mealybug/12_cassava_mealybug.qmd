@@ -64,6 +64,9 @@ keys(prob.kwargs)
 ## A season with releases every two weeks
 
 ```{julia}
+#| label: fig-cassava-plants
+#| fig-cap: "Number of infested and removed cassava plants over a 360-day season with biweekly lacewing releases."
+#| fig-alt: "Two-line time-series plot over 360 days showing infested cassava plants rising and falling alongside cumulative removed plants."
 sol = solve(prob; saveat=5)
 counts(s) = [count(==(s), u.state) for u in sol.u]
 plot(sol.t, [counts(1) counts(2)]; label=["infested" "removed"], lw=2, xlabel="day",
@@ -86,6 +89,9 @@ infested for two weeks loses all its yield if this happens in the first four
 months, three tenths in the next three, and a tenth afterwards:
 
 ```{julia}
+#| label: fig-cassava-yield-intervals
+#| fig-cap: "Mean estimated cassava yield over 360 days (10 runs each) comparing lacewing releases every 2 weeks, every month, and every 2 months."
+#| fig-alt: "Three-curve line plot over 360 days showing higher retained yield with biweekly releases than with monthly or bimonthly releases."
 function season(interval; runs=10)
     yields = Vector{Vector{Float64}}()
     released = Float64[]
@@ -127,6 +133,9 @@ Figure 4 shows instars peaking near 220 before the first release and then
 between about 10 and 80, and larvae between about 1000 and 3000:
 
 ```{julia}
+#| label: fig-cassava-insects
+#| fig-cap: "Field-wide mealybug instar and lacewing larva abundances (log scale) over a 360-day season with biweekly releases."
+#| fig-alt: "Two-curve log-scale time-series plot showing mealybug instars dropping after the first release while lacewing larvae oscillate at higher numbers."
 plot(sol.t, [[sum(max.(u.Pi, 0)) for u in sol.u] [sum(u.Mi) for u in sol.u]]; lw=2,
      label=["mealybug instars" "lacewing larvae"], xlabel="day", ylabel="number in the field",
      yscale=:log10, ylims=(1, 1e5), size=(650, 340))

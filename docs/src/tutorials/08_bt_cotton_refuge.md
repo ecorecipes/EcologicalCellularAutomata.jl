@@ -117,14 +117,29 @@ random, and runs for 80 generations:
 scenarios = (:no_insecticide, :insecticide, :Sf_resistant, :Ha_resistant, :both_resistant)
 runs = Dict(sc => solve(problem(:bt_cotton_refuge; scenario=sc, seed=1); saveat=1)
             for sc in scenarios)
-fieldmap(u, title) = heatmap(u[1:250, 1:250]; c=[:white, :darkorange, :steelblue],
-                             clims=(0, 2), aspect_ratio=:equal, framestyle=:none,
-                             colorbar=false, title)
-plot([fieldmap(runs[sc].u[end], String(sc)) for sc in scenarios]...; layout=(1, 5),
-     size=(1100, 250))
+bt_colours = cgrad(["#FFFFFF", "#E69F00", "#0072B2"], 3; categorical=true)
+fieldmap(u, title; colorbar=false) = heatmap(u[1:250, 1:250]; c=bt_colours,
+                                             clims=(-0.5, 2.5), aspect_ratio=:equal,
+                                             framestyle=:none, colorbar,
+                                             colorbar_ticks=(0:2, ["empty", "S. frugiperda", "H. armigera"]),
+                                             title)
+plot([fieldmap(runs[sc].u[end], String(sc); colorbar=sc == :both_resistant) for sc in scenarios]...;
+     layout=grid(1, 5; widths=[0.18, 0.18, 0.18, 0.18, 0.28]), size=(1160, 250))
 ```
 
-![](08_bt_cotton_refuge_files/figure-commonmark/cell-5-output-1.svg)
+```@raw html
+<div id="fig-bt-cotton-maps">
+```
+
+![Five side-by-side spatial maps with a labelled three-category colour bar (empty, S. frugiperda, H. armigera) showing S. frugiperda dominating in all scenarios except when only H. armigera is resistant.](08_bt_cotton_refuge_files/figure-commonmark/fig-bt-cotton-maps-output-1.svg)
+
+Figure 1: Final spatial distribution of Spodoptera frugiperda (amber)
+and Helicoverpa armigera (blue) across a 250 × 250 subgrid after 80
+generations under five resistance and insecticide scenarios.
+
+```@raw html
+</div>
+```
 
 A corner of 250 × 250 plants at generation 80: *S. frugiperda* orange,
 *H. armigera* blue, empty plants white. As in the source’s Figure 3,
@@ -142,7 +157,19 @@ plot(0:80, [commoner(runs[sc]) for sc in scenarios]; lw=2,
 hline!([0.2]; ls=:dash, color=:black, label="control level")
 ```
 
-![](08_bt_cotton_refuge_files/figure-commonmark/cell-6-output-1.svg)
+```@raw html
+<div id="fig-bt-cotton-commoner">
+```
+
+![Five-curve line plot versus generation showing the dominant pest rapidly crossing the dashed 0.2 control threshold around generation 17 in every scenario.](08_bt_cotton_refuge_files/figure-commonmark/fig-bt-cotton-commoner-output-1.svg)
+
+Figure 2: Share of the field occupied by the more abundant pest species
+over 80 generations across the five scenarios, against the 20% control
+threshold (dashed black).
+
+```@raw html
+</div>
+```
 
 Without resistance, a sprayed generation drops below the control level,
 the next is not sprayed and climbs back above it, and the field
@@ -174,7 +201,19 @@ scatter!(fill(80, 5), [source_end[sc] for sc in scenarios]; color=1:5, label="so
 hline!([0.5]; ls=:dot, color=:gray, label="")
 ```
 
-![](08_bt_cotton_refuge_files/figure-commonmark/cell-7-output-1.svg)
+```@raw html
+<div id="fig-bt-cotton-dominance">
+```
+
+![Five-curve line plot with star markers at generation 80 showing S. frugiperda staying above 0.5 in four scenarios and falling below 0.2 only when H. armigera alone is resistant.](08_bt_cotton_refuge_files/figure-commonmark/fig-bt-cotton-dominance-output-1.svg)
+
+Figure 3: Mean S. frugiperda dominance share over 80 generations (3 runs
+each) across the five scenarios compared with source generation-80
+endpoints (stars).
+
+```@raw html
+</div>
+```
 
 ``` julia
 [(scenario=sc, model=round(dom[sc][end]; digits=2), source=source_end[sc]) for sc in scenarios]
@@ -183,7 +222,7 @@ hline!([0.5]; ls=:dot, color=:gray, label="")
     5-element Vector{@NamedTuple{scenario::Symbol, model::Float64, source::Float64}}:
      (scenario = :no_insecticide, model = 0.49, source = 0.68)
      (scenario = :insecticide, model = 0.32, source = 0.82)
-     (scenario = :Sf_resistant, model = 0.81, source = 0.98)
+     (scenario = :Sf_resistant, model = 0.82, source = 0.98)
      (scenario = :Ha_resistant, model = 0.09, source = 0.17)
      (scenario = :both_resistant, model = 0.49, source = 0.64)
 
@@ -216,7 +255,7 @@ endshare(pmap) = mean(bt_cotton_dominance(solve(problem(:bt_cotton_refuge; n=300
      (reading = "as built", Sf_share_at_80 = 0.51)
      (reading = "Table 1 survival", Sf_share_at_80 = 0.35)
      (reading = "no emergence factor", Sf_share_at_80 = 0.59)
-     (reading = "equal fecundity", Sf_share_at_80 = 0.9)
+     (reading = "equal fecundity", Sf_share_at_80 = 0.91)
      (reading = "high density from 5 neighbours", Sf_share_at_80 = 0.49)
 
 The colonisation weights decide the outcome. Table 1’s survival values

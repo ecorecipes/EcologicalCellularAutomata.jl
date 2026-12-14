@@ -69,7 +69,18 @@ scatter(g.lon, g.lat; zcolor=ex.constraints[1][1], markershape=:square, markersi
         colorbar_title="value", size=(560, 480))
 ```
 
-![](22_ipydisp_dispersal_files/figure-commonmark/cell-4-output-1.svg)
+```@raw html
+<div id="fig-ipydisp-env">
+```
+
+![Elliptical scatter-grid map in longitude and latitude shaded with viridis and a colour bar showing spatial variation in the environmental constraint layer.](22_ipydisp_dispersal_files/figure-commonmark/fig-ipydisp-env-output-1.svg)
+
+Figure 1: Synthetic continuous environmental suitability layer across
+the elliptical central Kenya study region (viridis colour bar).
+
+```@raw html
+</div>
+```
 
 ## A release
 
@@ -83,17 +94,50 @@ plot(0:30, [getfield.(counts, :colonised) getfield.(counts, :exposed)];
      label=["colonised" "exposed"], lw=2, xlabel="step", ylabel="cells", size=(620, 340))
 ```
 
-![](22_ipydisp_dispersal_files/figure-commonmark/cell-5-output-1.svg)
-
-``` julia
-colours = [:lightgray, :gold, :purple]
-plot([scatter(g.lon, g.lat; color=colours[sol.u[t + 1].status .+ 1], markershape=:square,
-              markersize=2.4, markerstrokewidth=0, aspect_ratio=1, label=false,
-              title="step $t", titlefontsize=10, ticks=false)
-      for t in (0, 5, 10, 20)]...; layout=(1, 4), size=(900, 260))
+```@raw html
+<div id="fig-ipydisp-counts">
 ```
 
-![](22_ipydisp_dispersal_files/figure-commonmark/cell-6-output-1.svg)
+![Two-curve line plot over 30 steps showing rising colonised and exposed cell counts as the invasion spreads across suitable cells.](22_ipydisp_dispersal_files/figure-commonmark/fig-ipydisp-counts-output-1.svg)
+
+Figure 2: Number of colonised and exposed cells over 30 dispersal steps
+following a central release.
+
+```@raw html
+</div>
+```
+
+``` julia
+colours = ["#D9D9D9", "#E69F00", "#0072B2"]
+status_labels = ["uncolonised", "exposed", "colonised"]
+function status_panel(st, title; show_legend=false)
+    p = plot(; aspect_ratio=1, title, titlefontsize=10, ticks=false,
+             legend=show_legend ? :outerright : false)
+    for (k, (col, lab)) in enumerate(zip(colours, status_labels))
+        idx = findall(==(k - 1), st)
+        scatter!(p, g.lon[idx], g.lat[idx]; color=col, markershape=:square,
+                 markersize=2.4, markerstrokewidth=0, label=lab)
+    end
+    return p
+end
+plot([status_panel(sol.u[t + 1].status, "step $t"; show_legend=t == 20)
+      for t in (0, 5, 10, 20)]...;
+     layout=grid(1, 4; widths=[0.21, 0.21, 0.21, 0.37]), size=(980, 260))
+```
+
+```@raw html
+<div id="fig-ipydisp-snapshots">
+```
+
+![Four side-by-side elliptical grid maps with a drawn legend showing exposed (amber) and colonised (blue) cells expanding outward from the central release point over 20 steps.](22_ipydisp_dispersal_files/figure-commonmark/fig-ipydisp-snapshots-output-1.svg)
+
+Figure 3: Spatial dispersal snapshots at steps 0, 5, 10, and 20 showing
+uncolonised (grey), exposed (amber), and colonised (blue) cells across
+the study ellipse.
+
+```@raw html
+</div>
+```
 
 Colonised cells are purple, exposed ones yellow. The front advances one
 cell a step in every direction, through unsuitable cells as well as

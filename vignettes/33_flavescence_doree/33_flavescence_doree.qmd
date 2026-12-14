@@ -44,13 +44,22 @@ using Statistics
 
 ```{julia}
 #| label: fig-maps
-#| fig-cap: "The three plots (left, the Cabernet Sauvignon plot CS; right, the Merlot plots M1 and M2): vines symptomatic in 2018 (red) and 2019 (orange), absent by 2018 or 2019 (grey), and healthy (light green)."
+#| fig-cap: "The three vineyard plots (left, Cabernet Sauvignon CS; right, Merlot M1 and M2) using a colour-blind-safe Okabe-Ito palette with distinct marker shapes and drawn legend for healthy, absent (2018/2019), and symptomatic (2018/2019) vines."
+#| fig-alt: "Spatial scatter map of individual vines across plots CS, M1, and M2 with a drawn outer-right legend distinguishing healthy vines (light grey dots), absent vines (sky blue squares and deep blue diamonds), and symptomatic vines in 2019 (amber triangles) and 2018 (vermillion stars)."
 v = fd_vines()
-colours = Dict(:symptomatic_2018 => :red, :symptomatic_2019 => :orange,
-               :absent_2018 => :gray40, :absent_2019 => :gray70, :healthy => :lightgreen)
-scatter(v.x, v.y; color=[colours[s] for s in v.status], markersize=1.2,
-        markerstrokewidth=0, aspect_ratio=1, legend=false, xlabel="east (m)",
-        ylabel="north (m)", size=(750, 650))
+specs = [(:healthy, "#D0D0D0", :circle, 1.8, "healthy"),
+         (:absent_2018, "#56B4E9", :square, 2.2, "absent by 2018"),
+         (:absent_2019, "#0072B2", :diamond, 2.4, "absent by 2019"),
+         (:symptomatic_2019, "#E69F00", :utriangle, 3.2, "symptomatic 2019"),
+         (:symptomatic_2018, "#D55E00", :star5, 3.6, "symptomatic 2018")]
+p = plot(; aspect_ratio=1, legend=:outerright, xlabel="east (m)",
+         ylabel="north (m)", size=(900, 650))
+for (st, col, mk, ms, lab) in specs
+    idx = findall(==(st), v.status)
+    scatter!(p, v.x[idx], v.y[idx]; color=col, marker=mk, markersize=ms,
+             markerstrokewidth=0, label=lab)
+end
+p
 ```
 
 ```{julia}

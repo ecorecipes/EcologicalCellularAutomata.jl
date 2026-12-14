@@ -73,10 +73,11 @@ profiles = (dune=barrier_profile(), low=barrier_profile(; dune=2.0),
             gap=barrier_profile(; dune=0.0))
 p1 = plot(xlabel="cross-shore (m)", ylabel="elevation above MHW (m)", legend=:topright,
           title="profiles", titlefontsize=10)
-for (name, z) in pairs(profiles)
-    plot!(p1, z .- MHW; lw=2, label=string(name))
+for ((name, z), col, ls) in zip(pairs(profiles), ("#0072B2", "#E69F00", "#D55E00"),
+                                (:solid, :dash, :dot))
+    plot!(p1, z .- MHW; lw=2, color=col, ls, label=string(name))
 end
-hline!(p1, [0]; color=:steelblue, ls=:dash, label="MHW")
+hline!(p1, [0]; color=:gray40, ls=:dashdot, label="MHW")
 prob = problem(:barrier_island; alongshore=50, seed=1)
 p2 = heatmap(prob.u0.spec1 .+ prob.u0.spec2; c=:greens, clims=(0, 1),
              xlabel="cross-shore (m)", ylabel="alongshore (m)", title="initial cover",
@@ -86,7 +87,7 @@ plot(p1, p2; layout=(1, 2), size=(900, 330), margin=4Plots.mm)
 
 <div id="fig-barrier">
 
-![](29_barrier_island_files/figure-commonmark/fig-barrier-output-1.svg)
+![Two-panel figure: left elevation profiles versus cross-shore distance comparing dune (solid blue), low dune (dashed amber), and gap (dotted vermillion) against dashed MHW; right green heatmap with colour bar showing initial vegetation cover.](29_barrier_island_files/figure-commonmark/fig-barrier-output-1.svg)
 
 Figure 1: The idealised barrier (sea to the left): the profiles of the
 three scenarios against MHW, and the initial cover of the two plant
@@ -122,19 +123,20 @@ HL = storms[:, 1] .* 9.8 .* storms[:, 4] .^ 2 ./ 2π
 twl = storms[:, 3] .+ 1.1 .* (0.35 .* slope .* sqrt.(HL) .+
                               sqrt.((0.75 .* slope .* sqrt.(HL)) .^ 2 .+ 0.06^2 .* HL) ./ 2)
 crests = (dune=MHW + 4, low=MHW + 2, gap=maximum(profiles.gap))
-q1 = bar(prob.p.pstorm; color=:steelblue, legend=false, xlabel="fortnight of the year",
+q1 = bar(prob.p.pstorm; color="#0072B2", legend=false, xlabel="fortnight of the year",
          ylabel="probability of an event", title="events", titlefontsize=10)
 q2 = histogram(twl; bins=60, color=:gray, normalize=:probability, legend=:topright,
                label="synthetic events", xlabel="total water level (m NAVD88)",
                ylabel="fraction", title="water levels", titlefontsize=10)
-vline!(q2, collect(values(crests)); lw=2, ls=:dash, color=[:sienna :orange :red],
+vline!(q2, collect(values(crests)); lw=2, ls=[:solid :dash :dot],
+       color=["#0072B2" "#E69F00" "#D55E00"],
        label=["dune crest" "low dune crest" "gap"])
 plot(q1, q2; layout=(1, 2), size=(900, 330), margin=4Plots.mm)
 ```
 
 <div id="fig-storms">
 
-![](29_barrier_island_files/figure-commonmark/fig-storms-output-1.svg)
+![Two-panel figure: left bar chart showing seasonal storm probabilities peaking in autumn and winter; right histogram of synthetic total water levels overlaid with distinct vertical lines marking dune, low dune, and gap crests.](29_barrier_island_files/figure-commonmark/fig-storms-output-1.svg)
 
 Figure 2: The storm climate of North Core Banks: the probability of an
 event in each fortnight of the year (left; the paper’s Fig. 4b), and the
@@ -170,7 +172,7 @@ hline!([0]; color=:gray, ls=:dash)
 
 <div id="fig-diffusivity">
 
-![](29_barrier_island_files/figure-commonmark/fig-diffusivity-output-1.svg)
+![Symmetric line plot of shoreline diffusivity versus angle from 90 to -90 degrees, positive at moderate angles and crossing below the dashed zero line beyond roughly 45 degrees.](29_barrier_island_files/figure-commonmark/fig-diffusivity-output-1.svg)
 
 Figure 3: The wave-climate-averaged shoreline diffusivity against the
 shoreline angle (the paper’s Fig. 4c).
@@ -231,7 +233,7 @@ plot(panel(site.before .- site.MHW, "elevation above MHW, 2017"; c=:terrain, cli
 
 <div id="fig-florence">
 
-![](29_barrier_island_files/figure-commonmark/fig-florence-output-1.svg)
+![Three side-by-side spatial heatmaps with colour bars showing pre-storm terrain elevation on the left and closely matching red-blue patterns of observed and simulated storm erosion and overwash deposition in the middle and right panels.](29_barrier_island_files/figure-commonmark/fig-florence-output-1.svg)
 
 Figure 4: Hurricane Florence at the test site of the paper’s Fig. 5a
 (sea at the bottom): the elevation before the storm, and the observed
@@ -326,12 +328,12 @@ gain(r, cols) = sum(r.final[:, cols] .- r.start[:, cols]) / size(r.start, 1)   #
 ```
 
     6-element Vector{@NamedTuple{scenario::Symbol, seed::Int64, events::Int64, above_its_crest::Int64, crest_start::Float64, crest_end::Float64, highest_end::Float64, beach_and_dune::Float64, interior::Float64, cover_start::Float64, cover_end::Float64, shoreline_moved::Float64}}:
-     (scenario = :dune, seed = 1, events = 60, above_its_crest = 0, crest_start = 4.01, crest_end = 4.67, highest_end = 4.74, beach_and_dune = 8.6, interior = -0.0, cover_start = 0.3, cover_end = 0.53, shoreline_moved = 1.4)
-     (scenario = :dune, seed = 2, events = 52, above_its_crest = 0, crest_start = 4.01, crest_end = 3.4, highest_end = 4.03, beach_and_dune = 9.0, interior = -0.0, cover_start = 0.3, cover_end = 0.54, shoreline_moved = 1.4)
-     (scenario = :gap, seed = 1, events = 60, above_its_crest = 6, crest_start = 3.48, crest_end = 4.4, highest_end = 4.51, beach_and_dune = 10.0, interior = 1.3, cover_start = 0.3, cover_end = 0.51, shoreline_moved = 1.7)
-     (scenario = :gap, seed = 2, events = 52, above_its_crest = 9, crest_start = 3.48, crest_end = 3.31, highest_end = 3.75, beach_and_dune = 9.8, interior = 0.0, cover_start = 0.3, cover_end = 0.53, shoreline_moved = 1.5)
-     (scenario = :low, seed = 1, events = 60, above_its_crest = 4, crest_start = 2.05, crest_end = 1.82, highest_end = 2.1, beach_and_dune = -2.4, interior = 18.3, cover_start = 0.3, cover_end = 0.38, shoreline_moved = 2.3)
-     (scenario = :low, seed = 2, events = 52, above_its_crest = 4, crest_start = 2.05, crest_end = 2.28, highest_end = 2.83, beach_and_dune = 9.2, interior = -0.0, cover_start = 0.3, cover_end = 0.48, shoreline_moved = 1.4)
+     (scenario = :dune, seed = 1, events = 53, above_its_crest = 0, crest_start = 4.01, crest_end = 4.05, highest_end = 4.15, beach_and_dune = 10.1, interior = -0.0, cover_start = 0.3, cover_end = 0.55, shoreline_moved = 1.5)
+     (scenario = :dune, seed = 2, events = 62, above_its_crest = 0, crest_start = 4.01, crest_end = 4.29, highest_end = 4.42, beach_and_dune = 8.4, interior = -0.0, cover_start = 0.3, cover_end = 0.53, shoreline_moved = 1.3)
+     (scenario = :gap, seed = 1, events = 53, above_its_crest = 6, crest_start = 3.48, crest_end = 3.81, highest_end = 3.9, beach_and_dune = 10.4, interior = -0.0, cover_start = 0.3, cover_end = 0.54, shoreline_moved = 1.5)
+     (scenario = :gap, seed = 2, events = 62, above_its_crest = 5, crest_start = 3.48, crest_end = 4.06, highest_end = 4.19, beach_and_dune = 10.3, interior = 0.9, cover_start = 0.3, cover_end = 0.51, shoreline_moved = 1.6)
+     (scenario = :low, seed = 1, events = 53, above_its_crest = 1, crest_start = 2.05, crest_end = 4.1, highest_end = 4.15, beach_and_dune = 9.8, interior = -0.0, cover_start = 0.3, cover_end = 0.53, shoreline_moved = 1.5)
+     (scenario = :low, seed = 2, events = 62, above_its_crest = 5, crest_start = 2.05, crest_end = 1.77, highest_end = 2.05, beach_and_dune = -4.1, interior = 22.0, cover_start = 0.3, cover_end = 0.35, shoreline_moved = 2.5)
 
 The middle fifth of the rows, the gap in the `:gap` barrier:
 
@@ -347,10 +349,10 @@ middle = 21:30
 ```
 
     4-element Vector{@NamedTuple{scenario::Symbol, seed::Int64, highest_point::Float64, beach_and_dune::Float64, interior::Float64, biggest_events::Vector{Float64}}}:
-     (scenario = :gap, seed = 1, highest_point = 3.25, beach_and_dune = 21.6, interior = 3.9, biggest_events = [3.0, 2.92, 2.69])
-     (scenario = :gap, seed = 2, highest_point = 2.72, beach_and_dune = 18.2, interior = 0.3, biggest_events = [3.12, 2.51, 2.49])
-     (scenario = :low, seed = 1, highest_point = 2.07, beach_and_dune = -1.2, interior = 18.7, biggest_events = [2.98, 2.85, 2.64])
-     (scenario = :low, seed = 2, highest_point = 2.76, beach_and_dune = 9.6, interior = -0.0, biggest_events = [3.1, 2.5, 2.49])
+     (scenario = :gap, seed = 1, highest_point = 2.95, beach_and_dune = 15.8, interior = -0.0, biggest_events = [2.46, 2.23, 2.17])
+     (scenario = :gap, seed = 2, highest_point = 2.94, beach_and_dune = 22.4, interior = 3.7, biggest_events = [3.01, 2.93, 2.8])
+     (scenario = :low, seed = 1, highest_point = 4.11, beach_and_dune = 10.7, interior = -0.0, biggest_events = [2.41, 2.19, 2.14])
+     (scenario = :low, seed = 2, highest_point = 1.94, beach_and_dune = -4.0, interior = 23.3, biggest_events = [3.09, 2.94, 2.84])
 
 Sand blows off the beach onto the foredune. On the continuous dune and
 the low one, the beach and dune gain about 9 m³ per metre of coast in
@@ -385,7 +387,7 @@ plot([heatmap(runs[(s, 1)].final .- runs[(s, 1)].start; c=:RdBu, clims=(-1, 1),
 
 <div id="fig-decade">
 
-![](29_barrier_island_files/figure-commonmark/fig-decade-output-1.svg)
+![Three vertically stacked diverging red-blue heatmaps with colour bars comparing ten-year erosion and accretion patterns on the intact dune, low dune, and breached gap barriers.](29_barrier_island_files/figure-commonmark/fig-decade-output-1.svg)
 
 Figure 5: Elevation change (m) over ten years on the three barriers
 (first seed; sea to the left).
@@ -395,18 +397,19 @@ Figure 5: Elevation change (m) over ten years on the three barriers
 ``` julia
 c1 = plot(xlabel="year", ylabel="crest above MHW (m)", legend=:outerright)
 c2 = plot(xlabel="year", ylabel="mean cover", legend=false)
-for (s, col) in zip((:dune, :low, :gap), (:sienna, :orange, :red)), seed in 1:2
+for (s, col, ls, mk) in zip((:dune, :low, :gap), ("#0072B2", "#E69F00", "#D55E00"),
+                            (:solid, :dash, :dot), (:circle, :square, :diamond)), seed in 1:2
     r = runs[(s, seed)]
-    plot!(c1, 0:10, [m.crest for m in r.measures]; color=col, lw=2,
+    plot!(c1, 0:10, [m.crest for m in r.measures]; color=col, ls, marker=mk, ms=3.5, lw=2,
           label=seed == 1 ? string(s) : "")
-    plot!(c2, 0:10, [m.cover for m in r.measures]; color=col, lw=2)
+    plot!(c2, 0:10, [m.cover for m in r.measures]; color=col, ls, marker=mk, ms=3.5, lw=2)
 end
 plot(c1, c2; layout=(1, 2), size=(900, 300), margin=4Plots.mm)
 ```
 
 <div id="fig-crest">
 
-![](29_barrier_island_files/figure-commonmark/fig-crest-output-1.svg)
+![Two side-by-side line plots over 10 years comparing dune (solid blue circles), low dune (dashed amber squares), and gap (dotted vermillion diamonds) across two seeds for crest elevation on the left and mean plant cover on the right.](29_barrier_island_files/figure-commonmark/fig-crest-output-1.svg)
 
 Figure 6: The foredune crest above MHW, as MEEB’s procedure finds it,
 and the plant cover each year (both seeds).
@@ -433,10 +436,10 @@ weekly = Dict(seed => barrier_run(:dune; seed, pmap=(; balance_period=:week)) fo
 ```
 
     4-element Vector{@NamedTuple{balance::String, seed::Int64, crest_end::Float64, beach_and_dune::Float64, grass_on_the_dune::Float64, cover_end::Float64}}:
-     (balance = "year", seed = 1, crest_end = 4.67, beach_and_dune = 8.6, grass_on_the_dune = 0.55, cover_end = 0.53)
-     (balance = "year", seed = 2, crest_end = 3.4, beach_and_dune = 9.0, grass_on_the_dune = 0.61, cover_end = 0.54)
-     (balance = "week", seed = 1, crest_end = 4.46, beach_and_dune = 8.5, grass_on_the_dune = 0.51, cover_end = 0.53)
-     (balance = "week", seed = 2, crest_end = 3.4, beach_and_dune = 8.6, grass_on_the_dune = 0.6, cover_end = 0.54)
+     (balance = "year", seed = 1, crest_end = 4.05, beach_and_dune = 10.1, grass_on_the_dune = 0.67, cover_end = 0.55)
+     (balance = "year", seed = 2, crest_end = 4.29, beach_and_dune = 8.4, grass_on_the_dune = 0.57, cover_end = 0.53)
+     (balance = "week", seed = 1, crest_end = 3.96, beach_and_dune = 10.2, grass_on_the_dune = 0.61, cover_end = 0.55)
+     (balance = "week", seed = 2, crest_end = 4.04, beach_and_dune = 8.5, grass_on_the_dune = 0.54, cover_end = 0.53)
 
 Over a decade on this barrier the difference is small. With the code’s
 weekly balance, grass covers a little less of the dune (about 0.5 and
@@ -485,11 +488,11 @@ land = 61:396                          # the barrier, shoreline to bay
 ```
 
     5-element Vector{@NamedTuple{class::String, share_of_barrier::Float64, mean_certainty::Float64}}:
-     (class = "major erosion", share_of_barrier = 0.004, mean_certainty = 0.58)
-     (class = "minor erosion", share_of_barrier = 0.009, mean_certainty = 0.46)
-     (class = "negligible", share_of_barrier = 0.921, mean_certainty = 0.93)
-     (class = "minor deposition", share_of_barrier = 0.044, mean_certainty = 0.56)
-     (class = "major deposition", share_of_barrier = 0.022, mean_certainty = 0.62)
+     (class = "major erosion", share_of_barrier = 0.002, mean_certainty = 0.84)
+     (class = "minor erosion", share_of_barrier = 0.005, mean_certainty = 0.6)
+     (class = "negligible", share_of_barrier = 0.935, mean_certainty = 0.96)
+     (class = "minor deposition", share_of_barrier = 0.037, mean_certainty = 0.58)
+     (class = "major deposition", share_of_barrier = 0.021, mean_certainty = 0.56)
 
 Over ten years most of this barrier, the vegetated interior, most likely
 changes by less than 0.1 m, and that is near certain. The change is on
@@ -523,7 +526,7 @@ plot(heatmap(likely; c=colours, clims=(0.5, 5.5), xlims=(100, 420), title="most 
 
 <div id="fig-probabilistic">
 
-![](29_barrier_island_files/figure-commonmark/fig-probabilistic-output-1.svg)
+![Two vertically stacked spatial maps with labelled colour bars: top shows the five-class modal elevation change category around the barrier gap; bottom viridis heatmap shows the ensemble probability of that modal class.](29_barrier_island_files/figure-commonmark/fig-probabilistic-output-1.svg)
 
 Figure 7: The most likely class of elevation change after ten years on
 the barrier with a gap (rows 17 to 24), weighted over three rates of

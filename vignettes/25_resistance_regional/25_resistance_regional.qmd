@@ -49,6 +49,9 @@ susceptibles, a cost of 0.0005 and a dominance of 0.05. A field on its own is
 a lattice of one cell.
 
 ```{julia}
+#| label: fig-resistance-single-field
+#| fig-cap: "Generations to insecticide resistance in a single isolated field as a function of action threshold δ (left, r = 1.5) and intrinsic growth rate r (right, δ = 0.5)."
+#| fig-alt: "Two side-by-side line plots showing time to resistance rising steeply with higher spraying thresholds δ on the left and varying nonlinearly with growth rate r on the right."
 model = build_resistance_regional()
 function single(; r=1.5, delta=0.5)
     u0 = (; N=fill(1e7, 1, 1), q=fill(5e-4, 1, 1), sprayed=fill(true, 1, 1),
@@ -81,6 +84,9 @@ field's pests migrating each generation (the source's Fig. 6), resistance
 spreads in patches:
 
 ```{julia}
+#| label: fig-resistance-spread-patches
+#| fig-cap: "Spatial spread of resistance allele frequency q (0 white to 1 black) across the regional field lattice at generations 57, 63, 69, 75, 81, and 87 with migration M = 0.5."
+#| fig-alt: "Two-by-three grid of greyscale spatial heatmaps showing dark patches of resistant pest alleles nucleating and coalescing across the lattice from generation 57 to 87."
 prob = problem(:resistance_regional; seed=1, pmap=(; s=0.005, delta=0.8, M=0.5))
 sol = solve(prob)
 println("time to resistance: ", resistance_time(sol))
@@ -102,6 +108,9 @@ The source's Fig. 7 compares migration of 0.5%, 5% and 50% a generation with
 frequency first passes 0.3:
 
 ```{julia}
+#| label: fig-resistance-lambda-migration
+#| fig-cap: "Spatial pattern of resistance allele frequency q when mean frequency first exceeds 0.3 across treated shares λ = 0.95 (top) and 0.55 (bottom) and migration rates M = 0.5%, 5%, and 50%."
+#| fig-alt: "Two-by-three grid of greyscale maps showing speckled independent evolution at low migration transitioning to smooth regional fronts at high migration."
 snap = Matrix{Any}(undef, 2, 3)
 for (i, lambda) in enumerate((0.95, 0.55)), (j, M) in enumerate((0.005, 0.05, 0.5))
     s = solve(problem(:resistance_regional; lambda, kappa=0.9, seed=3,

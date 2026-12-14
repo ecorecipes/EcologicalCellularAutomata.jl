@@ -52,7 +52,15 @@ plot(heatmap(-15:15, -15:15, log10.(K[185:215, 185:215] .+ 1e-9); aspect_ratio=:
      layout=(1, 2), size=(850, 330), bottom_margin=4Plots.mm)
 ```
 
-![](06_cvc_citrus_files/figure-commonmark/cell-3-output-1.svg)
+<div id="fig-cvc-flight-kernel">
+
+![Two-panel figure: left viridis heatmap with colorbar shows concentric log10 landing probabilities around the source tree; right log-scale curve shows share of flights decaying with distance up to 60 trees.](06_cvc_citrus_files/figure-commonmark/fig-cvc-flight-kernel-output-1.svg)
+
+Figure 1: Sharpshooter vector flight dispersal kernel estimated from 10
+million simulated flights: 2D log10 landing probability (left) and
+radial flight-distance distribution on a log scale (right).
+
+</div>
 
 ``` julia
 (within_10=round(sum(K[190:210, 190:210]); digits=3), lost_beyond_199=round(1 - sum(K); digits=3))
@@ -87,7 +95,15 @@ plot(plot(t, nv; lw=2, marker=:circle, legend=false, ylabel="flights per tree n_
      left_margin=3Plots.mm)
 ```
 
-![](06_cvc_citrus_files/figure-commonmark/cell-5-output-1.svg)
+<div id="fig-cvc-seasonality">
+
+![Two side-by-side sinusoidal curves with circular markers over months 0 to 20 showing synchronized annual cycles in vector flight counts and unstressed tree probability.](06_cvc_citrus_files/figure-commonmark/fig-cvc-seasonality-output-1.svg)
+
+Figure 2: Twelve-month sinusoidal seasonal forcing of sharpshooter
+flights per tree n_v(t) (left) and probability of trees not being
+water-stressed (right) over 20 months.
+
+</div>
 
 In the summer months, around month 5, vectors fly most and few trees are
 stressed, so infection is fast. Around month 11 it all but stops. This
@@ -114,7 +130,14 @@ plot([plot(months, [published[g] cvc_field_curve.(g, months)]; lw=2, title=Strin
      layout=(2, 2), size=(850, 560), left_margin=3Plots.mm)
 ```
 
-![](06_cvc_citrus_files/figure-commonmark/cell-6-output-1.svg)
+<div id="fig-cvc-groves">
+
+![Two-by-two grid of epidemic curves comparing simulated model incidence with fitted field trajectories for groves SJ01, SJ67, SJ71, and SJ75 over 20 months.](06_cvc_citrus_files/figure-commonmark/fig-cvc-groves-output-1.svg)
+
+Figure 3: Simulated mean CVC incidence across 10 runs versus fitted
+field curves over 20 months in four groves (SJ01, SJ67, SJ71, and SJ75).
+
+</div>
 
 ``` julia
 [(grove=g, model_month_20=round(published[g][end]; digits=2),
@@ -167,7 +190,15 @@ scatter([q.n0 for q in res.proposals], res.proposal_distances; ms=2, alpha=0.5,
 scatter!(n0s, res.distances; ms=4, label="accepted")
 ```
 
-![](06_cvc_citrus_files/figure-commonmark/cell-9-output-1.svg)
+<div id="fig-cvc-abc-proposals">
+
+![Scatter plot of summary distance against n0 showing a clear U-shaped minimum where the 15 accepted parameter values cluster.](06_cvc_citrus_files/figure-commonmark/fig-cvc-abc-proposals-output-1.svg)
+
+Figure 4: ABC rejection sampling for flight parameter n0 in grove SJ01:
+distance from observed incidence across 300 proposals with the 15
+accepted samples highlighted.
+
+</div>
 
 ``` julia
 (n0_mean=round(mean(n0s); digits=2), n0_range=round.(extrema(n0s); digits=2),
@@ -187,7 +218,14 @@ plot(months, [published[:SJ01] fitted observed]; lw=2, ylims=(0, 1), xlabel="mon
      legend=:topleft, size=(650, 360))
 ```
 
-![](06_cvc_citrus_files/figure-commonmark/cell-11-output-1.svg)
+<div id="fig-cvc-calibrated">
+
+![Three-curve line plot of incidence versus month showing calibrated n0 matching the final field incidence better than published n0 = 5 while still differing slightly in timing.](06_cvc_citrus_files/figure-commonmark/fig-cvc-calibrated-output-1.svg)
+
+Figure 5: Incidence trajectories in grove SJ01 comparing published n0 =
+5, ABC-calibrated n0, and the fitted field curve over 20 months.
+
+</div>
 
 The field incidence rises within the first summer. The calibrated model
 stays low until the second summer, then rises as steeply as the

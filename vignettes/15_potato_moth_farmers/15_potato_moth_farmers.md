@@ -56,7 +56,15 @@ p2 = plot(-2:0.1:26, t -> potato_moth_survival(t, defaults(build(:potato_moth_fa
 plot(p1, p2; layout=(1, 2), size=(800, 340), left_margin=3Plots.mm, bottom_margin=3Plots.mm)
 ```
 
-![](15_potato_moth_farmers_files/figure-commonmark/cell-3-output-1.svg)
+<div id="fig-moth-landscape">
+
+![Two-panel figure: left thermal heatmap with colour bar shows elevation-driven temperature across the valley with marked villages; right curve shows unimodal moth survival peaking near moderate warm temperatures.](15_potato_moth_farmers_files/figure-commonmark/fig-moth-landscape-output-1.svg)
+
+Figure 1: Andean valley mean temperature map with villages (white dots)
+and Simiatug (cyan star, left), alongside generational moth survival as
+a function of temperature (right).
+
+</div>
 
 Moths survive a generation only above about 13 °C, so the cold heights
 of the valley, and Simiatug itself at 12 °C, hold almost none.
@@ -76,7 +84,15 @@ heatmap(hcat([permutedims(log10.(u.immature .+ 1e-12)) for u in alone.u[2:end]].
         title="log10 immatures at generations 10, 20, 30 and 40", titlefontsize=10)
 ```
 
-![](15_potato_moth_farmers_files/figure-commonmark/cell-4-output-1.svg)
+<div id="fig-moth-flight-only">
+
+![Four concatenated viridis heatmaps with a shared colour bar showing a compact slow-moving front of moths spreading outward from Simiatug over 40 generations.](15_potato_moth_farmers_files/figure-commonmark/fig-moth-flight-only-output-1.svg)
+
+Figure 2: Log10 immature potato moth density across the valley at
+generations 10, 20, 30, and 40 under flight dispersal alone (no
+farmers).
+
+</div>
 
 The moths spread a cell a generation, and build up only where it is
 warm. Every cell they reach keeps some moths, however few, so what
@@ -93,7 +109,7 @@ baseline = problem(:potato_moth_farmers; farmers=0)
      (threshold = 1.0e-6, generations = 17)
      (threshold = 0.01, generations = 18)
      (threshold = 1, generations = 19)
-     (threshold = 10, generations = 19)
+     (threshold = 10, generations = 20)
 
 Counting any moths, as the code’s stopping rule does, takes 13
 generations; counting a cell from one immature, 19. The article’s
@@ -111,19 +127,30 @@ a cell keeps the colour of whoever first brought it moths:
 ``` julia
 prob = problem(:potato_moth_farmers; farmers=10, moves=4, seed=2, generations=12)
 run = solve(prob; saveat=4)
-colours = cgrad([:white, :green, :red, :blue], 4; categorical=true)
-plot([heatmap(permutedims(u.source .* (u.immature .> 1)); c=colours, clims=(0, 3),
-              aspect_ratio=1, colorbar=false, xticks=false, yticks=false,
+colours = cgrad(["#FFFFFF", "#E69F00", "#D55E00", "#0072B2"], 4; categorical=true)
+plot([heatmap(permutedims(u.source .* (u.immature .> 1)); c=colours, clims=(-0.5, 3.5),
+              aspect_ratio=1, colorbar=t == run.t[end],
+              colorbar_ticks=(0:3, ["uninfested", "flight", "team A", "team B"]),
+              xticks=false, yticks=false,
               title="generation $(Int(t))", titlefontsize=10)
-      for (t, u) in zip(run.t[2:end], run.u[2:end])]...; layout=(1, 3), size=(820, 290))
+      for (t, u) in zip(run.t[2:end], run.u[2:end])]...;
+     layout=grid(1, 3; widths=[0.29, 0.29, 0.42]), size=(900, 290))
 ```
 
-![](15_potato_moth_farmers_files/figure-commonmark/cell-6-output-1.svg)
+<div id="fig-moth-farmer-teams">
+
+![Three side-by-side spatial maps with a labelled four-category colour bar showing satellite moth foci planted across the valley by both farmer teams ahead of the flight-dispersed core.](15_potato_moth_farmers_files/figure-commonmark/fig-moth-farmer-teams-output-1.svg)
+
+Figure 3: Infested cells (\> 1 immature) at generations 4, 8, and 12
+coloured by initial invasion source using a colour-blind-safe four-class
+key (white uninfested, amber flight, vermillion team A, blue team B).
+
+</div>
 
 Cells with more than one immature, coloured by where their moths came
-from: flight from the first infestation (green) or a farmer of either
-team. Farmers plant new foci across the warm part of the valley, which
-then grow and merge.
+from: flight from the first infestation (amber) or a farmer of team A
+(vermillion) or team B (blue). Farmers plant new foci across the warm
+part of the valley, which then grow and merge.
 
 ``` julia
 potato_moth_counts.(run.u)
@@ -131,9 +158,9 @@ potato_moth_counts.(run.u)
 
     4-element Vector{@NamedTuple{infested::Int64, biological::Int64, red::Int64, blue::Int64, carriers::Int64}}:
      (infested = 1, biological = 1, red = 0, blue = 0, carriers = 0)
-     (infested = 65, biological = 39, red = 0, blue = 26, carriers = 5)
-     (infested = 576, biological = 115, red = 25, blue = 441, carriers = 10)
-     (infested = 1582, biological = 201, red = 208, blue = 1185, carriers = 10)
+     (infested = 61, biological = 37, red = 4, blue = 21, carriers = 10)
+     (infested = 488, biological = 109, red = 81, blue = 306, carriers = 10)
+     (infested = 1426, biological = 191, red = 248, blue = 1001, carriers = 10)
 
 ## Journeys and farmers
 
@@ -159,7 +186,15 @@ scatter!([1, 2, 3, 4, 10], [12.0, 9.3, 7.0, 6.7, 5.3]; color=3, marker=:x, ms=6,
          label="source, 20 farmers")
 ```
 
-![](15_potato_moth_farmers_files/figure-commonmark/cell-8-output-1.svg)
+<div id="fig-moth-invasion-speed">
+
+![Three-curve plot with circular markers showing invasion time falling sharply as journeys per generation and farmer count increase, closely matching source cross markers.](15_potato_moth_farmers_files/figure-commonmark/fig-moth-invasion-speed-output-1.svg)
+
+Figure 4: Generations to 5% valley infestation versus farmer journeys
+per generation for 2, 10, and 20 farmers (10 runs each), compared with
+no-farmer baseline (dashed line) and source points (crosses).
+
+</div>
 
 The crosses are read from the article’s Fig. 3. As there, farmers speed
 the invasion most over the first few journeys, after which more journeys
@@ -178,7 +213,7 @@ finds:
 (farmers_10_moves_4=grid[4, 2], no_farmers=19)
 ```
 
-    (farmers_10_moves_4 = 7.8, no_farmers = 19)
+    (farmers_10_moves_4 = 8.6, no_farmers = 19)
 
 ## Where carriers go
 
@@ -212,7 +247,7 @@ shares = sort([(village=land.village[I], cell=Tuple(I),
 (simiatug=only(filter(x -> x.cell == (50, 41), shares)).share, most_visited=first(shares, 4))
 ```
 
-    (simiatug = 0.007, most_visited = [(village = 23, cell = (54, 56), share = 0.062), (village = 15, cell = (49, 44), share = 0.06), (village = 22, cell = (52, 55), share = 0.059), (village = 20, cell = (62, 52), share = 0.058)])
+    (simiatug = 0.006, most_visited = [(village = 15, cell = (49, 44), share = 0.078), (village = 16, cell = (50, 46), share = 0.057), (village = 4, cell = (53, 24), share = 0.056), (village = 22, cell = (52, 55), share = 0.056)])
 
 This does not reproduce the article’s figure. The visits spread over
 many villages, none taking more than about 6%; Simiatug, in the cold
@@ -246,7 +281,15 @@ plot([plot(means, fig5[m]; marker=:circle, lw=1.5, ylims=(0, 20),
      layout=(1, 3), size=(850, 320), left_margin=4Plots.mm, bottom_margin=5Plots.mm)
 ```
 
-![](15_potato_moth_farmers_files/figure-commonmark/cell-11-output-1.svg)
+<div id="fig-moth-knowledge">
+
+![Three side-by-side multi-curve plots showing higher farmer knowledge delaying invasion up toward the 19-generation flight-only baseline across all journey frequencies.](15_potato_moth_farmers_files/figure-commonmark/fig-moth-knowledge-output-1.svg)
+
+Figure 5: Generations to 5% infestation versus mean farmer pest-control
+knowledge across three knowledge standard deviations (0, 10, 30) and
+three journey frequencies (2, 4, and 6 journeys).
+
+</div>
 
 ``` julia
 [(journeys=m, knowledge_0=round(fig5[m][1, 1]; digits=1),
@@ -256,9 +299,9 @@ plot([plot(means, fig5[m]; marker=:circle, lw=1.5, ylims=(0, 20),
 ```
 
     3-element Vector{@NamedTuple{journeys::Int64, knowledge_0::Float64, knowledge_100_sd_10::Float64, knowledge_100_sd_30::Float64, knowledge_100_sd_0::Float64}}:
-     (journeys = 2, knowledge_0 = 11.7, knowledge_100_sd_10 = 17.0, knowledge_100_sd_30 = 14.4, knowledge_100_sd_0 = 18.7)
-     (journeys = 4, knowledge_0 = 7.9, knowledge_100_sd_10 = 13.1, knowledge_100_sd_30 = 11.5, knowledge_100_sd_0 = 18.7)
-     (journeys = 6, knowledge_0 = 6.7, knowledge_100_sd_10 = 12.0, knowledge_100_sd_30 = 10.1, knowledge_100_sd_0 = 18.7)
+     (journeys = 2, knowledge_0 = 11.2, knowledge_100_sd_10 = 14.9, knowledge_100_sd_30 = 15.9, knowledge_100_sd_0 = 18.8)
+     (journeys = 4, knowledge_0 = 8.0, knowledge_100_sd_10 = 13.5, knowledge_100_sd_30 = 12.0, knowledge_100_sd_0 = 18.8)
+     (journeys = 6, knowledge_0 = 7.0, knowledge_100_sd_10 = 12.0, knowledge_100_sd_30 = 10.4, knowledge_100_sd_0 = 18.8)
 
 The article finds about 10 to 12, 7.4 to 8.4 and 6.4 to 7 generations
 with no knowledge for 2, 4 and 6 journeys, rising with knowledge to

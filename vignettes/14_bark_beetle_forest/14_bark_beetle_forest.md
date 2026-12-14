@@ -117,7 +117,15 @@ plot(0:250, reduce(hcat, curves); lw=1.5, xlabel="year", ylabel="trees",
 scatter!([110, 250], [4500, 9900]; color=:black, marker=:x, ms=6, label="source")
 ```
 
-![](14_bark_beetle_forest_files/figure-commonmark/cell-5-output-1.svg)
+<div id="fig-beetle-sapling-sweep">
+
+![Nine-curve growth plot using colours for sapling radius and line styles for minimum spacing showing tree counts saturating at levels governed by spacing and matching source reference crosses.](14_bark_beetle_forest_files/figure-commonmark/fig-beetle-sapling-sweep-output-1.svg)
+
+Figure 1: Forest tree count over 250 years across nine combinations of
+sapling dispersal radius (4, 6, 10 m) and minimum spacing (1.5, 2.0, 2.3
+m), compared with source reference points (black crosses).
+
+</div>
 
 Saplings landing within 6 m and kept 2 m from other trees (the defaults)
 follow the source’s curve; 1.5 m (no tree in the eight cells around)
@@ -135,7 +143,15 @@ p2 = plot(0:300, wood; color=2, alpha=0.6, label="", xlabel="year", ylabel="wood
 plot(p1, p2; layout=(1, 2), size=(750, 300), left_margin=5Plots.mm, bottom_margin=5Plots.mm)
 ```
 
-![](14_bark_beetle_forest_files/figure-commonmark/cell-6-output-1.svg)
+<div id="fig-beetle-baseline">
+
+![Two side-by-side five-replicate trajectory plots over 300 years showing tree count saturating near 10,000 and wood mass climbing steadily.](14_bark_beetle_forest_files/figure-commonmark/fig-beetle-baseline-output-1.svg)
+
+Figure 2: Baseline 300-year forest development without bark beetles
+across five stochastic runs: tree count (left) and standing wood mass in
+tonnes (right).
+
+</div>
 
 ``` julia
 (trees_250=round(Int, mean(trees[251, :])), trees_300=round(Int, mean(trees[301, :])),
@@ -143,7 +159,7 @@ plot(p1, p2; layout=(1, 2), size=(750, 300), left_margin=5Plots.mm, bottom_margi
  growth=round(mean(bark_beetle_growth_rate(wood[:, k]) for k in 1:5); digits=2))
 ```
 
-    (trees_250 = 10073, trees_300 = 10157, wood_250 = 14172, growth = 2.31)
+    (trees_250 = 10097, trees_300 = 10140, wood_250 = 14161, growth = 2.27)
 
 The tree count matches the source’s: about 10 100 trees from year 250,
 against its 9900 to 9700. The wood does not. The source’s forest carries
@@ -169,7 +185,14 @@ plot([heatmap(block_age(snaps[y]); aspect_ratio=1, c=:viridis, clims=(0, 120),
      layout=(1, 3), size=(900, 260))
 ```
 
-![](14_bark_beetle_forest_files/figure-commonmark/cell-8-output-1.svg)
+<div id="fig-beetle-age-maps">
+
+![Three side-by-side viridis heatmaps with colour bars showing spatial age structure maturing from young colonising stands at year 50 to a mosaic of old stands by year 200.](14_bark_beetle_forest_files/figure-commonmark/fig-beetle-age-maps-output-1.svg)
+
+Figure 3: Mean tree age in 10 × 10 cell blocks across the forest at
+years 50, 100, and 200 (viridis colour bar up to 120 years).
+
+</div>
 
 Each square is the mean age of the trees in a 10 × 10 m block, blank
 where there are none. The forest spreads outwards from the centre, with
@@ -187,7 +210,7 @@ contam = runs(5; years=300, contamination=true)
  wood_300=round.(Int, (mean(wood[301, :]), mean(column(contam, :mass)[301, :]))))
 ```
 
-    (trees_150 = (6311, 5484), trees_300 = (10157, 9940), wood_300 = (14665, 14489))
+    (trees_150 = (6392, 5411), trees_300 = (10140, 9950), wood_300 = (14620, 14488))
 
 Each pair is without and with contamination. As in the source, the patch
 slows the forest’s spread from the centre and leaves it with slightly
@@ -205,14 +228,21 @@ plot(101:250, felled[102:251, 1]; lw=1.5, xlabel="year", ylabel="wood felled (t)
      label="one run", size=(650, 300))
 ```
 
-![](14_bark_beetle_forest_files/figure-commonmark/cell-10-output-1.svg)
+<div id="fig-beetle-harvest">
+
+![Time-series plot over years 101 to 250 showing periodic peaks in felled timber corresponding to the ten-strip rotational cutting schedule.](14_bark_beetle_forest_files/figure-commonmark/fig-beetle-harvest-output-1.svg)
+
+Figure 4: Annual wood mass felled (tonnes) during rotational strip
+harvesting of trees older than 90 years from year 101 to 250.
+
+</div>
 
 ``` julia
 (mean_101_250=round(mean(felled[102:251, :]); digits=1),
  mean_196_250=round(mean(felled[197:251, :]); digits=1))
 ```
 
-    (mean_101_250 = 61.7, mean_196_250 = 105.6)
+    (mean_101_250 = 62.4, mean_196_250 = 107.0)
 
 The yield follows the ten-year cycle of the strips and grows as the
 forest fills, as in the source. It is about half the source’s (116.1 t a
@@ -235,7 +265,15 @@ vspan!(p2, [50, 60, 250, 260]; color=:gray, alpha=0.2, label="")
 plot(p1, p2; layout=(1, 2), size=(750, 300), left_margin=5Plots.mm, bottom_margin=5Plots.mm)
 ```
 
-![](14_bark_beetle_forest_files/figure-commonmark/cell-12-output-1.svg)
+<div id="fig-beetle-drought">
+
+![Two side-by-side five-replicate plots over 350 years showing temporary dips in tree count and wood mass during the two shaded grey drought windows.](14_bark_beetle_forest_files/figure-commonmark/fig-beetle-drought-output-1.svg)
+
+Figure 5: Tree count (left) and wood mass (right) over 350 years across
+five runs subjected to ten-year droughts at years 50–60 and 250–260
+(shaded grey bands).
+
+</div>
 
 ``` julia
 change(x, a, b) = round(100 * (mean(x[b + 1, :]) / mean(x[a + 1, :]) - 1); digits=1)
@@ -243,7 +281,7 @@ change(x, a, b) = round(100 * (mean(x[b + 1, :]) / mean(x[a + 1, :]) - 1); digit
  wood_250_to_350=change(dw, 250, 350))
 ```
 
-    (trees_250_to_260 = -5.3, wood_250_to_260 = -7.6, wood_250_to_350 = -2.8)
+    (trees_250_to_260 = -5.1, wood_250_to_260 = -7.6, wood_250_to_350 = -1.3)
 
 These are percentage changes. As in the source, the early drought hardly
 matters, while the later one costs the full forest trees and wood: here
@@ -269,33 +307,33 @@ summary = [(year=y, run=k, before=r[y + 1].trees,
 foreach(println, summary)
 ```
 
-    (year = 30, run = 1, before = 308, after = 41, last = 31, at250 = 10100)
-    (year = 30, run = 2, before = 348, after = 344, last = -1, at250 = 10064)
-    (year = 30, run = 3, before = 375, after = 368, last = -1, at250 = 10075)
-    (year = 35, run = 1, before = 396, after = 6, last = 37, at250 = 9848)
-    (year = 35, run = 2, before = 414, after = 414, last = -1, at250 = 10064)
-    (year = 35, run = 3, before = 362, after = 11, last = 37, at250 = 9197)
-    (year = 40, run = 1, before = 526, after = 29, last = 42, at250 = 9997)
-    (year = 40, run = 2, before = 547, after = 536, last = -1, at250 = 10064)
-    (year = 40, run = 3, before = 491, after = 39, last = 42, at250 = 10063)
-    (year = 45, run = 1, before = 626, after = 46, last = 47, at250 = 10054)
-    (year = 45, run = 2, before = 609, after = 609, last = -1, at250 = 10064)
-    (year = 45, run = 3, before = 536, after = 41, last = 47, at250 = 10037)
-    (year = 50, run = 1, before = 811, after = 29, last = 53, at250 = 9890)
-    (year = 50, run = 2, before = 696, after = 684, last = -1, at250 = 10106)
-    (year = 50, run = 3, before = 675, after = 42, last = 52, at250 = 10031)
-    (year = 55, run = 1, before = 885, after = 47, last = 57, at250 = 10057)
-    (year = 55, run = 2, before = 757, after = 38, last = 57, at250 = 9820)
-    (year = 55, run = 3, before = 744, after = 61, last = 57, at250 = 9955)
-    (year = 60, run = 1, before = 1103, after = 28, last = 63, at250 = 8698)
-    (year = 60, run = 2, before = 923, after = 22, last = 62, at250 = 10123)
-    (year = 60, run = 3, before = 927, after = 50, last = 63, at250 = 9956)
-    (year = 65, run = 1, before = 1202, after = 46, last = 68, at250 = 9707)
-    (year = 65, run = 2, before = 1027, after = 74, last = 67, at250 = 10069)
-    (year = 65, run = 3, before = 991, after = 40, last = 69, at250 = 9934)
-    (year = 70, run = 1, before = 1407, after = 79, last = 73, at250 = 10107)
-    (year = 70, run = 2, before = 1228, after = 23, last = 73, at250 = 9521)
-    (year = 70, run = 3, before = 1209, after = 46, last = 73, at250 = 9731)
+    (year = 30, run = 1, before = 335, after = 330, last = -1, at250 = 10098)
+    (year = 30, run = 2, before = 406, after = 397, last = -1, at250 = 10074)
+    (year = 30, run = 3, before = 344, after = 335, last = -1, at250 = 10120)
+    (year = 35, run = 1, before = 392, after = 392, last = -1, at250 = 10098)
+    (year = 35, run = 2, before = 465, after = 465, last = -1, at250 = 10074)
+    (year = 35, run = 3, before = 326, after = 25, last = 37, at250 = 10054)
+    (year = 40, run = 1, before = 493, after = 490, last = -1, at250 = 10098)
+    (year = 40, run = 2, before = 464, after = 45, last = 42, at250 = 10023)
+    (year = 40, run = 3, before = 451, after = 15, last = 42, at250 = 9831)
+    (year = 45, run = 1, before = 452, after = 14, last = 47, at250 = 8631)
+    (year = 45, run = 2, before = 520, after = 17, last = 47, at250 = 9404)
+    (year = 45, run = 3, before = 484, after = 38, last = 47, at250 = 9887)
+    (year = 50, run = 1, before = 604, after = 35, last = 52, at250 = 10051)
+    (year = 50, run = 2, before = 664, after = 43, last = 52, at250 = 9884)
+    (year = 50, run = 3, before = 644, after = 20, last = 52, at250 = 9915)
+    (year = 55, run = 1, before = 654, after = 34, last = 57, at250 = 9858)
+    (year = 55, run = 2, before = 720, after = 37, last = 57, at250 = 9949)
+    (year = 55, run = 3, before = 705, after = 35, last = 58, at250 = 9890)
+    (year = 60, run = 1, before = 832, after = 36, last = 62, at250 = 9615)
+    (year = 60, run = 2, before = 888, after = 38, last = 63, at250 = 9768)
+    (year = 60, run = 3, before = 894, after = 32, last = 62, at250 = 9762)
+    (year = 65, run = 1, before = 899, after = 45, last = 69, at250 = 9879)
+    (year = 65, run = 2, before = 969, after = 51, last = 67, at250 = 9898)
+    (year = 65, run = 3, before = 967, after = 54, last = 68, at250 = 10005)
+    (year = 70, run = 1, before = 1078, after = 28, last = 73, at250 = 9584)
+    (year = 70, run = 2, before = 1192, after = 55, last = 73, at250 = 9863)
+    (year = 70, run = 3, before = 1185, after = 43, last = 73, at250 = 9831)
 
 `before` is the forest when the beetles arrive, `after` its smallest
 size in the next 20 years, `last` the last year with beetles (−1 if they
@@ -317,7 +355,15 @@ end
 plot!(xlabel="year", ylabel="trees", legend=:bottomright, size=(650, 360))
 ```
 
-![](14_bark_beetle_forest_files/figure-commonmark/cell-15-output-1.svg)
+<div id="fig-beetle-outbreaks">
+
+![Five-curve time-series plot showing sharp tree mortality drops following bark beetle introductions and subsequent forest recovery.](14_bark_beetle_forest_files/figure-commonmark/fig-beetle-outbreaks-output-1.svg)
+
+Figure 6: Tree count trajectories over 350 years comparing no bark
+beetles (black) against beetle introductions in years 40, 50, 60, and
+70.
+
+</div>
 
 Each outbreak sets the forest back by one to four decades, depending
 less on when the beetles arrive than on how many trees survive them. The

@@ -44,6 +44,9 @@ where the moths start, is the largest (the code gives it 3000 people and every
 other village 500, figures its authors call invented):
 
 ```{julia}
+#| label: fig-moth-landscape
+#| fig-cap: "Andean valley mean temperature map with villages (white dots) and Simiatug (cyan star, left), alongside generational moth survival as a function of temperature (right)."
+#| fig-alt: "Two-panel figure: left thermal heatmap with colour bar shows elevation-driven temperature across the valley with marked villages; right curve shows unimodal moth survival peaking near moderate warm temperatures."
 land = potato_moth_landscape()
 villages = findall(>(0), land.population)
 p1 = heatmap(permutedims(land.temperature); c=:thermal, aspect_ratio=1,
@@ -68,6 +71,9 @@ neighbouring cells, and those in a cell lay the next generation's immatures,
 up to a ceiling of 1000. Without farmers the moths spread only by flight:
 
 ```{julia}
+#| label: fig-moth-flight-only
+#| fig-cap: "Log10 immature potato moth density across the valley at generations 10, 20, 30, and 40 under flight dispersal alone (no farmers)."
+#| fig-alt: "Four concatenated viridis heatmaps with a shared colour bar showing a compact slow-moving front of moths spreading outward from Simiatug over 40 generations."
 alone = solve(problem(:potato_moth_farmers; farmers=0, generations=40); saveat=10)
 heatmap(hcat([permutedims(log10.(u.immature .+ 1e-12)) for u in alone.u[2:end]]...);
         c=:viridis, clims=(-12, 3), xticks=false, yticks=false, size=(860, 250),
@@ -97,17 +103,23 @@ the farmers are a red team, half a blue one, and a cell keeps the colour of
 whoever first brought it moths:
 
 ```{julia}
+#| label: fig-moth-farmer-teams
+#| fig-cap: "Infested cells (> 1 immature) at generations 4, 8, and 12 coloured by initial invasion source using a colour-blind-safe four-class key (white uninfested, amber flight, vermillion team A, blue team B)."
+#| fig-alt: "Three side-by-side spatial maps with a labelled four-category colour bar showing satellite moth foci planted across the valley by both farmer teams ahead of the flight-dispersed core."
 prob = problem(:potato_moth_farmers; farmers=10, moves=4, seed=2, generations=12)
 run = solve(prob; saveat=4)
-colours = cgrad([:white, :green, :red, :blue], 4; categorical=true)
-plot([heatmap(permutedims(u.source .* (u.immature .> 1)); c=colours, clims=(0, 3),
-              aspect_ratio=1, colorbar=false, xticks=false, yticks=false,
+colours = cgrad(["#FFFFFF", "#E69F00", "#D55E00", "#0072B2"], 4; categorical=true)
+plot([heatmap(permutedims(u.source .* (u.immature .> 1)); c=colours, clims=(-0.5, 3.5),
+              aspect_ratio=1, colorbar=t == run.t[end],
+              colorbar_ticks=(0:3, ["uninfested", "flight", "team A", "team B"]),
+              xticks=false, yticks=false,
               title="generation $(Int(t))", titlefontsize=10)
-      for (t, u) in zip(run.t[2:end], run.u[2:end])]...; layout=(1, 3), size=(820, 290))
+      for (t, u) in zip(run.t[2:end], run.u[2:end])]...;
+     layout=grid(1, 3; widths=[0.29, 0.29, 0.42]), size=(900, 290))
 ```
 
 Cells with more than one immature, coloured by where their moths came from:
-flight from the first infestation (green) or a farmer of either team. Farmers
+flight from the first infestation (amber) or a farmer of team A (vermillion) or team B (blue). Farmers
 plant new foci across the warm part of the valley, which then grow and merge.
 
 ```{julia}
@@ -121,6 +133,9 @@ a generation and 2 to 20 farmers. Ten runs each, counting a cell infested from
 one immature:
 
 ```{julia}
+#| label: fig-moth-invasion-speed
+#| fig-cap: "Generations to 5% valley infestation versus farmer journeys per generation for 2, 10, and 20 farmers (10 runs each), compared with no-farmer baseline (dashed line) and source points (crosses)."
+#| fig-alt: "Three-curve plot with circular markers showing invasion time falling sharply as journeys per generation and farmer count increase, closely matching source cross markers."
 speed(; runs=10, threshold=1, kwargs...) =
     mean(fetch.([Threads.@spawn potato_moth_invasion_time(
                      problem(:potato_moth_farmers; seed=s, kwargs...); threshold)
@@ -203,6 +218,9 @@ a farmer buys infested potatoes with probability `1 - knowledge/100`. The
 article gives no rule, and does not say how many farmers it used; we use 10.
 
 ```{julia}
+#| label: fig-moth-knowledge
+#| fig-cap: "Generations to 5% infestation versus mean farmer pest-control knowledge across three knowledge standard deviations (0, 10, 30) and three journey frequencies (2, 4, and 6 journeys)."
+#| fig-alt: "Three side-by-side multi-curve plots showing higher farmer knowledge delaying invasion up toward the 19-generation flight-only baseline across all journey frequencies."
 means = 0:20:100
 spreads = (0, 10, 30)
 fig5 = Dict(m => [speed(; farmers=10, moves=m, knowledge=(μ, σ), infection=:probability)

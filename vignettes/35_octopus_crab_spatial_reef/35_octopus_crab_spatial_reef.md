@@ -414,7 +414,6 @@ for (label, sols) in [("Semi-closed lagoon (larval_advection = 1.0)", semi_sols)
 end
 ```
 
-
     Semi-closed lagoon (larval_advection = 1.0)
     Strategy                      Lag. crabs  Lag. share  Inlet octo  Clams (kg/ha)
     ------------------------------------------------------------------------------
@@ -438,9 +437,12 @@ end
 snap_t = 91 # step 90 (t=90 in 0:96) = Sept-Oct Year 4 migration peak
 cov_inlet = strategy_covariates(:inlet_bottleneck_reefs)
 
-hab_map = Float64.(HABITAT) .+ 0.45 .* (cov_inlet.reef .>= 0.95)
-p_hab = heatmap(hab_map; aspect_ratio = :equal, colorbar = false,
-                c = cgrad([:tan, :lightskyblue, :teal, :wheat, :navy, :darkorange]),
+hab_cls = ifelse.(cov_inlet.reef .>= 0.95, 5, Int.(HABITAT))
+hab_colours = cgrad(["#CC79A7", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00"],
+                    6; categorical=true)
+hab_labels = ["spit", "lagoon", "inlet", "nearshore", "offshore", "inlet reefs"]
+p_hab = heatmap(hab_cls; aspect_ratio = :equal, clims = (-0.5, 5.5), colorbar = true,
+                colorbar_ticks = (0:5, hab_labels), c = hab_colours,
                 title = "Coastal–lagoon zones + inlet reefs (1 cell = 1 ha)",
                 titlefontsize = 9, xlabel = "east–west (×100 m)", ylabel = "north–south")
 
@@ -466,7 +468,17 @@ plot(p_hab, p_oct, p_disp, p_inl; layout = (2, 2), size = (960, 620),
      left_margin = 3Plots.mm, bottom_margin = 3Plots.mm)
 ```
 
-![](35_octopus_crab_spatial_reef_files/figure-commonmark/cell-6-output-1.svg)
+<div id="fig-reef-spatial-snapshots">
+
+![Two-by-two spatial grid of 40 by 60 maps: top left shows six labelled discrete zones (spit, lagoon, inlet, nearshore, offshore, inlet reefs); top right viridis heatmap shows octopus clustering at inlet dens; bottom inferno heatmaps show crabs reaching the lagoon unimpeded under dispersed reefs but sharply intercepted at the inlet under bottleneck reefs.](35_octopus_crab_spatial_reef_files/figure-commonmark/fig-reef-spatial-snapshots-output-1.svg)
+
+Figure 1: Coastal–lagoon habitat zones with artificial inlet reefs (top
+left, labelled six-class colour-blind-safe key), settled Octopus
+vulgaris around inlet dens (top right), and Year-4 autumn migration peak
+blue crab densities under dispersed offshore reefs (bottom left) versus
+inlet-bottleneck reefs (bottom right).
+
+</div>
 
 Three spatial findings stand out sharply:
 
@@ -576,14 +588,16 @@ end
 ts = (0:96) ./ 24.0
 lag_traj(sol) = [mean(u.juv[LAG_IDX] .+ u.adult[LAG_IDX]) for u in sol.u]
 
-cols_s = [:gray45, :darkorange, :steelblue, :purple, :teal]
+cols_s = [:gray40, "#E69F00", "#0072B2", "#CC79A7", "#009E73"]
+mks_s = [:circle, :square, :diamond, :utriangle, :star5]
 short_s = ["no_int", "disp_reef", "inlet_reef", "octo_blu", "integrated"]
 
 p_traj = plot(; xlabel = "year", ylabel = "mean inner-lagoon crabs (ind/ha)",
               title = "Lagoon crab density: semi-closed (solid) vs. open (dash)",
               titlefontsize = 9, legend = :topleft)
 for (i, s) in enumerate(STRATEGIES)
-    plot!(p_traj, ts, lag_traj(semi_sols[s]); color = cols_s[i], lw = 2.0, label = short_s[i])
+    plot!(p_traj, ts, lag_traj(semi_sols[s]); color = cols_s[i], marker = mks_s[i],
+          markevery = 12, ms = 3.5, lw = 2.0, label = short_s[i])
     plot!(p_traj, ts, lag_traj(open_sols[s]); color = cols_s[i], lw = 1.4, ls = :dash, label = "")
 end
 
@@ -593,15 +607,24 @@ p_vc = plot(; xticks = (1:length(STRATEGIES), short_s), xrotation = 18,
             titlefontsize = 9, legend = :topright)
 p_var = [r.parameter for r in vc]
 s_var = [r.simulation for r in vc]
-bar!(p_vc, 1:length(STRATEGIES), p_var; color = :steelblue, label = "parameter variance (94–96%)")
-bar!(p_vc, 1:length(STRATEGIES), s_var; bottom = p_var, color = :crimson,
+bar!(p_vc, 1:length(STRATEGIES), p_var; color = "#0072B2", label = "parameter variance (94–96%)")
+bar!(p_vc, 1:length(STRATEGIES), s_var; bottom = p_var, color = "#D55E00",
      label = "stochastic shock variance (4–6%)")
 
 plot(p_traj, p_vc; layout = (1, 2), size = (960, 390),
      left_margin = 5Plots.mm, bottom_margin = 7Plots.mm)
 ```
 
-![](35_octopus_crab_spatial_reef_files/figure-commonmark/cell-8-output-1.svg)
+<div id="fig-reef-trajectories-variance">
+
+![Two side-by-side panels: left shows seasonal inner-lagoon crab trajectories distinguished by Okabe-Ito colours, markers, and solid/dashed styles; right stacked bar chart shows structural parameter variance (blue, 94–96%) dominating stochastic shock variance (vermillion, 4–6%) across all strategies.](35_octopus_crab_spatial_reef_files/figure-commonmark/fig-reef-trajectories-variance-output-1.svg)
+
+Figure 2: Four-year inner-lagoon blue crab density trajectories across
+five strategies under semi-closed (solid) and open (dashed) advection
+(left), alongside Year-4 clam payoff variance decomposition into
+structural parameter versus hydrographic-shock variance (right).
+
+</div>
 
 `variance_components` reveals that **94.5%–96.4%** of total payoff
 variance stems from structural ecological parameters (above all coastal
@@ -707,6 +730,7 @@ println("\nRegional portfolio allocation across effort-day budgets:")
 println(rpad("Budget", 8), rpad("Greedy", 9), rpad("Exact", 9), rpad("HiGHS", 9),
         rpad("Act-now", 10), "Exact (:chosen) selected inlets")
 println("-"^88)
+alloc_summary = Dict{Int, NamedTuple}()
 for B in [180.0, 280.0, 360.0, 460.0]
     sel_g   = select_under_budget(units, B; option = :chosen, method = :greedy)
     sel_e   = select_under_budget(units, B; option = :chosen, method = :exact)
@@ -714,6 +738,7 @@ for B in [180.0, 280.0, 360.0, 460.0]
     prog    = budget_selection_model(units, B; option = :chosen, integer = true)
     sol_mip = solve_program(prog; optimizer = HiGHS.Optimizer)
     @assert isapprox(sol_mip.objective, sel_e.value; atol = 1e-6)
+    alloc_summary[Int(B)] = (greedy = sel_g.value, exact = sel_e.value, act_now = sel_now.value)
     println(rpad(Int(B), 8),
             rpad(round(sel_g.value; digits = 2), 9),
             rpad(round(sel_e.value; digits = 2), 9),
@@ -722,7 +747,6 @@ for B in [180.0, 280.0, 360.0, 460.0]
             join([String(sites[i].name) for i in sel_e.selected], ", "))
 end
 ```
-
 
     Regional portfolio allocation across effort-day budgets:
     Budget  Greedy   Exact    HiGHS    Act-now   Exact (:chosen) selected inlets
@@ -742,8 +766,8 @@ p_ce = plot(; xticks = (1:6, s_names), xrotation = 20,
             ylabel = "expected clam gain / effort-day",
             title = "Per-inlet survey-first vs. act-now cost-effectiveness",
             titlefontsize = 9, legend = :topright)
-bar!(p_ce, (1:6) .- 0.18, ce_now; bar_width = 0.34, color = :steelblue, label = "act now")
-bar!(p_ce, (1:6) .+ 0.18, ce_surv; bar_width = 0.34, color = :darkorange, label = "survey first")
+bar!(p_ce, (1:6) .- 0.18, ce_now; bar_width = 0.34, color = "#0072B2", label = "act now")
+bar!(p_ce, (1:6) .+ 0.18, ce_surv; bar_width = 0.34, color = "#E69F00", label = "survey first")
 
 budgets = collect(100.0:20.0:540.0)
 v_exact_ch = [select_under_budget(units, B; option = :chosen, method = :exact).value for B in budgets]
@@ -751,20 +775,30 @@ v_greed_ch = [select_under_budget(units, B; option = :chosen, method = :greedy).
 v_exact_nw = [select_under_budget(units, B; option = :act_now, method = :exact).value for B in budgets]
 v_exact_sv = [select_under_budget(units, B; option = :survey, method = :exact).value for B in budgets]
 
-p_bud = plot(budgets, v_exact_ch; lw = 2.4, color = :teal, label = "chosen (exact / HiGHS)",
+p_bud = plot(budgets, v_exact_ch; lw = 2.4, color = "#009E73", ls = :solid,
+             label = "chosen (exact / HiGHS)",
              xlabel = "regional effort budget (effort-days)",
              ylabel = "expected preserved clams (ha-eq)",
              title = "Multi-inlet Adriatic allocation frontier",
              titlefontsize = 9, legend = :bottomright)
-plot!(p_bud, budgets, v_greed_ch; lw = 1.8, ls = :dash, color = :crimson, label = "chosen (greedy)")
-plot!(p_bud, budgets, v_exact_nw; lw = 1.8, ls = :dot, color = :steelblue, label = "never survey (exact)")
-plot!(p_bud, budgets, v_exact_sv; lw = 1.8, ls = :dashdot, color = :darkorange, label = "always survey (exact)")
+plot!(p_bud, budgets, v_greed_ch; lw = 1.8, ls = :dash, color = "#D55E00", label = "chosen (greedy)")
+plot!(p_bud, budgets, v_exact_nw; lw = 1.8, ls = :dot, color = "#0072B2", label = "never survey (exact)")
+plot!(p_bud, budgets, v_exact_sv; lw = 1.8, ls = :dashdot, color = "#E69F00", label = "always survey (exact)")
 
 plot(p_ce, p_bud; layout = (1, 2), size = (960, 390),
      left_margin = 5Plots.mm, bottom_margin = 7Plots.mm)
 ```
 
-![](35_octopus_crab_spatial_reef_files/figure-commonmark/cell-11-output-1.svg)
+<div id="fig-reef-budget-frontier">
+
+![Two side-by-side panels: left paired bar chart compares act-now (blue) and survey-first (amber) cost-effectiveness across six inlets; right four-curve line plot with Okabe-Ito colours and distinct line styles traces expected preserved clams versus budget, showing chosen outperforming never-survey at 360 effort-days but never-survey exceeding chosen at 460 effort-days.](35_octopus_crab_spatial_reef_files/figure-commonmark/fig-reef-budget-frontier-output-1.svg)
+
+Figure 3: Per-inlet cost-effectiveness of acting immediately versus
+surveying first (left) and multi-inlet Adriatic allocation frontier from
+100 to 540 effort-days comparing exact chosen, greedy chosen,
+never-survey, and always-survey portfolios (right).
+
+</div>
 
 The regional allocation results show how spatial heterogeneity
 translates directly into surveying and budgeting decisions:
@@ -810,12 +844,18 @@ translates directly into surveying and budgeting decisions:
     uncertain larval advection, inlet overlap, and burial refuges rather
     than interannual hydrographic shocks.
 3.  **Target pre-siting surveys to uncertain mixed-regime inlets and
-    optimise globally:** pairing `survey_or_act` with exact 0–1 budget
-    optimisation (`HiGHS`) selectively surveys uncertain open-coast
-    inlets (`Po_Delta_North`, `Cesenatico_Barrier`) while funding
-    immediate integrated trapping in high-return nursery lagoons
-    (`Comacchio_Lagoon`, `Lesina_Lagoon`), outperforming both naive
-    “never survey” rules and greedy budget heuristics.
+    optimise globally, noting the budget-dependent trade-off:** pairing
+    `survey_or_act` with exact 0–1 budget optimisation (`HiGHS`)
+    selectively surveys uncertain open-coast inlets (`Po_Delta_North`,
+    `Cesenatico_Barrier`) while funding immediate integrated trapping in
+    high-return nursery lagoons (`Comacchio_Lagoon`, `Lesina_Lagoon`).
+    The survey-first `:chosen` portfolio beats exact “never survey” at
+    **360 effort-days** (202.73 vs. 178.33 ha-eq, a gain of +24.4
+    ha-eq), but that advantage holds at 360 effort-days only and
+    **reverses at 460 effort-days**, where exact “never survey” reaches
+    247.99 ha-eq against 234.72 ha-eq for `:chosen` (a difference of
+    −13.28 ha-eq), even while exact `:chosen` still outperforms the
+    greedy heuristic (234.72 vs. 222.96 ha-eq).
 
 ## References
 
